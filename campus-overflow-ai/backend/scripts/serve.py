@@ -38,6 +38,8 @@ def main() -> None:
         port=int(os.environ.get("APP_PORT", "8000")),
         workers=max(1, workers),
         backlog=4096,
+        # 压测时关闭访问日志，避免长时间运行把执行器输出撑爆
+        access_log=os.environ.get("UVICORN_ACCESS_LOG", "true").lower() != "false",
     )
 
 
