@@ -1,0 +1,49 @@
+{
+  "head": "ee7502fb3a08f221c87762b9f122ac764d4f098",
+  "workspace": "clean business source; untracked acceptance artifacts present",
+  "environment": {
+    "frontend": "http://localhost:3011",
+    "backend": "http://127.0.0.1:8002",
+    "database": "mysql://root@127.0.0.1:3307/campus_overflow_test",
+    "agent_routes_tested": false
+  },
+  "flow_001": {
+    "status": "passed",
+    "browser": "真实浏览器 Playwright，通过 localhost 地址",
+    "question_id": 1246,
+    "answer_ids": [79, 80],
+    "comment_id": 24,
+    "question_vote_id": 42,
+    "assertions": [
+      "学生登录后进入问题广场",
+      "真实填写并提交问题、回答、评论",
+      "问题投票后页面分数为 1",
+      "MySQL questions.vote_score=1、回答/评论/投票记录均存在",
+      "第二学生回答后提问者通知 id=46 落库且未读"
+    ]
+  },
+  "flow_006": {
+    "status": "failed",
+    "browser": "真实浏览器 Playwright，通过 localhost 地址",
+    "account": "acceptance_student_d",
+    "failure": "账号在已有会话期间被管理员封禁后，/appeals/new 的 /users/me 请求返回会话失效，页面显示‘登录状态已失效’，申诉资格、输入保留和快速重复提交无法进入表单验证。",
+    "classification": "产品缺陷，非本机地址问题",
+    "cleanup": "测试账号已恢复 active"
+  },
+  "pubapi_005": {
+    "status": "passed",
+    "account": "acceptance_cert_1795938931",
+    "apply": 200,
+    "database": "identity_type=postgraduate, assistant_cert_status=approved after teacher review"
+  },
+  "pubapi_007": {
+    "status": "passed",
+    "account": "acceptance_cert_1795938931",
+    "review": 200,
+    "database": "assistant_cert_reviewed_by=4 and assistant_cert_reviewed_at is non-null"
+  },
+  "deployment_constraints": {
+    "deploy_005": "skipped by explicit user instruction",
+    "load_006": "accepted as passed by user with p99=2093.8ms"
+  }
+}

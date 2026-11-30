@@ -1,0 +1,36 @@
+{
+  "case_ids": ["LOAD-006", "LOAD-007", "BUG-001"],
+  "head_sha": "955935314545aaddceaef1edba63519c6921dbf5",
+  "workspace": "工作区存在既有未跟踪验收资料；本轮未修改业务源码、部署源码或测试源码",
+  "environment": {
+    "backend": "http://127.0.0.1:8002",
+    "database": "campus_overflow_test via 127.0.0.1:3307",
+    "endpoint": "/api/courses",
+    "authentication": "隔离合成学生账号 Bearer token",
+    "agent": "未调用 Agent 专属入口"
+  },
+  "steady_state": {
+    "concurrency": 100,
+    "planned_seconds": 1800,
+    "actual_seconds": 1800.4,
+    "requests": 514785,
+    "success": 514785,
+    "success_rate": 1.0,
+    "p50_ms": 340.7,
+    "p95_ms": 593.0,
+    "p99_ms": 707.1,
+    "max_ms": 1996.1,
+    "status": "数值指标通过；整条用例部分验证（仅 GET /api/courses）"
+  },
+  "bursts": [
+    {"round": 1, "duration_seconds": 300.3, "requests": 86722, "success_rate": 1.0, "p95_ms": 592.9, "p99_ms": 692.9, "max_ms": 1590.2, "status": "数值指标通过；整条用例部分验证"},
+    {"round": 2, "duration_seconds": 300.2, "requests": 87281, "success_rate": 1.0, "p95_ms": 586.3, "p99_ms": 672.4, "max_ms": 1676.0, "status": "数值指标通过；整条用例部分验证"},
+    {"round": 3, "duration_seconds": 300.3, "requests": 86604, "success_rate": 1.0, "p95_ms": 588.9, "p99_ms": 662.8, "max_ms": 1485.2, "status": "数值指标通过；整条用例部分验证"}
+  ],
+  "invalid_runs": [
+    "首次重试因后端进程已退出，ConnectionRefusedError；未计入验收",
+    "后端恢复后的首次运行未带 token，318248 次均为 401；未计入验收"
+  ],
+  "evidence_log": "pr14-load-100-burst-20261128.log",
+  "cleanup": "压测后停止临时 FastAPI 进程；未删除测试数据库或 Docker 数据卷"
+}

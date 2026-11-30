@@ -1,0 +1,45 @@
+{
+  "head": "ee7502fb3a08f221c87762b9f122ac7644d4f098",
+  "database": "campus_overflow_test@127.0.0.1:3307",
+  "backend_pid": 3312,
+  "timestamp": "2026-11-29T07:12:36.549637+00:00",
+  "baseline": {
+    "phase": "pre-burst-baseline",
+    "concurrency": 10,
+    "planned_seconds": 30,
+    "actual_seconds": 30.15,
+    "requests": 1019,
+    "successful": 1019,
+    "error_count": 0,
+    "success_rate_percent": 100.0,
+    "statuses": {
+      "200": 1019
+    },
+    "p50_ms": 34.82,
+    "p95_ms": 73.8,
+    "p99_ms": 110.44,
+    "max_ms": 172.38
+  },
+  "recovery": {
+    "phase": "post-burst-recovery",
+    "concurrency": 10,
+    "planned_seconds": 60,
+    "actual_seconds": 60.3,
+    "requests": 2034,
+    "successful": 2034,
+    "error_count": 0,
+    "success_rate_percent": 100.0,
+    "statuses": {
+      "200": 2034
+    },
+    "p50_ms": 33.25,
+    "p95_ms": 81.64,
+    "p99_ms": 113.2,
+    "max_ms": 176.49
+  },
+  "criteria": {
+    "recovery_window_seconds": 300,
+    "success_rate_min_percent": 99,
+    "latency_comparison": "recovery p95/p99 no more than 2x baseline"
+  }
+}

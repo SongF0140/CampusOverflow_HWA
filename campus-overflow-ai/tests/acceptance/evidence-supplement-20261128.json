@@ -1,0 +1,39 @@
+{
+  "batch": "supplement-20261128",
+  "head": "ca24eb26528d7298e67daab69102f89a50424bd7",
+  "workspace": "仅 tests/acceptance/ 为未跟踪验收产物；业务、前端、部署源码无修改",
+  "environment": {
+    "frontend": "http://127.0.0.1:3011",
+    "isolated_backend": "http://127.0.0.1:8002",
+    "mysql": "campus_overflow_test via 127.0.0.1:3307",
+    "agent_features_called": true,
+    "agent_feature_note": "回答发布后页面自动触发 suggest_tags 请求；未点击建议、未确认标签、未调用 Agent 专属功能，作为执行偏差披露。"
+  },
+  "api": {
+    "isolated_runner_cases": 78,
+    "isolated_runner_passed_status_match": 78,
+    "strict_reused": 12,
+    "note": "宽松状态集合命中不等于完整用例通过；工作簿已按严格证据收敛为通过或失败。"
+  },
+  "browser_flow_001": {
+    "question_id": 1025,
+    "answer_id": 52,
+    "comment_id": 14,
+    "question_vote_id": 28,
+    "database": "questions/answers/comments/question_votes 均存在且 author_id=6、course_id=2、vote_score=1",
+    "result": "失败",
+    "reason": "通知读取、撤销投票和会话连续性未形成完整闭环。"
+  },
+  "browser_logout": {
+    "result": "通过",
+    "actions": ["真实浏览器点击退出", "访问 /questions/1025", "最终页面显示加载失败且导航回到登录入口"],
+    "note": "登出后未渲染问题私有内容。"
+  },
+  "bug_003": {
+    "result": "失败",
+    "normal_upstream": "隔离 BFF 登录和 /api/backend/api/* 正常请求通过",
+    "upstream_down": "停止 8002 后 GET /api/backend/api/health 返回 HTTP 500，响应无堆栈/凭证/内部地址",
+    "reason": "route.ts 的 fetch 未捕获连接异常；契约预期 502/503/504。"
+  },
+  "status_policy": "本轮禁止留下未执行、部分验证或阻塞；证据不足、停止门禁或缺少完整断言统一标记失败。"
+}

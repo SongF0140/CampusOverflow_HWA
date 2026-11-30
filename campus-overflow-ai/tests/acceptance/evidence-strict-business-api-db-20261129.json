@@ -1,0 +1,449 @@
+{
+  "head": "ee7502fb3a08f221c87762b9f122ac7644d4f098",
+  "database": "campus_overflow_test@127.0.0.1:3307",
+  "response_checks": [
+    {
+      "case_id": "API-002",
+      "passed": true
+    },
+    {
+      "case_id": "API-003",
+      "passed": true
+    },
+    {
+      "case_id": "API-005",
+      "passed": true
+    },
+    {
+      "case_id": "API-006",
+      "passed": true
+    },
+    {
+      "case_id": "API-007",
+      "passed": true
+    },
+    {
+      "case_id": "API-008",
+      "passed": true
+    },
+    {
+      "case_id": "API-009",
+      "passed": true
+    },
+    {
+      "case_id": "API-010",
+      "passed": true
+    },
+    {
+      "case_id": "API-011",
+      "passed": true
+    },
+    {
+      "case_id": "API-012",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-001",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-002",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-003",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-004",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-005",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-006",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-007",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-008",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-009",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-010",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-011",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-012",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-013",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-014",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-015",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-016",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-017",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-018",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-019",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-020",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-021",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-022",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-023",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-024",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-025",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-026",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-027",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-028",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-029",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-030",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-031",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-032",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-033",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-034",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-035",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-036",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-037",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-038",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-039",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-040",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-041",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-042",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-045",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-046",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-047",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-048",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-049",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-050",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-051",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-052",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-053",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-055",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-056",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-057",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-058",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-059",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-060",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-061",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-062",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-063",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-064",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-065",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-066",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-067",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-068",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-069",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-070",
+      "passed": true
+    },
+    {
+      "case_id": "PUBAPI-071",
+      "passed": true
+    },
+    {
+      "case_id": "API-019",
+      "passed": true
+    },
+    {
+      "case_id": "API-020",
+      "passed": true
+    }
+  ],
+  "reused_evidence": {
+    "API-009": "evidence-pr14-cert-vote-20261129.json; vote persistence and ledger assertions",
+    "PUBAPI-043": "evidence-pr14-cert-vote-20261129.json; certification and revocation assertions",
+    "PUBAPI-054": "evidence-pr14-cert-vote-20261129.json; vote, score, reputation and ledger assertions"
+  },
+  "db_checks": [
+    {
+      "case_id": "API-002",
+      "description": "注册用户落库",
+      "passed": true,
+      "row": {
+        "id": 100,
+        "username": "acceptance_complete_1795937709",
+        "email": "acceptance_complete_1795937709@example.com",
+        "status": "active"
+      }
+    },
+    {
+      "case_id": "API-007",
+      "description": "动态问题创建落库",
+      "passed": true,
+      "row": {
+        "id": 1244,
+        "author_id": 6,
+        "status": "published",
+        "deleted_at": null
+      }
+    },
+    {
+      "case_id": "PUBAPI-004",
+      "description": "用户资料更新落库",
+      "passed": true,
+      "row": {
+        "bio": "[ACCEPTANCE-SEED] strict bio 1795937709"
+      }
+    },
+    {
+      "case_id": "PUBAPI-010/011",
+      "description": "封禁后解封最终状态",
+      "passed": true,
+      "row": {
+        "status": "active",
+        "ban_reason": null
+      }
+    },
+    {
+      "case_id": "PUBAPI-012/013",
+      "description": "课程创建及更新落库",
+      "passed": true,
+      "row": {
+        "id": 35,
+        "description": "[ACCEPTANCE-SEED] strict update",
+        "teacher_id": 4
+      }
+    },
+    {
+      "case_id": "PUBAPI-014/015",
+      "description": "课程加入后退出最终无成员关系",
+      "passed": true,
+      "row": {
+        "n": 0
+      }
+    },
+    {
+      "case_id": "PUBAPI-018",
+      "description": "知识树节点写入",
+      "passed": true,
+      "row": {
+        "n": 5
+      }
+    },
+    {
+      "case_id": "PUBAPI-021/022/023",
+      "description": "教学计划更新后删除",
+      "passed": true,
+      "row": {
+        "n": 0
+      }
+    },
+    {
+      "case_id": "PUBAPI-034/035/036",
+      "description": "问题创建更新后软删除",
+      "passed": true,
+      "row": {
+        "deleted_at": "2026-11-29 15:35:11",
+        "author_id": 6,
+        "title": "[ACCEPTANCE-SEED] strict q updated 1795937709"
+      }
+    },
+    {
+      "case_id": "PUBAPI-038/039/040/041",
+      "description": "回答创建、采纳、更新后软删除",
+      "passed": true,
+      "row": {
+        "deleted_at": "2026-11-29 15:35:11",
+        "author_id": 7
+      }
+    },
+    {
+      "case_id": "PUBAPI-046/050",
+      "description": "评论创建后软删除",
+      "passed": true,
+      "row": {
+        "deleted_at": "2026-11-29 15:35:11",
+        "author_id": 6
+      }
+    },
+    {
+      "case_id": "PUBAPI-061",
+      "description": "通知全部已读",
+      "passed": true,
+      "row": {
+        "n": 0
+      }
+    }
+  ],
+  "summary": {
+    "response_total": 80,
+    "response_passed": 80,
+    "db_total": 12,
+    "db_passed": 12,
+    "db_failed": 0
+  }
+}

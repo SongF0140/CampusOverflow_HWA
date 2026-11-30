@@ -116,3 +116,13 @@ campus-overflow-ai/frontend/前端-后端调用图谱.md
 .mimosa/
 # 独立WF-04数据库/进程验收产物，不进入版本库
 campus-overflow-ai/.wf04-*/
+
+# 前后端验收的本地凭证、备份和运行产物；结构化脱敏 evidence/report/workbook 保留
+campus-overflow-ai/tests/acceptance/test-accounts.json
+campus-overflow-ai/tests/acceptance/token-*.txt
+campus-overflow-ai/tests/acceptance/backups/
+campus-overflow-ai/tests/acceptance/frontend-test-instance/
+campus-overflow-ai/tests/acceptance/*.log
+campus-overflow-ai/tests/acceptance/*.err
+campus-overflow-ai/tests/acceptance/*.bak-*
+campus-overflow-ai/tests/acceptance/__pycache__/

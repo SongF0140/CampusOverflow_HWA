@@ -1,0 +1,17 @@
+{
+  "batch": "api-002-valid-email-20261128",
+  "case_id": "API-002",
+  "registration_status": 201,
+  "register_response_schema": true,
+  "database": {
+    "id": 72,
+    "username": "acceptance_complete_valid_1795859303",
+    "email": "acceptance_complete_valid_1795859303@example.com",
+    "role": "student",
+    "status": "active",
+    "created_at": "2026-11-28 09:48:23"
+  },
+  "followup_login_status": 200,
+  "followup_login_user_matches": true,
+  "passed": true
+}
