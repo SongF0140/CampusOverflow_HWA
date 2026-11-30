@@ -23,7 +23,15 @@ sh deploy/scripts/backup.sh
 CONFIRM_RESTORE=YES sh deploy/scripts/restore.sh deploy/backups/campus-overflow-YYYYmmdd-HHMMSS.sql.gz
 ```
 
-备份默认写入 `deploy/backups/`，该目录不得提交 Git。恢复默认拒绝执行，必须显式确认。
+备份先写同目录临时转储文件，确认 `mysqldump` 完成标记和 `gzip -t` 完整性后再原子发布；
+恢复会先校验 gzip 完整性和解压结果，确认无误后才连接 MySQL。备份默认写入
+`deploy/backups/`，该目录不得提交 Git。恢复默认拒绝执行，必须显式确认。
+
+失败场景验证：
+
+```sh
+sh deploy/tests/test_backup_restore.sh
+```
 
 ## HTTPS
 
