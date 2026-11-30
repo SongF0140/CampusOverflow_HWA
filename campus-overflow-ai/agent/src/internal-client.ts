@@ -333,6 +333,20 @@ export interface WorkflowSkillVersionItem {
   };
 }
 
+export interface WorkflowSkillProposalInput {
+  name: string;
+  task_type: string;
+  course_id: number | null;
+  source_run_id: string;
+  content: {
+    conditions: string[];
+    steps: string[];
+    tips: string[];
+    checks: string[];
+    max_tokens: number;
+  };
+}
+
 const WorkflowSkillListSchema = z.object({
   items: z.array(z.object({
     id: z.number().int().positive(),
@@ -357,6 +371,12 @@ const WorkflowSkillVersionSchema = z.object({
   skill_id: z.number().int().positive(),
   version: z.number().int().positive(),
   content: WorkflowSkillContentSchema,
+});
+
+const WorkflowSkillProposalAckSchema = z.object({
+  id: z.number().int().positive(),
+  status: z.literal("draft"),
+  current_version: z.null(),
 });
 
 export interface InternalClient {
@@ -457,6 +477,12 @@ export interface InternalClient {
     params: { skillId: number; version: number },
     traceId: TraceId,
   ): Promise<WorkflowSkillVersionItem>;
+  /** 成功运行的待发布 Skill 草稿（T-22D）：服务级写入，不提供发布能力。 */
+  createSkillProposal?(
+    proposal: WorkflowSkillProposalInput,
+    traceId: TraceId,
+    signal?: AbortSignal,
+  ): Promise<{ skillId: number }>;
   /** 运行控制状态拉取（T-21C）：since_revision 之后仍未消费的命令。 */
   getRunControl?(agentRunId: string, sinceRevision: number, traceId: TraceId): Promise<RunControlSnapshotItem>;
   /** 控制命令消费确认（T-21C）：重复 ack 幂等，返回本次实际标记数量。 */
@@ -898,6 +924,13 @@ export const createInternalClient = (
           maxTokens: data.content.max_tokens,
         },
       };
+    },
+    createSkillProposal: async (proposal, trace, signal) => {
+      const data = await request(
+        "/internal/agent/skills/proposals", {}, trace, WorkflowSkillProposalAckSchema,
+        { method: "POST", body: proposal, signal },
+      );
+      return { skillId: data.id };
     },
     recordLearningEvent: async (body, trace) => request("/internal/agent/user/learning-events", {}, trace,
       z.object({ event_id: z.uuid(), repeat: z.boolean() }), { method: "POST", body }),

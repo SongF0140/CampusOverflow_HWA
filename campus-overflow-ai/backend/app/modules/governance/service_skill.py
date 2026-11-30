@@ -8,6 +8,7 @@ from app.modules.governance.schemas_skill import (
     SkillCreateRequest,
     SkillDetailOut,
     SkillOut,
+    SkillProposalCreateRequest,
     SkillPublishRequest,
     SkillUpdateRequest,
     SkillVersionOut,
@@ -28,6 +29,47 @@ def create_skill(db: Session, req: SkillCreateRequest, admin_id: int) -> SkillOu
     action_logger.info(
         "skill action=create skill_id=%s task_type=%s admin_id=%s",
         row["id"], row["task_type"], admin_id,
+    )
+    return SkillOut.model_validate(row)
+
+
+def create_skill_proposal(
+    db: Session, req: SkillProposalCreateRequest, trace_id: str,
+) -> SkillOut:
+    """成功运行生成 draft；重复 source_run_id 返回原草稿，永不自动发布。"""
+    existing = repository_skill.get_skill_by_source_run_id(db, req.source_run_id)
+    if existing is not None:
+        return SkillOut.model_validate(existing)
+
+    content = req.content.model_dump()
+    texts = [
+        req.name,
+        req.task_type,
+        *content["conditions"],
+        *content["steps"],
+        *content["tips"],
+        *content["checks"],
+    ]
+    if domain.is_sensitive_content("\n".join(texts)):
+        action_logger.warning(
+            "skill_proposal_intercepted source_run_id=%s trace_id=%s reason=sensitive_keyword",
+            req.source_run_id, trace_id,
+        )
+        raise domain.SkillStateError("skill 提案包含敏感信息，已拒绝")
+
+    row = repository_skill.create_skill(
+        db,
+        name=req.name,
+        task_type=req.task_type,
+        course_id=req.course_id,
+        content=content,
+        created_by=None,
+        source_run_id=req.source_run_id,
+    )
+    db.commit()
+    action_logger.info(
+        "skill action=proposal skill_id=%s source_run_id=%s trace_id=%s",
+        row["id"], req.source_run_id, trace_id,
     )
     return SkillOut.model_validate(row)
 

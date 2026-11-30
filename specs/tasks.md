@@ -19,7 +19,7 @@
 - [x] T-22A skill 表与迁移：新增 `workflow_skills` 与 `workflow_skill_versions`（含 content JSON、source_run_id、status、current_version），迁移 `sk01_workflow_skills`。验收：迁移可执行，版本唯一，归档不破坏历史引用。专项 4 项、迁移 `sk01_workflow_skills`、ruff、lint-imports 通过；待人工审查；见 `docs/审查记录/运行控制与skill/T-22A-skill表与迁移.md`。
 - [x] T-22B 管理接口：列表/详情、创建草稿、编辑、发布（新版本并置 current_version）、启停、归档删除、历史版本；仅 active 管理员，全部审计。验收：pytest 覆盖权限、版本递增、归档与发布回滚。专项 8 项、相邻治理回归 69 项、ruff、lint-imports 5 contracts 通过；待人工审查；见 `docs/审查记录/运行控制与skill/T-22B-管理接口.md`。
 - [x] T-22C 内部读取与 Agent 注入：`GET /internal/agent/skills` 与版本详情；Agent 按任务类型/课程匹配，≤3 条、≤4000 字符、额外 token ≤1500，仅展开第 1 条详情，30s TTL，失败降级为空。验收：vitest 覆盖匹配优先级、截断、缓存过期与后端失败。后端专项 3 项 + 相邻 8 项、ruff、lint-imports 5 contracts；Agent 专项 8 项、规划回归 37 项、typecheck、eslint 通过；待人工审查；见 `docs/审查记录/运行控制与skill/T-22C-内部读取与Agent注入.md`。
-- [ ] T-22D 提案生成：成功运行结束后从计划步骤/工具序列/检查项生成 draft 版本，过滤敏感与用户原文，附 `source_run_id`；AI 不可直接发布。验收：单测覆盖敏感过滤、来源关联与未发布不注入。
+- [x] T-22D 提案生成：成功运行结束后仅从最终计划的步骤 ID、白名单工具序列和固定检查项生成结构草案，不保留模型 objective、工具参数或用户原文；附 `source_run_id`，敏感文本由 Agent 与后端双重过滤，同来源运行幂等。服务级 `/internal/agent/skills/proposals` 只创建 draft，不提供发布能力；草稿发布前不进入注入列表。Agent 专项 5 项、客户端契约 1 项、后端专项 3 项通过；待人工评审。
 - [x] T-22E 管理端最小页面：新增 `/admin/agent/skills`，支持状态/任务/课程筛选、分页、创建/编辑草稿、发布、回滚、启停、归档与版本回看。后端无“驳回”接口，页面不伪造该动作，保留草稿即不发布。WorkflowSkillsView 8 项覆盖筛选、创建、草稿优先加载、详情失败、发布刷新、启停、归档与末页回退；待人工评审。
 - [ ] T-22F 量化验收：新增 `bench:skill-reuse` 固定 20 条治理样本，关闭/开启对比；重复检索次数下降 ≥50%、输入 token 下降 ≥30%、成功率不降、P95 不劣化才允许默认开启。验收：对比报告入审查记录；未达标保持 `SKILL_INJECTION_ENABLED=false`。
 
