@@ -1,0 +1,18 @@
+{
+  "case_id": 2,
+  "login_status": 200,
+  "appeal_status": 200,
+  "response": {
+    "code": 200,
+    "data": {
+      "id": 2,
+      "case_id": 2,
+      "user_id": 6,
+      "status": "pending"
+    },
+    "message": "申诉已提交，结果将在通知中告知"
+  },
+  "marker": "[ACCEPTANCE-SEED]",
+  "backend": "http://127.0.0.1:8002",
+  "database": "campus_overflow_test@127.0.0.1:3307"
+}

@@ -1,0 +1,59 @@
+{
+  "batch": "supplement-20261127-restore-db",
+  "head": "ca24eb26528d7298e67daab69102f89a50424bd7",
+  "workspace": "业务、前端、部署代码无工作区改动；tests/acceptance/ 为未跟踪验收产物",
+  "environment": {
+    "backend_url": "http://127.0.0.1:8002",
+    "database": "campus_overflow_acceptance_restore_20261127-214853",
+    "database_isolation_confirmed": true,
+    "migration_revision": "sk01_workflow_skills",
+    "agent_features_called": false
+  },
+  "cases": [
+    {
+      "case_id": "DEPLOY-004",
+      "result": "通过",
+      "actions": [
+        "已存在的专用恢复数据库上执行 uv run alembic upgrade head",
+        "用当前代码启动独立 FastAPI 进程 127.0.0.1:8002",
+        "用 [ACCEPTANCE-SEED] 合成账号执行注册、登录、PATCH /api/users/me、GET /api/users/me",
+        "直接读取恢复库确认用户资料 bio 与 API 回执一致"
+      ],
+      "assertions": {
+        "registration_status": 200,
+        "login_status": 200,
+        "profile_update_status": 200,
+        "profile_read_status": 200,
+        "database_marker_matches": true
+      },
+      "note": "原恢复快照比当前应用 schema 旧；先前尝试登录返回 500，缺少 users.banned_until。对恢复库升级到当前 head 后，以上读写验证通过。"
+    },
+    {
+      "case_id": "DEPLOY-005",
+      "result": "阻塞",
+      "actions": [
+        "在专用恢复库完成从快照 revision 到当前 head 的 Alembic 升级"
+      ],
+      "blocker": "升级已实测；工作区没有可供演练的上一版本部署镜像/版本化回滚方案。本次未执行数据库 downgrade，也未声称升级回滚通过。"
+    },
+    {
+      "case_id": "DEPLOY-007",
+      "result": "通过",
+      "actions": [
+        "独立 FastAPI 进程完成健康检查和恢复库读写后停止",
+        "在同端口、同一恢复库重新启动独立 FastAPI 进程",
+        "重新登录合成账号并读取此前写入的 bio"
+      ],
+      "assertions": {
+        "after_restart_login_status": 200,
+        "after_restart_profile_read_status": 200,
+        "after_restart_data_persisted": true
+      },
+      "note": "仅验证独立后端进程重启；未重启共享 Docker MySQL 容器，以免影响其他正在使用的本机服务。"
+    }
+  ],
+  "execution_deviation": {
+    "result": "已停止并披露",
+    "detail": "第一次尝试将数据库变量误写为 DATABASE_URL；项目实际使用 BACKEND_DATABASE_URL。该进程因此读取 backend/.env 指向的 127.0.0.1:3306/campus_overflow，并注册一个 restoreaccept1795790762 合成账号、更新其资料。随后立即停止该进程。未查询或修改真实用户数据；该次结果不作为恢复库证据，未擅自删除账号。后续运行显式覆盖 BACKEND_DATABASE_URL，并通过 SELECT DATABASE() 核实目标。"
+  }
+}

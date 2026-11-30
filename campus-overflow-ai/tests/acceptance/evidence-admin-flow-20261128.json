@@ -1,0 +1,49 @@
+{
+  "case": {
+    "id": 3,
+    "status": "executed",
+    "resolution": "hide",
+    "resolved_by": 3,
+    "manager_feedback": "[ACCEPTANCE-SEED] high risk hide confirmation path",
+    "decision_trace": "[ACCEPTANCE-SEED] isolated pending approval fixture\n[2026-11-27T17:00:29Z] admin(id=3) pending→manager_directed decision=hide | feedback=[ACCEPTANCE-SEED] high risk hide confirmation path\n[2026-11-27T17:00:29Z] admin(id=3) manager_directed→executed decision=hide | feedback=[ACCEPTANCE-SEED] high risk hide confirmation path"
+  },
+  "question": {
+    "id": 1028,
+    "status": "published",
+    "is_hidden": 1,
+    "deleted_at": null,
+    "author_id": 6
+  },
+  "notifications": [
+    {
+      "id": 21,
+      "recipient_id": 6,
+      "type": "moderation",
+      "link": "/appeals/new?case_id=3"
+    },
+    {
+      "id": 20,
+      "recipient_id": 3,
+      "type": "moderation",
+      "link": "/admin/moderation/appeals?appeal_id=2"
+    },
+    {
+      "id": 16,
+      "recipient_id": 6,
+      "type": "answered",
+      "link": "/questions/2#answer-54"
+    },
+    {
+      "id": 14,
+      "recipient_id": 6,
+      "type": "answered",
+      "link": "/questions/2#answer-53"
+    },
+    {
+      "id": 13,
+      "recipient_id": 6,
+      "type": "answered",
+      "link": "/questions/2#answer-51"
+    }
+  ]
+}

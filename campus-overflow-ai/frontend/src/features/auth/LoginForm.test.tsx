@@ -66,6 +66,22 @@ describe("LoginForm", () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/admin"));
   });
 
+  it("提交中重复点击只发起一次登录", async () => {
+    let resolveSignIn: (value: { id: number; role: string }) => void = () => undefined;
+    mocks.signIn.mockReturnValue(new Promise((resolve) => {
+      resolveSignIn = resolve;
+    }));
+    render(<LoginForm />);
+    const submit = screen.getByRole("button", { name: "登录" });
+
+    fillAndSubmit();
+    fireEvent.click(submit);
+
+    expect(mocks.signIn).toHaveBeenCalledTimes(1);
+    resolveSignIn({ id: 1, role: "student" });
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/"));
+  });
+
   it("账号或密码为空时失焦即行内提示，且不发起登录", () => {
     render(<LoginForm />);
 

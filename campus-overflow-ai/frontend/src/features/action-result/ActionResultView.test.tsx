@@ -1,7 +1,10 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 
 import { ActionResultView, parseActionResultQuery } from "./ActionResultView";
+
+// 显式卸载组件，避免 React 调度任务跨越 jsdom 环境清理。
+afterEach(cleanup);
 
 describe("ActionResultView", () => {
   it("success：渲染成功图标与标题摘要，继续提问固定链到 /questions/new，无 return_to 不显示返回按钮", () => {

@@ -1,0 +1,128 @@
+{
+  "backend": "http://127.0.0.1:8001",
+  "smoke": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 39.38
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 16.91
+    },
+    {
+      "method": "GET",
+      "path": "/api/courses?page=1&page_size=5",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 30.67
+    },
+    {
+      "method": "GET",
+      "path": "/api/questions?page=1&page_size=5",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 33.53
+    },
+    {
+      "method": "GET",
+      "path": "/api/search?q=acceptance&page=1&page_size=5",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 26.36
+    },
+    {
+      "method": "GET",
+      "path": "/api/tags?page=1&page_size=5",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 22.62
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications?page=1&page_size=5",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 47.76
+    },
+    {
+      "method": "GET",
+      "path": "/api/reputation/me",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 34.98
+    },
+    {
+      "method": "GET",
+      "path": "/api/governance/moderation/cases?page=1&page_size=5",
+      "expected": 403,
+      "status": 403,
+      "elapsed_ms": 28.1
+    },
+    {
+      "method": "GET",
+      "path": "/api/governance/moderation/cases?page=1&page_size=5",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 33.54
+    },
+    {
+      "method": "GET",
+      "path": "/api/governance/appeals?page=1&page_size=5",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 28.26
+    },
+    {
+      "method": "GET",
+      "path": "/api/users/me",
+      "expected": 200,
+      "status": 200,
+      "elapsed_ms": 29.81
+    }
+  ],
+  "concurrency": {
+    "virtual_users": 100,
+    "requests": 100,
+    "duration_ms": 777.4,
+    "successes": 100,
+    "errors": 0,
+    "success_rate": 1.0,
+    "min_ms": 302.68,
+    "mean_ms": 534.36,
+    "p95_ms": 725.19,
+    "p99_ms": 740.71,
+    "max_ms": 742.21,
+    "by_path": {
+      "/api/courses?page=1&page_size=20": {
+        "count": 17,
+        "errors": 0
+      },
+      "/api/questions?page=1&page_size=20": {
+        "count": 17,
+        "errors": 0
+      },
+      "/api/search?q=acceptance&page=1&page_size=20": {
+        "count": 17,
+        "errors": 0
+      },
+      "/api/tags?page=1&page_size=20": {
+        "count": 17,
+        "errors": 0
+      },
+      "/api/reputation/rank?page=1&page_size=20": {
+        "count": 16,
+        "errors": 0
+      },
+      "/api/governance/moderation/cases?page=1&page_size=20": {
+        "count": 16,
+        "errors": 0
+      }
+    }
+  }
+}

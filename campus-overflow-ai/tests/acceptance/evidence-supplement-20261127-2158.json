@@ -1,0 +1,73 @@
+{
+  "batch": "supplement-20261127-2158",
+  "head": "ca24eb26528d7298e67daab69102f89a50424bd7",
+  "workspace": "仅 tests/acceptance/ 未跟踪；业务、前端、部署代码无工作区修改",
+  "environment": {
+    "frontend": "http://127.0.0.1:3001",
+    "backend": "http://127.0.0.1:8001",
+    "mysql_database": "campus_overflow_test",
+    "agent_routes_tested": false
+  },
+  "browser": [
+    {
+      "case_id": "FLOW-001",
+      "status": "部分验证",
+      "actions": ["学生登录", "浏览问题与课程", "创建问题", "发布回答", "发表评论", "问题赞同投票"],
+      "ids": {"question_id": 1021, "answer_id": 47, "comment_id": 10, "question_vote_id": 25},
+      "database": "questions/answers/comments/question_votes 均写入，作者=acceptance_student_a、课程=2；自答场景未产生新的 answered 通知",
+      "limitation": "未完成通知读取、撤销投票和逐请求 BFF/FastAPI 证据；回答提交后页面组件自动触发 Agent suggest_tags 请求，本轮未点击建议或确认写标签，未继续操作 Agent 功能"
+    },
+    {
+      "case_id": "FLOW-002",
+      "status": "部分验证",
+      "actions": ["教师登录", "查看授权课程", "创建课程", "打开课程管理", "新增知识树节点", "新增教学计划", "第二教师访问课程"],
+      "ids": {"course_id": 18, "knowledge_node_id": 4, "teaching_plan_id": 7},
+      "database": "courses.teacher_id=4；course_knowledge_nodes.created_by=4；teaching_plan_items.course_id=18；第二教师访问课程 18 返回页面 403",
+      "limitation": "成员/助教认证操作未完成，未宣称完整通过"
+    },
+    {
+      "case_id": "FLOW-004",
+      "status": "部分验证",
+      "actions": ["管理员登录", "打开申诉列表", "查看待处理申诉", "提交维持处置复核"],
+      "ids": {"appeal_id": 1, "notification_id": 10},
+      "database": "appeals.id=1 status=rejected resolved_by=3；notifications.id=10 发给用户 6，类型 moderation",
+      "limitation": "未完成完整工单审批矩阵及独立审计表摘要核验"
+    },
+    {
+      "case_id": "FLOW-005",
+      "status": "部分验证",
+      "actions": ["学生登录", "退出", "退出后直接打开问题详情"],
+      "observed": "退出后导航显示登录，直接打开私有问题显示加载失败而非私有内容",
+      "limitation": "多标签页同步、过期令牌和浏览器后退组合未完成"
+    }
+  ],
+  "boundary": {
+    "case_id": "DEPLOY-003",
+    "status": "失败",
+    "observed": "生产 Compose 将后端映射到宿主 BACKEND_PORT，生产样宿主端口可达；隔离后端未携带服务令牌访问 /internal/agent/runtime-config 返回 401",
+    "risk": "生产形态未证明内部接口不可从外部网络到达"
+  },
+  "bug_003": {
+    "status": "阻塞",
+    "source": "BFF route.ts 的 fetch 无异常捕获",
+    "reason": "尝试启动第二个 Next 实例做不可用上游注入时被现有开发服务器锁阻止；未停止共享服务，未伪造结论"
+  },
+  "bug_002": {
+    "status": "失败",
+    "reason": "docker-compose.prod.yml 仍有 root 和开发 JWT 默认回退"
+  },
+  "bug_001": {
+    "status": "复用历史失败证据",
+    "reason": "当前相关代码无变化，按停止条件未重复高负载"
+  },
+  "deployment": {
+    "compose_config": "通过",
+    "backup_restore": "部分验证",
+    "backup_file": "tests/acceptance/backups/campus_overflow_test-20261127-214853.sql",
+    "restore_database": "campus_overflow_acceptance_restore_20261127-214853",
+    "backup_sha256": "496a4689af8d7716714284245ed4b7234cd323bb209720115e8ee94e277f2f17",
+    "restore_summary": "45 张表；恢复库与备份时源库用户 17、问题 1012、回答 29 行一致；课程数差 1 是备份后新建课程；本轮新建问题/课程不属于该备份快照",
+    "limitation": "未把应用连接切换到恢复库执行读写，因此未满足 DEPLOY-004 全部预期",
+    "upgrade_rollback": "阻塞：未执行版本升级/回滚演练"
+  }
+}

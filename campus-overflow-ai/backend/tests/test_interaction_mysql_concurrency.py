@@ -140,6 +140,27 @@ def test_mysql_toggle(mysql_case, target_type, initial, value, expected):
         ).scalar() or 0)
 
 
+def test_mysql_vote_response_matches_db(mysql_case):
+    """首次/重复同值/改票：响应字段必须与独立事务看到的记录和分数一致。"""
+    sessions, users, question_id, answer_ids = mysql_case
+
+    def vote(value: int):
+        with sessions() as db:
+            return service.vote(db, users[0], "question", question_id, value)
+
+    first, duplicate, switched = vote(1), vote(1), vote(-1)
+
+    assert (first.vote_score, first.my_vote) == (1, 1)
+    assert (duplicate.vote_score, duplicate.my_vote) == (0, 0)
+    assert (switched.vote_score, switched.my_vote) == (-1, -1)
+    with sessions() as db:
+        rows = db.query(QuestionVote.value).filter(
+            QuestionVote.question_id == question_id
+        ).all()
+        assert rows == [(-1,)]
+        assert db.get(Question, question_id).vote_score == -1
+
+
 def test_mysql_same_question_accept(mysql_case):
     sessions, users, question_id, answer_ids = mysql_case
     results = _race(sessions, question_id, answer_ids, [

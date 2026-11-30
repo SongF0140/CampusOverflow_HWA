@@ -1,0 +1,43 @@
+{
+  "batch": "bff-upstream-contract-20261128",
+  "case_id": "API-013",
+  "frontend": "http://127.0.0.1:3012",
+  "upstream": "local synthetic mock 127.0.0.1:8013",
+  "checks": [
+    {
+      "scenario": "503-json",
+      "status": 503,
+      "content_type": "application/json",
+      "json": {
+        "code": 503,
+        "data": null,
+        "message": "upstream internal http://private:9000 secret=hidden"
+      },
+      "body": "{\"code\":503,\"data\":null,\"message\":\"upstream internal http://private:9000 secret=hidden\"}",
+      "no_sensitive_details": false,
+      "passed": false
+    },
+    {
+      "scenario": "500-nonjson",
+      "status": 500,
+      "content_type": "text/html",
+      "json": null,
+      "body": "<html>traceback private-host secret=hidden</html>",
+      "no_sensitive_details": false,
+      "passed": false
+    },
+    {
+      "scenario": "200-nonjson",
+      "status": 200,
+      "content_type": "text/plain",
+      "json": null,
+      "body": "upstream plain text",
+      "no_sensitive_details": true,
+      "passed": false
+    }
+  ],
+  "summary": {
+    "passed": 0,
+    "total": 3
+  }
+}

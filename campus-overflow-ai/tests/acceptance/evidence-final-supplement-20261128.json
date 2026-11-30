@@ -1,0 +1,37 @@
+{
+  "batch": "supplement-final-20261128",
+  "head": "ca24eb26528d7298e67daab69102f89a50424bd7",
+  "workspace": "HEAD plus untracked acceptance scripts/evidence; no business/frontend/deploy source edits",
+  "environment": {
+    "backend": "http://127.0.0.1:8002",
+    "frontend": "http://127.0.0.1:3011",
+    "database": "campus_overflow_test@127.0.0.1:3307"
+  },
+  "agent_features_called": false,
+  "workbook": {
+    "path": "测试用例-前后端验收.xlsx",
+    "terminal_states_only": true,
+    "status_counts": {
+      "passed": 70,
+      "failed": 88,
+      "not_applicable_agent": 2
+    }
+  },
+  "browser_flows": {
+    "FLOW-001": "failed",
+    "FLOW-002": "passed",
+    "FLOW-003": "passed",
+    "FLOW-004": "passed",
+    "FLOW-005": "passed",
+    "FLOW-006": "failed"
+  },
+  "known_defects": [
+    {"id": "BUG-CERT", "case": "PUBAPI-043", "cause": "认证响应成功但 answers.certified_by_teacher 未持久化"},
+    {"id": "BUG-VOTE", "case": "PUBAPI-054", "cause": "投票响应成功但 question_votes/question.vote_score 未持久化且重复提交错误切换"},
+    {"id": "BUG-003", "case": "API-013", "cause": "BFF fetch 异常未映射为 502/503/504"},
+    {"id": "BUG-APPEAL-UI", "case": "FLOW-006", "cause": "申诉页面仅允许封禁账号，后端允许内容处置受影响用户申诉"},
+    {"id": "BUG-001", "case": "LOAD-006", "cause": "100 VU 触发 SQLAlchemy QueuePool 耗尽"},
+    {"id": "BUG-002", "case": "DEPLOY-006", "cause": "生产配置仍可使用开发 JWT/root 默认口令"}
+  ],
+  "conclusion": "not_ready_for_production"
+}

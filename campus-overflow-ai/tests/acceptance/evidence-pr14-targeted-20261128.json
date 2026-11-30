@@ -1,0 +1,37 @@
+{
+  "batch": "pr14-targeted-regression-20261128",
+  "head": "955935314545aaddceaef1edba63519c6921dbf5",
+  "workspace": "HEAD plus pre-existing untracked acceptance artifacts; no business, frontend, deploy, or test source modifications",
+  "environment": {
+    "compose_project": "acceptance-pr14",
+    "backend": "http://127.0.0.1:18002",
+    "nginx": "http://127.0.0.1:18080",
+    "mysql": "acceptance-pr14_mysql-data",
+    "credentials": "synthetic acceptance-only values",
+    "agent_features_called": false
+  },
+  "checks": [
+    {
+      "case_ids": ["API-013", "FLOW-006"],
+      "check": "BFF upstream error mapping",
+      "result": "partial",
+      "evidence": "PR 14 frontend route tests: 8 passed, including connection failure -> 502 and timeout -> 504 with sanitized JSON. The suite does not cover upstream 5xx/non-JSON forwarding or the full browser retry/back/no-duplicate-write flow required by API-013/FLOW-006."
+    },
+    {
+      "case_ids": ["DEPLOY-003", "DEPLOY-006"],
+      "check": "production Compose security and runtime boundary",
+      "result": "passed",
+      "evidence": "docker compose config with synthetic strong MYSQL_ROOT_PASSWORD/BACKEND_JWT_SECRET passed; isolated project built and started on ports 18002/18080; backend /health=200; Nginx /health=200; backend is loopback-bound; Nginx GET /internal/agent/runtime-config=403."
+    },
+    {
+      "case_ids": ["DEPLOY-001"],
+      "check": "production build and health",
+      "result": "passed",
+      "evidence": "acceptance-pr14 backend image built, MySQL healthy, backend healthy, Nginx running."
+    }
+  ],
+  "notes": [
+    "The first startup attempt used default host port 8000 and was blocked by the pre-existing test backend; rerun used 18002/18080 and completed successfully.",
+    "The browser login page on the pre-existing 3000 app rejected the listed synthetic password. Its backend/database relationship to the isolated 3307 database could not be established, so no further login or appeal form submission was attempted; PUBAPI-062 remains blocked pending a fresh isolated account/target."
+  ]
+}

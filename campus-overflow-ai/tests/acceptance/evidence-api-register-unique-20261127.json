@@ -1,0 +1,12 @@
+{
+  "case_id": "API-002",
+  "database": "campus_overflow_test",
+  "username": "acceptance_seed_c26570fccf",
+  "email": "acceptance_seed_c26570fccf@example.com",
+  "register_status": 200,
+  "login_status": 200,
+  "me_status": 200,
+  "user_id": 68,
+  "db_row_matches": true,
+  "password_written_to_evidence": false
+}
