@@ -1,0 +1,38 @@
+{
+  "environment": {
+    "frontend": "http://127.0.0.1:3001",
+    "backend": "http://127.0.0.1:8001",
+    "database": "campus_overflow_test",
+    "agent_routes_tested": false
+  },
+  "checks": [
+    {
+      "role": "student",
+      "account": "acceptance_student_a",
+      "route": "/",
+      "result": "首页加载隔离库合成问题数据、课程和标签筛选项"
+    },
+    {
+      "role": "student",
+      "account": "acceptance_student_a",
+      "route": "/teacher",
+      "result": "等待页面守卫和当前用户加载完成后显示 403"
+    },
+    {
+      "role": "teacher",
+      "account": "acceptance_teacher_a",
+      "route": "/teacher",
+      "result": "教师工作台加载，显示我的课程数量"
+    },
+    {
+      "role": "admin",
+      "account": "acceptance_admin",
+      "route": "/admin",
+      "result": "管理员治理总览加载，显示用户/审核/申诉入口"
+    }
+  ],
+  "limitations": [
+    "此证据验证登录和代表性角色路由，不代表 45 条页面用例均完成交互验收。",
+    "没有执行创建、编辑、删除等浏览器表单写入流程。"
+  ]
+}

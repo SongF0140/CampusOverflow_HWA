@@ -1,0 +1,673 @@
+{
+  "batch": "finalize-20261127",
+  "head": "ca24eb26528d7298e67daab69102f89a50424bd7",
+  "workspace": "业务、前端、部署源码无修改；验收目录为未跟踪产物",
+  "environment": {
+    "frontend": "http://127.0.0.1:3001",
+    "backend": "http://127.0.0.1:8001",
+    "database": "campus_overflow_test",
+    "agent_features_called": false
+  },
+  "actions": [
+    {
+      "case_id": "API-001",
+      "status": "通过",
+      "source": "严格子用例:"
+    },
+    {
+      "case_id": "API-002",
+      "status": "通过",
+      "source": "唯一账号注册+隔离 MySQL 核验"
+    },
+    {
+      "case_id": "API-003",
+      "status": "通过",
+      "source": "严格子用例:API-003"
+    },
+    {
+      "case_id": "API-004",
+      "status": "通过",
+      "source": "严格子用例:API-004"
+    },
+    {
+      "case_id": "API-005",
+      "status": "通过",
+      "source": "严格子用例:API-005"
+    },
+    {
+      "case_id": "API-006",
+      "status": "通过",
+      "source": "严格子用例:API-006-A"
+    },
+    {
+      "case_id": "API-007",
+      "status": "通过",
+      "source": "严格子用例:API-007"
+    },
+    {
+      "case_id": "API-008",
+      "status": "通过",
+      "source": "严格子用例:API-008-A,API-008-B,API-008-C"
+    },
+    {
+      "case_id": "API-009",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "API-010",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "API-011",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "API-012",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "API-013",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "API-014",
+      "status": "通过",
+      "source": "严格子用例:API-014-A"
+    },
+    {
+      "case_id": "PUBAPI-001",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-002",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-003",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-004",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-005",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-006",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-007",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-008",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-009",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-010",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-011",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-012",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-013",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-014",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-015",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-016",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-017",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-018",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-019",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-020",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-021",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-022",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-023",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-024",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-025",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-026",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-027",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-028",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-029",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-030",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-031",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-032",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-033",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-034",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-035",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-036",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-037",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-038",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-039",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-040",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-041",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-042",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-043",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-044",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-045",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-046",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-047",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-048",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-049",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-050",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-051",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-052",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-053",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-054",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-055",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-056",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-057",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-058",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-059",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-060",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-061",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-062",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-063",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-064",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-065",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-066",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-067",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-068",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-069",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-070",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-071",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-072",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "PUBAPI-073",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "API-015",
+      "status": "通过",
+      "source": "严格子用例:"
+    },
+    {
+      "case_id": "API-016",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "API-017",
+      "status": "通过",
+      "source": "严格子用例:API-017-A,API-017-B"
+    },
+    {
+      "case_id": "API-018",
+      "status": "通过",
+      "source": "严格子用例:"
+    },
+    {
+      "case_id": "API-019",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "API-020",
+      "status": "阻塞",
+      "source": "本次补测或既有严格证据"
+    },
+    {
+      "case_id": "ROUTE-001",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-002",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-003",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-004",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-005",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-006",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-007",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-008",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-009",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-010",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-011",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-012",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-013",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-014",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-015",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-016",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-017",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-018",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-019",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-020",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-021",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-022",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-023",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-024",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-025",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-026",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-027",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-028",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-029",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-030",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-031",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-032",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "ROUTE-033",
+      "status": "通过",
+      "source": "真实浏览器路由补测"
+    },
+    {
+      "case_id": "FLOW-001",
+      "status": "阻塞",
+      "source": "既有证据复核"
+    },
+    {
+      "case_id": "FLOW-002",
+      "status": "阻塞",
+      "source": "既有证据复核"
+    },
+    {
+      "case_id": "FLOW-003",
+      "status": "阻塞",
+      "source": "既有证据复核"
+    },
+    {
+      "case_id": "FLOW-004",
+      "status": "阻塞",
+      "source": "既有证据复核"
+    },
+    {
+      "case_id": "FLOW-005",
+      "status": "阻塞",
+      "source": "既有证据复核"
+    },
+    {
+      "case_id": "FLOW-006",
+      "status": "阻塞",
+      "source": "既有证据复核"
+    }
+  ]
+}

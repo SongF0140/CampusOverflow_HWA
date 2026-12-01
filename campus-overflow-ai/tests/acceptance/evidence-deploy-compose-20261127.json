@@ -1,0 +1,17 @@
+{
+  "batch": "deploy-compose-20261127",
+  "project": "acceptance_deploy_20261127",
+  "ports": {
+    "backend": "18001",
+    "mysql": "internal-only"
+  },
+  "health": {
+    "status": 200,
+    "body": "{\"code\":200,\"data\":{\"status\":\"up\",\"service\":\"backend\"},\"message\":\"success\"}"
+  },
+  "compose_ps": null,
+  "backend_log_tail": "INFO:     127.0.0.1:46298 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:44602 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:56362 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     172.20.0.1:34568 - \"GET /health HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:56048 - \"GET /health HTTP/1.1\" 200 OK\n",
+  "isolated_volume": "acceptance_deploy_20261127_mysql-data",
+  "frontend_in_compose": false,
+  "deployment_result": "通过"
+}

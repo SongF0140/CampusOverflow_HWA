@@ -1,0 +1,35 @@
+{
+  "case_id": "PUBAPI-062",
+  "head": "955935314545aaddceaef1edba63519c6921dbf5",
+  "marker": "[ACCEPTANCE-SEED] PUBAPI-062-1795861951",
+  "question_id": 1075,
+  "moderation_case_id": 5,
+  "status": 200,
+  "response": {
+    "code": 200,
+    "data": {
+      "id": 6,
+      "case_id": 5,
+      "user_id": 6,
+      "reason": "[ACCEPTANCE-SEED] PUBAPI-062-1795861951 这是满足最小长度的隔离申诉理由，用于完整副作用验收。",
+      "status": "pending",
+      "resolution_note": null,
+      "resolved_by": null,
+      "resolved_at": null,
+      "created_at": "2026-11-28T10:32:32"
+    },
+    "message": "申诉已提交，结果将在通知中告知"
+  },
+  "database": {
+    "appeal": {
+      "id": 6,
+      "case_id": 5,
+      "user_id": 6,
+      "reason": "[ACCEPTANCE-SEED] PUBAPI-062-1795861951 这是满足最小长度的隔离申诉理由，用于完整副作用验收。",
+      "status": "pending"
+    },
+    "admin_notifications_before": 4,
+    "admin_notifications_after": 5
+  },
+  "passed": true
+}

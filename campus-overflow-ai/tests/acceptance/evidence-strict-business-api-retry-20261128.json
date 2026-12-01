@@ -1,0 +1,5703 @@
+{
+  "batch": "strict-business-api-completion-20261128",
+  "backend": "http://127.0.0.1:8002",
+  "frontend_bff": "http://127.0.0.1:3001",
+  "agent_features_called": false,
+  "cases": [
+    {
+      "case_id": "API-002",
+      "role": "anonymous",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 400,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": false,
+      "elapsed_ms": 10.47,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "请求参数不合法：email value is not a valid email address: The part after the @-sign is a special-use or reserved name that cannot be used with email."
+      }
+    },
+    {
+      "case_id": "API-003",
+      "role": "anonymous",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 268.45,
+      "response": {
+        "code": 200,
+        "data": {
+          "token_type": "bearer",
+          "user": {
+            "id": 6,
+            "username": "acceptance_student_a",
+            "email": "acceptance_student_a@acceptance.test.invalid",
+            "role": "student",
+            "status": "active",
+            "ban_reason": null,
+            "banned_until": null,
+            "identity_type": "postgraduate",
+            "assistant_cert_status": "pending",
+            "reputation_score": 10,
+            "bio": "[ACCEPTANCE-SEED] strict bio 1795844031",
+            "avatar_url": null,
+            "created_at": "2026-11-27T03:02:01"
+          }
+        },
+        "message": "登录成功"
+      }
+    },
+    {
+      "case_id": "API-005",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/search?q=acceptance&page=1&page_size=10",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 159.34,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1032,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T07:57:35"
+            },
+            {
+              "id": 1031,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:34:46"
+            },
+            {
+              "id": 1029,
+              "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:33:51"
+            },
+            {
+              "id": 1026,
+              "title": "[ACCEPTANCE-SEED] strict question 1795796771",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:26:11"
+            },
+            {
+              "id": 1025,
+              "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 3,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:10:46"
+            },
+            {
+              "id": 1023,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 2,
+              "view_count": 4,
+              "has_accepted": false,
+              "created_at": "2026-11-27T15:38:41"
+            },
+            {
+              "id": 1021,
+              "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 5,
+              "has_accepted": false,
+              "created_at": "2026-11-27T13:42:12"
+            },
+            {
+              "id": 1015,
+              "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:35:20"
+            },
+            {
+              "id": 1013,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 2,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:28:49"
+            },
+            {
+              "id": 1012,
+              "title": "[ACCEPTANCE-SEED] API question",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:26:59"
+            }
+          ],
+          "total": 1010,
+          "page": 1,
+          "page_size": 10
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "API-006",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/courses/2",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 100.78,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 2,
+          "name": "[ACCEPTANCE-SEED] 验收课程 01",
+          "code": "ACC-TEST-01",
+          "description": "[ACCEPTANCE-SEED] updated",
+          "semester": "2026-FALL",
+          "teacher_name": "acceptance_teacher_a",
+          "joined": true,
+          "is_owner": false,
+          "can_post": true,
+          "aggregates": {
+            "hot_questions": [
+              {
+                "id": 2,
+                "title": "[ACCEPTANCE-SEED] updated question",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "算法",
+                    "type": "tech"
+                  }
+                ],
+                "status": "published",
+                "vote_score": 2,
+                "my_vote": 1,
+                "answer_count": 10,
+                "view_count": 22,
+                "has_accepted": false,
+                "created_at": "2026-11-27T03:02:01"
+              },
+              {
+                "id": 1025,
+                "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 3,
+                "has_accepted": false,
+                "created_at": "2026-11-27T16:10:46"
+              },
+              {
+                "id": 1023,
+                "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 2,
+                "view_count": 4,
+                "has_accepted": false,
+                "created_at": "2026-11-27T15:38:41"
+              },
+              {
+                "id": 1021,
+                "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 5,
+                "has_accepted": false,
+                "created_at": "2026-11-27T13:42:12"
+              },
+              {
+                "id": 1015,
+                "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "算法",
+                    "type": "tech"
+                  }
+                ],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 0,
+                "answer_count": 1,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-27T06:35:20"
+              },
+              {
+                "id": 1013,
+                "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 2,
+                "has_accepted": false,
+                "created_at": "2026-11-27T06:28:49"
+              },
+              {
+                "id": 1032,
+                "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T07:57:35"
+              },
+              {
+                "id": 1031,
+                "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T05:34:46"
+              },
+              {
+                "id": 1029,
+                "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T05:33:51"
+              },
+              {
+                "id": 1026,
+                "title": "[ACCEPTANCE-SEED] strict question 1795796771",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-27T16:26:11"
+              }
+            ],
+            "tags": [
+              {
+                "id": 2,
+                "name": "算法",
+                "type": "tech",
+                "question_count": 11
+              },
+              {
+                "id": 5,
+                "name": "网络",
+                "type": "tech",
+                "question_count": 10
+              }
+            ],
+            "active_users": [
+              {
+                "user_id": 6,
+                "username": "acceptance_student_a",
+                "activity_count": 56
+              },
+              {
+                "user_id": 7,
+                "username": "acceptance_student_b",
+                "activity_count": 54
+              },
+              {
+                "user_id": 8,
+                "username": "acceptance_student_c",
+                "activity_count": 47
+              },
+              {
+                "user_id": 9,
+                "username": "acceptance_student_d",
+                "activity_count": 42
+              },
+              {
+                "user_id": 10,
+                "username": "acceptance_student_e",
+                "activity_count": 42
+              },
+              {
+                "user_id": 12,
+                "username": "acceptance_student_g",
+                "activity_count": 42
+              },
+              {
+                "user_id": 13,
+                "username": "acceptance_student_h",
+                "activity_count": 42
+              },
+              {
+                "user_id": 11,
+                "username": "acceptance_student_f",
+                "activity_count": 41
+              }
+            ],
+            "frequent_questions": [
+              {
+                "id": 2,
+                "title": "[ACCEPTANCE-SEED] updated question",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "算法",
+                    "type": "tech"
+                  }
+                ],
+                "status": "published",
+                "vote_score": 2,
+                "my_vote": 1,
+                "answer_count": 10,
+                "view_count": 22,
+                "has_accepted": false,
+                "created_at": "2026-11-27T03:02:01"
+              },
+              {
+                "id": 1025,
+                "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 3,
+                "has_accepted": false,
+                "created_at": "2026-11-27T16:10:46"
+              },
+              {
+                "id": 1023,
+                "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 2,
+                "view_count": 4,
+                "has_accepted": false,
+                "created_at": "2026-11-27T15:38:41"
+              },
+              {
+                "id": 1021,
+                "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 5,
+                "has_accepted": false,
+                "created_at": "2026-11-27T13:42:12"
+              },
+              {
+                "id": 1015,
+                "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "算法",
+                    "type": "tech"
+                  }
+                ],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 0,
+                "answer_count": 1,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-27T06:35:20"
+              },
+              {
+                "id": 1013,
+                "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 2,
+                "has_accepted": false,
+                "created_at": "2026-11-27T06:28:49"
+              },
+              {
+                "id": 1032,
+                "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T07:57:35"
+              },
+              {
+                "id": 1031,
+                "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T05:34:46"
+              },
+              {
+                "id": 1029,
+                "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T05:33:51"
+              },
+              {
+                "id": 1026,
+                "title": "[ACCEPTANCE-SEED] strict question 1795796771",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-27T16:26:11"
+              }
+            ]
+          },
+          "created_at": "2026-11-27T03:02:01"
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "API-007",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/questions",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 109.79,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 1033,
+          "title": "[ACCEPTANCE-SEED] strict question 1795859215",
+          "status": "published",
+          "created_at": "2026-11-28T09:46:56"
+        },
+        "message": "发布成功"
+      }
+    },
+    {
+      "case_id": "API-008",
+      "role": "student_b",
+      "method": "PATCH",
+      "path": "/api/questions/2",
+      "status": 403,
+      "expected": [
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 18.72,
+      "response": {
+        "code": 403,
+        "data": null,
+        "message": "仅问题作者可编辑问题。"
+      }
+    },
+    {
+      "case_id": "API-009",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/votes",
+      "status": 200,
+      "expected": [
+        200,
+        201,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 81.17,
+      "response": {
+        "code": 200,
+        "data": {
+          "target_type": "question",
+          "target_id": 2,
+          "vote_score": 1,
+          "my_vote": 0
+        },
+        "message": "投票成功"
+      }
+    },
+    {
+      "case_id": "API-010",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/notifications?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 63.83,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 32,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-57",
+              "is_read": false,
+              "created_at": "2026-11-28T07:57:36"
+            },
+            {
+              "id": 30,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-56",
+              "is_read": false,
+              "created_at": "2026-11-28T05:34:46"
+            },
+            {
+              "id": 26,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-55",
+              "is_read": true,
+              "created_at": "2026-11-28T05:33:54"
+            },
+            {
+              "id": 25,
+              "type": "moderation",
+              "title": "申诉复核完成：维持原处置",
+              "link": "/notifications",
+              "is_read": true,
+              "created_at": "2026-11-27T17:02:42"
+            },
+            {
+              "id": 24,
+              "type": "moderation",
+              "title": "申诉复核完成：维持原处置",
+              "link": "/notifications",
+              "is_read": true,
+              "created_at": "2026-11-27T17:02:23"
+            },
+            {
+              "id": 21,
+              "type": "moderation",
+              "title": "审核处置结果：内容已被隐藏",
+              "link": "/appeals/new?case_id=3",
+              "is_read": true,
+              "created_at": "2026-11-27T17:00:29"
+            },
+            {
+              "id": 16,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-54",
+              "is_read": true,
+              "created_at": "2026-11-27T16:35:48"
+            },
+            {
+              "id": 14,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-53",
+              "is_read": true,
+              "created_at": "2026-11-27T16:26:13"
+            },
+            {
+              "id": 13,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-51",
+              "is_read": true,
+              "created_at": "2026-11-27T16:04:33"
+            },
+            {
+              "id": 12,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/1023#answer-50",
+              "is_read": true,
+              "created_at": "2026-11-27T15:46:51"
+            },
+            {
+              "id": 11,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-48",
+              "is_read": true,
+              "created_at": "2026-11-27T14:59:47"
+            },
+            {
+              "id": 10,
+              "type": "moderation",
+              "title": "申诉复核完成：维持原处置",
+              "link": "/notifications",
+              "is_read": true,
+              "created_at": "2026-11-27T13:56:21"
+            },
+            {
+              "id": 9,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-46",
+              "is_read": true,
+              "created_at": "2026-11-27T06:42:06"
+            },
+            {
+              "id": 8,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-45",
+              "is_read": true,
+              "created_at": "2026-11-27T06:38:16"
+            },
+            {
+              "id": 7,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-44",
+              "is_read": true,
+              "created_at": "2026-11-27T06:37:12"
+            },
+            {
+              "id": 6,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-42",
+              "is_read": true,
+              "created_at": "2026-11-27T06:33:26"
+            },
+            {
+              "id": 4,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-40",
+              "is_read": true,
+              "created_at": "2026-11-27T06:27:00"
+            },
+            {
+              "id": 2,
+              "type": "answered",
+              "title": "[ACCEPTANCE-SEED] 已读通知",
+              "link": "/questions/3",
+              "is_read": true,
+              "created_at": "2026-11-27T03:02:02"
+            },
+            {
+              "id": 1,
+              "type": "answered",
+              "title": "[ACCEPTANCE-SEED] 未读通知",
+              "link": "/questions/2",
+              "is_read": true,
+              "created_at": "2026-11-27T03:02:02"
+            }
+          ],
+          "total": 19,
+          "unread_count": 2,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "API-011",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/governance/moderation/cases?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        501
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 88.63,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 3,
+              "target_type": "question",
+              "target_id": 1028,
+              "risk_level": "high",
+              "source": "admin",
+              "reason": "[ACCEPTANCE-SEED] human approval action test",
+              "snapshot": "{\"title\": \"[ACCEPTANCE-SEED] side effect vote target 1795797348\"}",
+              "status": "executed",
+              "manager_feedback": "[ACCEPTANCE-SEED] high risk hide confirmation path",
+              "agent_decision": "hide",
+              "decision_source": "manager_directed",
+              "decision_trace": "[ACCEPTANCE-SEED] isolated pending approval fixture\n[2026-11-27T17:00:29Z] admin(id=3) pending→manager_directed decision=hide | feedback=[ACCEPTANCE-SEED] high risk hide confirmation path\n[2026-11-27T17:00:29Z] admin(id=3) manager_directed→executed decision=hide | feedback=[ACCEPTANCE-SEED] high risk hide confirmation path",
+              "resolution": "hide",
+              "resolved_by": 3,
+              "resolved_at": "2026-11-27T17:00:29",
+              "trace_id": "acceptance-high-risk-20261128",
+              "agent_run_id": null,
+              "created_at": "2026-11-27T16:58:04",
+              "updated_at": "2026-11-27T17:00:29"
+            },
+            {
+              "id": 2,
+              "target_type": "question",
+              "target_id": 1028,
+              "risk_level": "low",
+              "source": "admin",
+              "reason": "[ACCEPTANCE-SEED] executed appeal target",
+              "snapshot": "{\"title\": \"[ACCEPTANCE-SEED] appeal target\"}",
+              "status": "executed",
+              "manager_feedback": "[ACCEPTANCE-SEED] test executed case",
+              "agent_decision": "warn",
+              "decision_source": "manager_directed",
+              "decision_trace": "[ACCEPTANCE-SEED] inserted isolated executed case",
+              "resolution": "warn",
+              "resolved_by": 3,
+              "resolved_at": "2026-11-27T16:54:38",
+              "trace_id": "acceptance-appeal-20261128",
+              "agent_run_id": null,
+              "created_at": "2026-11-27T16:54:38",
+              "updated_at": "2026-11-27T16:54:38"
+            },
+            {
+              "id": 1,
+              "target_type": "question",
+              "target_id": 4,
+              "risk_level": "mid",
+              "source": "admin",
+              "reason": "[ACCEPTANCE-SEED] 待审核工单",
+              "snapshot": "{\"title\": \"[ACCEPTANCE-SEED] Q-0002 并发与功能验收问题\"}",
+              "status": "rejected",
+              "manager_feedback": "[ACCEPTANCE-SEED] 验收驳回，验证审批审计链路 20261128",
+              "agent_decision": "skip",
+              "decision_source": null,
+              "decision_trace": "[2026-11-27T16:48:10Z] admin(id=3) pending→rejected decision=skip | feedback=[ACCEPTANCE-SEED] 验收驳回，验证审批审计链路 20261128",
+              "resolution": null,
+              "resolved_by": 3,
+              "resolved_at": "2026-11-27T16:48:11",
+              "trace_id": null,
+              "agent_run_id": null,
+              "created_at": "2026-11-27T03:02:02",
+              "updated_at": "2026-11-27T16:48:10"
+            }
+          ],
+          "total": 3,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "API-012",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/backend/api/health",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 2733.34,
+      "response": {
+        "code": 200,
+        "data": {
+          "status": "up",
+          "service": "backend"
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-001",
+      "role": "anonymous",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 400,
+      "expected": [
+        400,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 6.34,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "请求参数不合法：email value is not a valid email address: The part after the @-sign is a special-use or reserved name that cannot be used with email."
+      }
+    },
+    {
+      "case_id": "PUBAPI-002",
+      "role": "anonymous",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 334.54,
+      "response": {
+        "code": 200,
+        "data": {
+          "token_type": "bearer",
+          "user": {
+            "id": 6,
+            "username": "acceptance_student_a",
+            "email": "acceptance_student_a@acceptance.test.invalid",
+            "role": "student",
+            "status": "active",
+            "ban_reason": null,
+            "banned_until": null,
+            "identity_type": "postgraduate",
+            "assistant_cert_status": "pending",
+            "reputation_score": 10,
+            "bio": "[ACCEPTANCE-SEED] strict bio 1795844031",
+            "avatar_url": null,
+            "created_at": "2026-11-27T03:02:01"
+          }
+        },
+        "message": "登录成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-003",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/users/me",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 19.75,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 6,
+          "username": "acceptance_student_a",
+          "email": "acceptance_student_a@acceptance.test.invalid",
+          "role": "student",
+          "status": "active",
+          "ban_reason": null,
+          "banned_until": null,
+          "identity_type": "postgraduate",
+          "assistant_cert_status": "pending",
+          "reputation_score": 10,
+          "bio": "[ACCEPTANCE-SEED] strict bio 1795844031",
+          "avatar_url": null,
+          "created_at": "2026-11-27T03:02:01"
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-004",
+      "role": "student",
+      "method": "PATCH",
+      "path": "/api/users/me",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 61.7,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 6,
+          "username": "acceptance_student_a",
+          "email": "acceptance_student_a@acceptance.test.invalid",
+          "role": "student",
+          "status": "active",
+          "ban_reason": null,
+          "banned_until": null,
+          "identity_type": "postgraduate",
+          "assistant_cert_status": "pending",
+          "reputation_score": 10,
+          "bio": "[ACCEPTANCE-SEED] strict bio 1795859215",
+          "avatar_url": null,
+          "created_at": "2026-11-27T03:02:01"
+        },
+        "message": "资料更新成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-005",
+      "role": "student_c",
+      "method": "POST",
+      "path": "/api/users/me/assistant-certification/apply",
+      "status": 400,
+      "expected": [
+        200,
+        400,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 13.2,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "助教认证状态不允许该操作（重复申请 / 重复审核 / 目标非研究生）。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-006",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/users/assistant-certifications?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 17.09,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "user_id": 8,
+              "username": "acceptance_student_c",
+              "certification_status": "pending",
+              "applied_at": "2026-11-28T00:26:12"
+            },
+            {
+              "user_id": 6,
+              "username": "acceptance_student_a",
+              "certification_status": "pending",
+              "applied_at": "2026-11-27T14:26:59"
+            }
+          ],
+          "total": 2,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-007",
+      "role": "teacher",
+      "method": "POST",
+      "path": "/api/users/14/assistant-certification/review",
+      "status": 400,
+      "expected": [
+        200,
+        400,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 13.7,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "助教认证状态不允许该操作（重复申请 / 重复审核 / 目标非研究生）。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-008",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/users/6",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 18.88,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 6,
+          "username": "acceptance_student_a",
+          "role": "student",
+          "status": "active",
+          "reputation_score": 10,
+          "bio": "[ACCEPTANCE-SEED] strict bio 1795859215",
+          "avatar_url": null,
+          "created_at": "2026-11-27T03:02:01"
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-009",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/users?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 20.57,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1,
+              "username": "123",
+              "email": "123@qq.com",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": null,
+              "avatar_url": null,
+              "created_at": "2026-11-26T15:15:14"
+            },
+            {
+              "id": 2,
+              "username": "local_admin_c46f1b",
+              "email": "local-admin-c46f1b@example.com",
+              "role": "admin",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 15,
+              "bio": "123",
+              "avatar_url": null,
+              "created_at": "2026-11-26T15:22:35"
+            },
+            {
+              "id": 3,
+              "username": "acceptance_admin",
+              "email": "acceptance_admin@acceptance.test.invalid",
+              "role": "admin",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 4,
+              "username": "acceptance_teacher_a",
+              "email": "acceptance_teacher_a@acceptance.test.invalid",
+              "role": "teacher",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 5,
+              "username": "acceptance_teacher_b",
+              "email": "acceptance_teacher_b@acceptance.test.invalid",
+              "role": "teacher",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 6,
+              "username": "acceptance_student_a",
+              "email": "acceptance_student_a@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "postgraduate",
+              "assistant_cert_status": "pending",
+              "reputation_score": 10,
+              "bio": "[ACCEPTANCE-SEED] strict bio 1795859215",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 7,
+              "username": "acceptance_student_b",
+              "email": "acceptance_student_b@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "postgraduate",
+              "assistant_cert_status": "approved",
+              "reputation_score": 45,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 8,
+              "username": "acceptance_student_c",
+              "email": "acceptance_student_c@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "postgraduate",
+              "assistant_cert_status": "pending",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 9,
+              "username": "acceptance_student_d",
+              "email": "acceptance_student_d@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 10,
+              "username": "acceptance_student_e",
+              "email": "acceptance_student_e@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 11,
+              "username": "acceptance_student_f",
+              "email": "acceptance_student_f@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 12,
+              "username": "acceptance_student_g",
+              "email": "acceptance_student_g@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 13,
+              "username": "acceptance_student_h",
+              "email": "acceptance_student_h@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 14,
+              "username": "acceptance_assistant_pending",
+              "email": "acceptance_assistant_pending@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "postgraduate",
+              "assistant_cert_status": "approved",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 15,
+              "username": "acceptance_assistant_approved",
+              "email": "acceptance_assistant_approved@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "postgraduate",
+              "assistant_cert_status": "approved",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 16,
+              "username": "acceptance_student_banned",
+              "email": "acceptance_student_banned@acceptance.test.invalid",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+              "avatar_url": null,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 66,
+              "username": "acceptance_new_1795761799",
+              "email": "acceptance_new_1795761799@example.com",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": null,
+              "avatar_url": null,
+              "created_at": "2026-11-27T06:43:19"
+            },
+            {
+              "id": 67,
+              "username": "acceptance_seed_06ab8eb48e",
+              "email": "acceptance_seed_06ab8eb48e@example.com",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": null,
+              "avatar_url": null,
+              "created_at": "2026-11-27T15:21:21"
+            },
+            {
+              "id": 68,
+              "username": "acceptance_seed_c26570fccf",
+              "email": "acceptance_seed_c26570fccf@example.com",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": null,
+              "avatar_url": null,
+              "created_at": "2026-11-27T15:22:44"
+            },
+            {
+              "id": 69,
+              "username": "acceptance_complete_1795796813",
+              "email": "acceptance_complete_1795796813@example.com",
+              "role": "student",
+              "status": "active",
+              "ban_reason": null,
+              "banned_until": null,
+              "identity_type": "undergraduate",
+              "assistant_cert_status": "none",
+              "reputation_score": 0,
+              "bio": null,
+              "avatar_url": null,
+              "created_at": "2026-11-27T16:26:53"
+            }
+          ],
+          "total": 22,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-010",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/users/16/ban",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 55.25,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 16,
+          "username": "acceptance_student_banned",
+          "email": "acceptance_student_banned@acceptance.test.invalid",
+          "role": "student",
+          "status": "banned",
+          "ban_reason": "[ACCEPTANCE-SEED] strict ban",
+          "banned_until": null,
+          "identity_type": "undergraduate",
+          "assistant_cert_status": "none",
+          "reputation_score": 0,
+          "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+          "avatar_url": null,
+          "created_at": "2026-11-27T03:02:01"
+        },
+        "message": "用户已封禁"
+      }
+    },
+    {
+      "case_id": "PUBAPI-011",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/users/16/unban",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 29.52,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 16,
+          "username": "acceptance_student_banned",
+          "email": "acceptance_student_banned@acceptance.test.invalid",
+          "role": "student",
+          "status": "active",
+          "ban_reason": null,
+          "banned_until": null,
+          "identity_type": "undergraduate",
+          "assistant_cert_status": "none",
+          "reputation_score": 0,
+          "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+          "avatar_url": null,
+          "created_at": "2026-11-27T03:02:01"
+        },
+        "message": "用户已解禁"
+      }
+    },
+    {
+      "case_id": "PUBAPI-012",
+      "role": "teacher",
+      "method": "POST",
+      "path": "/api/courses",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 46.72,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 23,
+          "name": "[ACCEPTANCE-SEED] strict course 1795859215",
+          "code": "ACC-STRICT-1795859215",
+          "description": "strict",
+          "semester": "2026-FALL",
+          "teacher_id": 4,
+          "created_at": "2026-11-28T09:46:59",
+          "updated_at": "2026-11-28T09:46:59"
+        },
+        "message": "课程创建成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-013",
+      "role": "teacher",
+      "method": "PATCH",
+      "path": "/api/courses/23",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 52.88,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 23,
+          "name": "[ACCEPTANCE-SEED] strict course 1795859215",
+          "code": "ACC-STRICT-1795859215",
+          "description": "[ACCEPTANCE-SEED] strict update",
+          "semester": "2026-FALL",
+          "teacher_id": 4,
+          "created_at": "2026-11-28T09:46:59",
+          "updated_at": "2026-11-28T09:46:59"
+        },
+        "message": "课程更新成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-014",
+      "role": "student_b",
+      "method": "POST",
+      "path": "/api/courses/23/join",
+      "status": 200,
+      "expected": [
+        200,
+        201,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 44.01,
+      "response": {
+        "code": 200,
+        "data": {
+          "joined": true
+        },
+        "message": "已加入课程"
+      }
+    },
+    {
+      "case_id": "PUBAPI-015",
+      "role": "student_b",
+      "method": "DELETE",
+      "path": "/api/courses/23/members/me",
+      "status": 200,
+      "expected": [
+        200,
+        204,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 20.78,
+      "response": {
+        "code": 200,
+        "data": {
+          "joined": false
+        },
+        "message": "已退出课程"
+      }
+    },
+    {
+      "case_id": "PUBAPI-016",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/courses/2/members?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 34.26,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "user_id": 6,
+              "username": "acceptance_student_a",
+              "joined_at": "2026-11-27T03:02:01"
+            },
+            {
+              "user_id": 8,
+              "username": "acceptance_student_c",
+              "joined_at": "2026-11-27T03:02:01"
+            },
+            {
+              "user_id": 9,
+              "username": "acceptance_student_d",
+              "joined_at": "2026-11-27T03:02:01"
+            },
+            {
+              "user_id": 14,
+              "username": "acceptance_assistant_pending",
+              "joined_at": "2026-11-27T03:02:01"
+            },
+            {
+              "user_id": 15,
+              "username": "acceptance_assistant_approved",
+              "joined_at": "2026-11-27T03:02:01"
+            }
+          ],
+          "total": 5,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-017",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/courses/2/knowledge-tree",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 19.08,
+      "response": {
+        "code": 200,
+        "data": {
+          "course_id": 2,
+          "nodes": [
+            {
+              "id": 1,
+              "name": "基础概念",
+              "sort_key": "基础概念",
+              "parent_id": null,
+              "position": null,
+              "source": "teacher",
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 2,
+              "name": "排序算法",
+              "sort_key": "排序算法",
+              "parent_id": null,
+              "position": null,
+              "source": "teacher",
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 3,
+              "name": "图论",
+              "sort_key": "图论",
+              "parent_id": null,
+              "position": null,
+              "source": "teacher",
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 5,
+              "name": "[ACCEPTANCE-SEED] strict node 1795796771",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795796771",
+              "parent_id": 1,
+              "position": "left",
+              "source": "teacher",
+              "created_at": "2026-11-27T16:26:12"
+            },
+            {
+              "id": 6,
+              "name": "[ACCEPTANCE-SEED] strict node 1795844031",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795844031",
+              "parent_id": 5,
+              "position": "right",
+              "source": "teacher",
+              "created_at": "2026-11-28T05:33:53"
+            }
+          ],
+          "tree": [
+            {
+              "id": 1,
+              "name": "基础概念",
+              "sort_key": "基础概念",
+              "position": null,
+              "source": "teacher",
+              "children": [
+                {
+                  "id": 5,
+                  "name": "[ACCEPTANCE-SEED] strict node 1795796771",
+                  "sort_key": "[ACCEPTANCE-SEED] strict node 1795796771",
+                  "position": "left",
+                  "source": "teacher",
+                  "children": [
+                    {
+                      "id": 6,
+                      "name": "[ACCEPTANCE-SEED] strict node 1795844031",
+                      "sort_key": "[ACCEPTANCE-SEED] strict node 1795844031",
+                      "position": "right",
+                      "source": "teacher",
+                      "children": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "name": "排序算法",
+              "sort_key": "排序算法",
+              "position": null,
+              "source": "teacher",
+              "children": []
+            },
+            {
+              "id": 3,
+              "name": "图论",
+              "sort_key": "图论",
+              "position": null,
+              "source": "teacher",
+              "children": []
+            }
+          ],
+          "inorder": [
+            {
+              "id": 5,
+              "name": "[ACCEPTANCE-SEED] strict node 1795796771",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795796771",
+              "parent_id": 1,
+              "position": "left",
+              "source": "teacher",
+              "created_at": "2026-11-27T16:26:12"
+            },
+            {
+              "id": 6,
+              "name": "[ACCEPTANCE-SEED] strict node 1795844031",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795844031",
+              "parent_id": 5,
+              "position": "right",
+              "source": "teacher",
+              "created_at": "2026-11-28T05:33:53"
+            },
+            {
+              "id": 1,
+              "name": "基础概念",
+              "sort_key": "基础概念",
+              "parent_id": null,
+              "position": null,
+              "source": "teacher",
+              "created_at": "2026-11-27T03:02:01"
+            }
+          ]
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-018",
+      "role": "teacher",
+      "method": "POST",
+      "path": "/api/courses/2/knowledge-tree/nodes",
+      "status": 200,
+      "expected": [
+        200,
+        201,
+        400,
+        403,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 64.34,
+      "response": {
+        "code": 200,
+        "data": {
+          "course_id": 2,
+          "nodes": [
+            {
+              "id": 1,
+              "name": "基础概念",
+              "sort_key": "基础概念",
+              "parent_id": null,
+              "position": null,
+              "source": "teacher",
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 2,
+              "name": "排序算法",
+              "sort_key": "排序算法",
+              "parent_id": null,
+              "position": null,
+              "source": "teacher",
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 3,
+              "name": "图论",
+              "sort_key": "图论",
+              "parent_id": null,
+              "position": null,
+              "source": "teacher",
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 5,
+              "name": "[ACCEPTANCE-SEED] strict node 1795796771",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795796771",
+              "parent_id": 1,
+              "position": "left",
+              "source": "teacher",
+              "created_at": "2026-11-27T16:26:12"
+            },
+            {
+              "id": 6,
+              "name": "[ACCEPTANCE-SEED] strict node 1795844031",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795844031",
+              "parent_id": 5,
+              "position": "right",
+              "source": "teacher",
+              "created_at": "2026-11-28T05:33:53"
+            },
+            {
+              "id": 7,
+              "name": "[ACCEPTANCE-SEED] strict node 1795859215",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795859215",
+              "parent_id": 6,
+              "position": "right",
+              "source": "teacher",
+              "created_at": "2026-11-28T09:47:00"
+            }
+          ],
+          "tree": [
+            {
+              "id": 1,
+              "name": "基础概念",
+              "sort_key": "基础概念",
+              "position": null,
+              "source": "teacher",
+              "children": [
+                {
+                  "id": 5,
+                  "name": "[ACCEPTANCE-SEED] strict node 1795796771",
+                  "sort_key": "[ACCEPTANCE-SEED] strict node 1795796771",
+                  "position": "left",
+                  "source": "teacher",
+                  "children": [
+                    {
+                      "id": 6,
+                      "name": "[ACCEPTANCE-SEED] strict node 1795844031",
+                      "sort_key": "[ACCEPTANCE-SEED] strict node 1795844031",
+                      "position": "right",
+                      "source": "teacher",
+                      "children": [
+                        {
+                          "id": 7,
+                          "name": "[ACCEPTANCE-SEED] strict node 1795859215",
+                          "sort_key": "[ACCEPTANCE-SEED] strict node 1795859215",
+                          "position": "right",
+                          "source": "teacher",
+                          "children": []
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "name": "排序算法",
+              "sort_key": "排序算法",
+              "position": null,
+              "source": "teacher",
+              "children": []
+            },
+            {
+              "id": 3,
+              "name": "图论",
+              "sort_key": "图论",
+              "position": null,
+              "source": "teacher",
+              "children": []
+            }
+          ],
+          "inorder": [
+            {
+              "id": 5,
+              "name": "[ACCEPTANCE-SEED] strict node 1795796771",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795796771",
+              "parent_id": 1,
+              "position": "left",
+              "source": "teacher",
+              "created_at": "2026-11-27T16:26:12"
+            },
+            {
+              "id": 6,
+              "name": "[ACCEPTANCE-SEED] strict node 1795844031",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795844031",
+              "parent_id": 5,
+              "position": "right",
+              "source": "teacher",
+              "created_at": "2026-11-28T05:33:53"
+            },
+            {
+              "id": 7,
+              "name": "[ACCEPTANCE-SEED] strict node 1795859215",
+              "sort_key": "[ACCEPTANCE-SEED] strict node 1795859215",
+              "parent_id": 6,
+              "position": "right",
+              "source": "teacher",
+              "created_at": "2026-11-28T09:47:00"
+            },
+            {
+              "id": 1,
+              "name": "基础概念",
+              "sort_key": "基础概念",
+              "parent_id": null,
+              "position": null,
+              "source": "teacher",
+              "created_at": "2026-11-27T03:02:01"
+            }
+          ]
+        },
+        "message": "知识点已写入知识树"
+      }
+    },
+    {
+      "case_id": "PUBAPI-019",
+      "role": "teacher",
+      "method": "DELETE",
+      "path": "/api/courses/2/knowledge-tree/nodes/999999",
+      "status": 404,
+      "expected": [
+        400,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 19.3,
+      "response": {
+        "code": 404,
+        "data": null,
+        "message": "知识点节点不存在或不属于该课程。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-020",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/courses/2/teaching-plan",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 21.93,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 9,
+              "course_id": 2,
+              "teacher_id": 4,
+              "title": "[ACCEPTANCE-SEED] API plan",
+              "detail": null,
+              "source": "manual",
+              "report_id": null,
+              "status": "pending",
+              "created_at": "2026-11-27T16:04:32",
+              "updated_at": "2026-11-27T16:04:32"
+            },
+            {
+              "id": 8,
+              "course_id": 2,
+              "teacher_id": 4,
+              "title": "[ACCEPTANCE-SEED] API plan",
+              "detail": null,
+              "source": "manual",
+              "report_id": null,
+              "status": "pending",
+              "created_at": "2026-11-27T14:59:45",
+              "updated_at": "2026-11-27T14:59:45"
+            },
+            {
+              "id": 6,
+              "course_id": 2,
+              "teacher_id": 4,
+              "title": "[ACCEPTANCE-SEED] API plan",
+              "detail": null,
+              "source": "manual",
+              "report_id": null,
+              "status": "pending",
+              "created_at": "2026-11-27T06:42:05",
+              "updated_at": "2026-11-27T06:42:05"
+            },
+            {
+              "id": 5,
+              "course_id": 2,
+              "teacher_id": 4,
+              "title": "[ACCEPTANCE-SEED] API plan",
+              "detail": null,
+              "source": "manual",
+              "report_id": null,
+              "status": "pending",
+              "created_at": "2026-11-27T06:38:15",
+              "updated_at": "2026-11-27T06:38:15"
+            },
+            {
+              "id": 4,
+              "course_id": 2,
+              "teacher_id": 4,
+              "title": "[ACCEPTANCE-SEED] API plan",
+              "detail": null,
+              "source": "manual",
+              "report_id": null,
+              "status": "pending",
+              "created_at": "2026-11-27T06:37:11",
+              "updated_at": "2026-11-27T06:37:11"
+            },
+            {
+              "id": 3,
+              "course_id": 2,
+              "teacher_id": 4,
+              "title": "[ACCEPTANCE-SEED] API plan",
+              "detail": null,
+              "source": "manual",
+              "report_id": null,
+              "status": "pending",
+              "created_at": "2026-11-27T06:33:25",
+              "updated_at": "2026-11-27T06:33:25"
+            },
+            {
+              "id": 2,
+              "course_id": 2,
+              "teacher_id": 4,
+              "title": "[ACCEPTANCE-SEED] API plan",
+              "detail": null,
+              "source": "manual",
+              "report_id": null,
+              "status": "pending",
+              "created_at": "2026-11-27T06:26:59",
+              "updated_at": "2026-11-27T06:26:59"
+            },
+            {
+              "id": 1,
+              "course_id": 2,
+              "teacher_id": 4,
+              "title": "[ACCEPTANCE-SEED] 教学计划条目",
+              "detail": "用于教师端计划新增、编辑、删除验收。",
+              "source": "manual",
+              "report_id": null,
+              "status": "open",
+              "created_at": "2026-11-27T03:02:01",
+              "updated_at": "2026-11-27T03:02:01"
+            }
+          ],
+          "total": 8
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-021",
+      "role": "teacher",
+      "method": "POST",
+      "path": "/api/courses/2/teaching-plan",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 31.83,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 12,
+          "course_id": 2,
+          "teacher_id": 4,
+          "title": "[ACCEPTANCE-SEED] strict plan 1795859215",
+          "detail": "strict",
+          "source": "manual",
+          "report_id": null,
+          "status": "pending",
+          "created_at": "2026-11-28T09:47:00",
+          "updated_at": "2026-11-28T09:47:00"
+        },
+        "message": "教学计划条目已创建"
+      }
+    },
+    {
+      "case_id": "PUBAPI-022",
+      "role": "teacher",
+      "method": "PATCH",
+      "path": "/api/courses/2/teaching-plan/12",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 44.36,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 12,
+          "course_id": 2,
+          "teacher_id": 4,
+          "title": "[ACCEPTANCE-SEED] strict plan 1795859215",
+          "detail": "strict",
+          "source": "manual",
+          "report_id": null,
+          "status": "done",
+          "created_at": "2026-11-28T09:47:00",
+          "updated_at": "2026-11-28T09:47:00"
+        },
+        "message": "教学计划条目已更新"
+      }
+    },
+    {
+      "case_id": "PUBAPI-023",
+      "role": "teacher",
+      "method": "DELETE",
+      "path": "/api/courses/2/teaching-plan/12",
+      "status": 200,
+      "expected": [
+        200,
+        204,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 41.31,
+      "response": {
+        "code": 200,
+        "data": {
+          "deleted": true
+        },
+        "message": "教学计划条目已删除"
+      }
+    },
+    {
+      "case_id": "PUBAPI-024",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/courses/2/weekly-reports?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 47.24,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1,
+              "course_id": 2,
+              "teacher_id": 4,
+              "week_start": "2026-11-21",
+              "week_end": "2026-11-27",
+              "content": "[ACCEPTANCE-SEED] 周报内容",
+              "uncovered_topics": [
+                {
+                  "topic": "图论",
+                  "question_count": 3,
+                  "suggestion": "补充图遍历相关讲解"
+                }
+              ],
+              "heatmap": [
+                {
+                  "node_id": 3,
+                  "node_name": "图论",
+                  "question_count": 3
+                }
+              ],
+              "question_count": 12,
+              "agent_run_id": "[ACCEPTANCE-SEED]-weekly-report",
+              "created_at": "2026-11-27T03:02:01"
+            }
+          ],
+          "total": 1
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-025",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/courses/2/weekly-reports/1",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 32.61,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 1,
+          "course_id": 2,
+          "teacher_id": 4,
+          "week_start": "2026-11-21",
+          "week_end": "2026-11-27",
+          "content": "[ACCEPTANCE-SEED] 周报内容",
+          "uncovered_topics": [
+            {
+              "topic": "图论",
+              "question_count": 3,
+              "suggestion": "补充图遍历相关讲解"
+            }
+          ],
+          "heatmap": [
+            {
+              "node_id": 3,
+              "node_name": "图论",
+              "question_count": 3
+            }
+          ],
+          "question_count": 12,
+          "agent_run_id": "[ACCEPTANCE-SEED]-weekly-report",
+          "created_at": "2026-11-27T03:02:01"
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-026",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/courses/2/weekly-reports/1/export",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 48.13,
+      "response": {
+        "raw_type": "﻿课程,周次,类型,名称,次数,标签,公开题链接,建议\r\n[ACCEPTANCE"
+      }
+    },
+    {
+      "case_id": "PUBAPI-027",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/search?q=acceptance&page=1&page_size=10",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 39.48,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1033,
+              "title": "[ACCEPTANCE-SEED] strict question 1795859215",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T09:46:56"
+            },
+            {
+              "id": 1032,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T07:57:35"
+            },
+            {
+              "id": 1031,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:34:46"
+            },
+            {
+              "id": 1029,
+              "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:33:51"
+            },
+            {
+              "id": 1026,
+              "title": "[ACCEPTANCE-SEED] strict question 1795796771",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:26:11"
+            },
+            {
+              "id": 1025,
+              "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 3,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:10:46"
+            },
+            {
+              "id": 1023,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 2,
+              "view_count": 4,
+              "has_accepted": false,
+              "created_at": "2026-11-27T15:38:41"
+            },
+            {
+              "id": 1021,
+              "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 5,
+              "has_accepted": false,
+              "created_at": "2026-11-27T13:42:12"
+            },
+            {
+              "id": 1015,
+              "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:35:20"
+            },
+            {
+              "id": 1013,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 2,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:28:49"
+            }
+          ],
+          "total": 1011,
+          "page": 1,
+          "page_size": 10
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-028",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/questions/2/related",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 30.01,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1015,
+              "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:35:20"
+            },
+            {
+              "id": 8,
+              "title": "[ACCEPTANCE-SEED] Q-0006 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_g",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 6,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:56:01"
+            },
+            {
+              "id": 14,
+              "title": "[ACCEPTANCE-SEED] Q-0012 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_e",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 12,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:50:01"
+            },
+            {
+              "id": 20,
+              "title": "[ACCEPTANCE-SEED] Q-0018 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_c",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 18,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:44:01"
+            },
+            {
+              "id": 26,
+              "title": "[ACCEPTANCE-SEED] Q-0024 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 24,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:38:01"
+            },
+            {
+              "id": 32,
+              "title": "[ACCEPTANCE-SEED] Q-0030 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_g",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 5,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:32:01"
+            },
+            {
+              "id": 38,
+              "title": "[ACCEPTANCE-SEED] Q-0036 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_e",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 11,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:26:01"
+            },
+            {
+              "id": 44,
+              "title": "[ACCEPTANCE-SEED] Q-0042 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_c",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 17,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:20:01"
+            },
+            {
+              "id": 50,
+              "title": "[ACCEPTANCE-SEED] Q-0048 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 23,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:14:01"
+            },
+            {
+              "id": 56,
+              "title": "[ACCEPTANCE-SEED] Q-0054 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_g",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 4,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:08:01"
+            }
+          ]
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-029",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/courses?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 40.14,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1,
+              "name": "数据结构",
+              "code": "CS01",
+              "teacher_name": "local_admin_c46f1b",
+              "member_count": 0,
+              "question_count": 1,
+              "joined": false,
+              "created_at": "2026-11-26T15:24:18"
+            },
+            {
+              "id": 2,
+              "name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "code": "ACC-TEST-01",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 5,
+              "question_count": 345,
+              "joined": true,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 3,
+              "name": "[ACCEPTANCE-SEED] 验收课程 02",
+              "code": "ACC-TEST-02",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 6,
+              "question_count": 333,
+              "joined": true,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 4,
+              "name": "[ACCEPTANCE-SEED] 验收课程 03",
+              "code": "ACC-TEST-03",
+              "teacher_name": "acceptance_teacher_b",
+              "member_count": 6,
+              "question_count": 333,
+              "joined": true,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 14,
+              "name": "[ACCEPTANCE-SEED] API course",
+              "code": "ACC-API-01",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-27T06:26:59"
+            },
+            {
+              "id": 15,
+              "name": "[ACCEPTANCE-SEED] API course",
+              "code": "ACC-API-1795761431",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-27T06:37:11"
+            },
+            {
+              "id": 16,
+              "name": "[ACCEPTANCE-SEED] API course",
+              "code": "ACC-API-1795761495",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-27T06:38:15"
+            },
+            {
+              "id": 17,
+              "name": "[ACCEPTANCE-SEED] API course",
+              "code": "ACC-API-1795761725",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-27T06:42:05"
+            },
+            {
+              "id": 18,
+              "name": "[ACCEPTANCE-SEED] 浏览器课程管理流程",
+              "code": "ACC-BROWSER-20261127-01",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-27T13:51:46"
+            },
+            {
+              "id": 19,
+              "name": "[ACCEPTANCE-SEED] API course",
+              "code": "ACC-API-1795791585",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-27T14:59:45"
+            },
+            {
+              "id": 20,
+              "name": "[ACCEPTANCE-SEED] API course",
+              "code": "ACC-API-1795795472",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-27T16:04:32"
+            },
+            {
+              "id": 21,
+              "name": "[ACCEPTANCE-SEED] strict course 1795796771",
+              "code": "ACC-STRICT-1795796771",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-27T16:26:12"
+            },
+            {
+              "id": 22,
+              "name": "[ACCEPTANCE-SEED] strict course 1795844031",
+              "code": "ACC-STRICT-1795844031",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-28T05:33:53"
+            },
+            {
+              "id": 23,
+              "name": "[ACCEPTANCE-SEED] strict course 1795859215",
+              "code": "ACC-STRICT-1795859215",
+              "teacher_name": "acceptance_teacher_a",
+              "member_count": 0,
+              "question_count": 0,
+              "joined": false,
+              "created_at": "2026-11-28T09:46:59"
+            }
+          ],
+          "total": 14,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-030",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/courses/2",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 43.36,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 2,
+          "name": "[ACCEPTANCE-SEED] 验收课程 01",
+          "code": "ACC-TEST-01",
+          "description": "[ACCEPTANCE-SEED] updated",
+          "semester": "2026-FALL",
+          "teacher_name": "acceptance_teacher_a",
+          "joined": true,
+          "is_owner": false,
+          "can_post": true,
+          "aggregates": {
+            "hot_questions": [
+              {
+                "id": 1025,
+                "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 3,
+                "has_accepted": false,
+                "created_at": "2026-11-27T16:10:46"
+              },
+              {
+                "id": 1023,
+                "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 2,
+                "view_count": 4,
+                "has_accepted": false,
+                "created_at": "2026-11-27T15:38:41"
+              },
+              {
+                "id": 1021,
+                "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 5,
+                "has_accepted": false,
+                "created_at": "2026-11-27T13:42:12"
+              },
+              {
+                "id": 1015,
+                "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "算法",
+                    "type": "tech"
+                  }
+                ],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 0,
+                "answer_count": 1,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-27T06:35:20"
+              },
+              {
+                "id": 1013,
+                "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 2,
+                "has_accepted": false,
+                "created_at": "2026-11-27T06:28:49"
+              },
+              {
+                "id": 2,
+                "title": "[ACCEPTANCE-SEED] updated question",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "算法",
+                    "type": "tech"
+                  }
+                ],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 0,
+                "answer_count": 10,
+                "view_count": 22,
+                "has_accepted": false,
+                "created_at": "2026-11-27T03:02:01"
+              },
+              {
+                "id": 1033,
+                "title": "[ACCEPTANCE-SEED] strict question 1795859215",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T09:46:56"
+              },
+              {
+                "id": 1032,
+                "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T07:57:35"
+              },
+              {
+                "id": 1031,
+                "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T05:34:46"
+              },
+              {
+                "id": 1029,
+                "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T05:33:51"
+              }
+            ],
+            "tags": [
+              {
+                "id": 2,
+                "name": "算法",
+                "type": "tech",
+                "question_count": 11
+              },
+              {
+                "id": 5,
+                "name": "网络",
+                "type": "tech",
+                "question_count": 10
+              }
+            ],
+            "active_users": [
+              {
+                "user_id": 6,
+                "username": "acceptance_student_a",
+                "activity_count": 57
+              },
+              {
+                "user_id": 7,
+                "username": "acceptance_student_b",
+                "activity_count": 54
+              },
+              {
+                "user_id": 8,
+                "username": "acceptance_student_c",
+                "activity_count": 47
+              },
+              {
+                "user_id": 9,
+                "username": "acceptance_student_d",
+                "activity_count": 42
+              },
+              {
+                "user_id": 10,
+                "username": "acceptance_student_e",
+                "activity_count": 42
+              },
+              {
+                "user_id": 12,
+                "username": "acceptance_student_g",
+                "activity_count": 42
+              },
+              {
+                "user_id": 13,
+                "username": "acceptance_student_h",
+                "activity_count": 42
+              },
+              {
+                "user_id": 11,
+                "username": "acceptance_student_f",
+                "activity_count": 41
+              }
+            ],
+            "frequent_questions": [
+              {
+                "id": 1025,
+                "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 3,
+                "has_accepted": false,
+                "created_at": "2026-11-27T16:10:46"
+              },
+              {
+                "id": 1023,
+                "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 2,
+                "view_count": 4,
+                "has_accepted": false,
+                "created_at": "2026-11-27T15:38:41"
+              },
+              {
+                "id": 1021,
+                "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 5,
+                "has_accepted": false,
+                "created_at": "2026-11-27T13:42:12"
+              },
+              {
+                "id": 1015,
+                "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "算法",
+                    "type": "tech"
+                  }
+                ],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 0,
+                "answer_count": 1,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-27T06:35:20"
+              },
+              {
+                "id": 1013,
+                "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 1,
+                "answer_count": 1,
+                "view_count": 2,
+                "has_accepted": false,
+                "created_at": "2026-11-27T06:28:49"
+              },
+              {
+                "id": 2,
+                "title": "[ACCEPTANCE-SEED] updated question",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [
+                  {
+                    "id": 2,
+                    "name": "算法",
+                    "type": "tech"
+                  }
+                ],
+                "status": "published",
+                "vote_score": 1,
+                "my_vote": 0,
+                "answer_count": 10,
+                "view_count": 22,
+                "has_accepted": false,
+                "created_at": "2026-11-27T03:02:01"
+              },
+              {
+                "id": 1033,
+                "title": "[ACCEPTANCE-SEED] strict question 1795859215",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T09:46:56"
+              },
+              {
+                "id": 1032,
+                "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T07:57:35"
+              },
+              {
+                "id": 1031,
+                "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T05:34:46"
+              },
+              {
+                "id": 1029,
+                "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+                "course_id": 2,
+                "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+                "author": "acceptance_student_a",
+                "tags": [],
+                "status": "published",
+                "vote_score": 0,
+                "my_vote": 0,
+                "answer_count": 0,
+                "view_count": 0,
+                "has_accepted": false,
+                "created_at": "2026-11-28T05:33:51"
+              }
+            ]
+          },
+          "created_at": "2026-11-27T03:02:01"
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-031",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/courses/2/questions?page=1&page_size=10",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 34.75,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1033,
+              "title": "[ACCEPTANCE-SEED] strict question 1795859215",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T09:46:56"
+            },
+            {
+              "id": 1032,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T07:57:35"
+            },
+            {
+              "id": 1031,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:34:46"
+            },
+            {
+              "id": 1029,
+              "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:33:51"
+            },
+            {
+              "id": 1026,
+              "title": "[ACCEPTANCE-SEED] strict question 1795796771",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:26:11"
+            },
+            {
+              "id": 1025,
+              "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 3,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:10:46"
+            },
+            {
+              "id": 1023,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 2,
+              "view_count": 4,
+              "has_accepted": false,
+              "created_at": "2026-11-27T15:38:41"
+            },
+            {
+              "id": 1021,
+              "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 5,
+              "has_accepted": false,
+              "created_at": "2026-11-27T13:42:12"
+            },
+            {
+              "id": 1015,
+              "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:35:20"
+            },
+            {
+              "id": 1013,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 2,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:28:49"
+            }
+          ],
+          "total": 345,
+          "page": 1,
+          "page_size": 10
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-032",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/questions?page=1&page_size=10",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 32.29,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1033,
+              "title": "[ACCEPTANCE-SEED] strict question 1795859215",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T09:46:56"
+            },
+            {
+              "id": 1032,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T07:57:35"
+            },
+            {
+              "id": 1031,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:34:46"
+            },
+            {
+              "id": 1029,
+              "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:33:51"
+            },
+            {
+              "id": 1026,
+              "title": "[ACCEPTANCE-SEED] strict question 1795796771",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:26:11"
+            },
+            {
+              "id": 1025,
+              "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 3,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:10:46"
+            },
+            {
+              "id": 1023,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 2,
+              "view_count": 4,
+              "has_accepted": false,
+              "created_at": "2026-11-27T15:38:41"
+            },
+            {
+              "id": 1021,
+              "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 5,
+              "has_accepted": false,
+              "created_at": "2026-11-27T13:42:12"
+            },
+            {
+              "id": 1015,
+              "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:35:20"
+            },
+            {
+              "id": 1013,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 2,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:28:49"
+            }
+          ],
+          "total": 1012,
+          "page": 1,
+          "page_size": 10
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-033",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/questions/2",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 25.67,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 2,
+          "title": "[ACCEPTANCE-SEED] updated question",
+          "body": "[ACCEPTANCE-SEED] 合成问题 0000。用于分页、搜索、详情、课程权限和 100 并发验收。",
+          "course_id": 2,
+          "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+          "author": "acceptance_student_a",
+          "tags": [
+            {
+              "id": 2,
+              "name": "算法",
+              "type": "tech"
+            }
+          ],
+          "status": "published",
+          "vote_score": 1,
+          "my_vote": 0,
+          "accepted_answer_id": null,
+          "view_count": 23,
+          "created_at": "2026-11-27T03:02:01",
+          "updated_at": "2026-11-28T09:46:56"
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-034",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/questions",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 22.14,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 1034,
+          "title": "[ACCEPTANCE-SEED] strict q 1795859215",
+          "status": "published",
+          "created_at": "2026-11-28T09:47:00"
+        },
+        "message": "发布成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-035",
+      "role": "student",
+      "method": "PATCH",
+      "path": "/api/questions/1034",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 21.45,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 1034,
+          "title": "[ACCEPTANCE-SEED] strict q updated 1795859215",
+          "body": "strict",
+          "course_id": 2,
+          "author_id": 6,
+          "status": "published",
+          "view_count": 0,
+          "vote_score": 0,
+          "accepted_answer_id": null,
+          "deleted_at": null,
+          "is_hidden": false,
+          "created_at": "2026-11-28T09:47:00",
+          "updated_at": "2026-11-28T09:47:00"
+        },
+        "message": "发布成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-036",
+      "role": "student",
+      "method": "DELETE",
+      "path": "/api/questions/1034",
+      "status": 200,
+      "expected": [
+        200,
+        204
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 19.23,
+      "response": {
+        "code": 200,
+        "data": {
+          "deleted": true
+        },
+        "message": "已删除"
+      }
+    },
+    {
+      "case_id": "PUBAPI-037",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/questions/2/answers?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 25.88,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 57,
+              "author": "acceptance_student_c",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] side effect answer 1795852655",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-28T07:57:35"
+            },
+            {
+              "id": 56,
+              "author": "acceptance_student_c",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] side effect answer 1795844086",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-28T05:34:46"
+            },
+            {
+              "id": 54,
+              "author": "acceptance_student_c",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] side effect answer 1795797348",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T16:35:48"
+            },
+            {
+              "id": 51,
+              "author": "acceptance_student_b",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] API answer",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T16:04:33"
+            },
+            {
+              "id": 48,
+              "author": "acceptance_student_b",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] API answer",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T14:59:46"
+            },
+            {
+              "id": 46,
+              "author": "acceptance_student_b",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] API answer",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T06:42:05"
+            },
+            {
+              "id": 45,
+              "author": "acceptance_student_b",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] API answer",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T06:38:16"
+            },
+            {
+              "id": 44,
+              "author": "acceptance_student_b",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] API answer",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T06:37:11"
+            },
+            {
+              "id": 42,
+              "author": "acceptance_student_b",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] API answer",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T06:33:25"
+            },
+            {
+              "id": 40,
+              "author": "acceptance_student_b",
+              "author_role": "student",
+              "body": "[ACCEPTANCE-SEED] API answer",
+              "vote_score": 0,
+              "my_vote": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T06:26:59"
+            }
+          ],
+          "total": 10,
+          "page": 1
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-038",
+      "role": "student_b",
+      "method": "POST",
+      "path": "/api/questions/2/answers",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 44.67,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 58,
+          "status": "published",
+          "created_at": "2026-11-28T09:47:00"
+        },
+        "message": "回答成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-039",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/answers/58/accept",
+      "status": 200,
+      "expected": [
+        200,
+        400,
+        403,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 33.54,
+      "response": {
+        "code": 200,
+        "data": {
+          "accepted": true,
+          "question_status": "resolved"
+        },
+        "message": "已采纳"
+      }
+    },
+    {
+      "case_id": "PUBAPI-040",
+      "role": "student_b",
+      "method": "PATCH",
+      "path": "/api/answers/58",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 42.97,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 58,
+          "body": "[ACCEPTANCE-SEED] strict answer updated",
+          "question_id": 2,
+          "author_id": 7,
+          "vote_score": 0,
+          "recommended_by_assistant": false,
+          "certified_by_teacher": false,
+          "certified_by_assistant": false,
+          "deleted_at": null,
+          "is_hidden": false,
+          "created_at": "2026-11-28T09:47:00",
+          "updated_at": "2026-11-28T09:47:00"
+        },
+        "message": "回答成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-041",
+      "role": "student_b",
+      "method": "DELETE",
+      "path": "/api/answers/58",
+      "status": 200,
+      "expected": [
+        200,
+        204
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 48.21,
+      "response": {
+        "code": 200,
+        "data": {
+          "deleted": true
+        },
+        "message": "已删除"
+      }
+    },
+    {
+      "case_id": "PUBAPI-042",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/answers/2/recommend",
+      "status": 403,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 31.91,
+      "response": {
+        "code": 403,
+        "data": null,
+        "message": "需要研究生助教权限"
+      }
+    },
+    {
+      "case_id": "PUBAPI-043",
+      "role": "teacher",
+      "method": "POST",
+      "path": "/api/answers/2/certify",
+      "status": 404,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 11.77,
+      "response": {
+        "code": 404,
+        "data": null,
+        "message": "回答不存在或已删除。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-044",
+      "role": "teacher",
+      "method": "DELETE",
+      "path": "/api/answers/2/certify",
+      "status": 404,
+      "expected": [
+        200,
+        204,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 37.03,
+      "response": {
+        "code": 404,
+        "data": null,
+        "message": "回答不存在或已删除。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-045",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/users/6/answers?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 15.3,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 52,
+              "question_id": 1025,
+              "question_title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+              "body": "[ACCEPTANCE-SEED] 浏览器补测回答。",
+              "vote_score": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T16:11:58"
+            },
+            {
+              "id": 49,
+              "question_id": 1023,
+              "question_title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+              "body": "[ACCEPTANCE-SEED] 浏览器流程回答",
+              "vote_score": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T15:39:09"
+            },
+            {
+              "id": 47,
+              "question_id": 1021,
+              "question_title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+              "body": "[ACCEPTANCE-SEED] 浏览器流程回答内容。",
+              "vote_score": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T13:42:49"
+            },
+            {
+              "id": 41,
+              "question_id": 1013,
+              "question_title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+              "body": "[ACCEPTANCE-SEED] 浏览器验收答案：使用事务保证数据一致。",
+              "vote_score": 0,
+              "is_accepted": false,
+              "recommended_by_assistant": false,
+              "certified_by_teacher": false,
+              "certified_by_assistant": false,
+              "created_at": "2026-11-27T06:28:59"
+            }
+          ],
+          "total": 4,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-046",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/questions/2/comments",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 43.89,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 20,
+          "parent_id": null,
+          "created_at": "2026-11-28T09:47:00"
+        },
+        "message": "评论成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-047",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/answers/2/comments",
+      "status": 404,
+      "expected": [
+        200,
+        201,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 12.23,
+      "response": {
+        "code": 404,
+        "data": null,
+        "message": "回答不存在或已删除。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-048",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/questions/2/comments?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 18.6,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1,
+              "author": "acceptance_student_b",
+              "body": "[ACCEPTANCE-SEED] 問題頂層評論",
+              "parent_id": null,
+              "created_at": "2026-11-27T03:02:02",
+              "replies": [
+                {
+                  "id": 2,
+                  "author": "acceptance_student_c",
+                  "body": "[ACCEPTANCE-SEED] 問題二級回覆",
+                  "parent_id": 1,
+                  "created_at": "2026-11-27T03:02:02"
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "author": "acceptance_student_a",
+              "body": "[ACCEPTANCE-SEED] API comment",
+              "parent_id": null,
+              "created_at": "2026-11-27T06:27:00",
+              "replies": []
+            },
+            {
+              "id": 6,
+              "author": "acceptance_student_a",
+              "body": "[ACCEPTANCE-SEED] API comment",
+              "parent_id": null,
+              "created_at": "2026-11-27T06:33:25",
+              "replies": []
+            },
+            {
+              "id": 7,
+              "author": "acceptance_student_a",
+              "body": "[ACCEPTANCE-SEED] API comment",
+              "parent_id": null,
+              "created_at": "2026-11-27T06:37:12",
+              "replies": []
+            },
+            {
+              "id": 8,
+              "author": "acceptance_student_a",
+              "body": "[ACCEPTANCE-SEED] API comment",
+              "parent_id": null,
+              "created_at": "2026-11-27T06:38:16",
+              "replies": []
+            },
+            {
+              "id": 9,
+              "author": "acceptance_student_a",
+              "body": "[ACCEPTANCE-SEED] API comment",
+              "parent_id": null,
+              "created_at": "2026-11-27T06:42:05",
+              "replies": []
+            },
+            {
+              "id": 11,
+              "author": "acceptance_student_a",
+              "body": "[ACCEPTANCE-SEED] API comment",
+              "parent_id": null,
+              "created_at": "2026-11-27T14:59:47",
+              "replies": []
+            },
+            {
+              "id": 13,
+              "author": "acceptance_student_a",
+              "body": "[ACCEPTANCE-SEED] API comment",
+              "parent_id": null,
+              "created_at": "2026-11-27T16:04:33",
+              "replies": []
+            },
+            {
+              "id": 20,
+              "author": "acceptance_student_a",
+              "body": "[ACCEPTANCE-SEED] strict comment 1795859215",
+              "parent_id": null,
+              "created_at": "2026-11-28T09:47:00",
+              "replies": []
+            }
+          ],
+          "total": 9,
+          "page": 1
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-049",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/answers/2/comments?page=1&page_size=20",
+      "status": 404,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 10.87,
+      "response": {
+        "code": 404,
+        "data": null,
+        "message": "回答不存在或已删除。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-050",
+      "role": "student",
+      "method": "DELETE",
+      "path": "/api/comments/20",
+      "status": 200,
+      "expected": [
+        200,
+        204,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 30.57,
+      "response": {
+        "code": 200,
+        "data": {
+          "deleted": true
+        },
+        "message": "已删除"
+      }
+    },
+    {
+      "case_id": "PUBAPI-051",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/tags?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 8.23,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1,
+              "name": "#fucker",
+              "type": "custom",
+              "question_count": 1
+            },
+            {
+              "id": 2,
+              "name": "算法",
+              "type": "tech",
+              "question_count": 11
+            },
+            {
+              "id": 3,
+              "name": "数据结构",
+              "type": "tech",
+              "question_count": 10
+            },
+            {
+              "id": 4,
+              "name": "数据库",
+              "type": "tech",
+              "question_count": 10
+            },
+            {
+              "id": 5,
+              "name": "网络",
+              "type": "tech",
+              "question_count": 10
+            },
+            {
+              "id": 6,
+              "name": "操作系统",
+              "type": "tech",
+              "question_count": 10
+            },
+            {
+              "id": 7,
+              "name": "[ACCEPTANCE-SEED] 自定义标签",
+              "type": "custom",
+              "question_count": 10
+            }
+          ]
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-052",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/tags/2",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 11.84,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 2,
+          "name": "算法",
+          "type": "tech",
+          "question_count": 11
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-053",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/questions/2/tags",
+      "status": 400,
+      "expected": [
+        200,
+        201,
+        400,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 13.59,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "同一问题重复绑定同一标签（E-03）。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-054",
+      "role": "student_c",
+      "method": "POST",
+      "path": "/api/votes",
+      "status": 200,
+      "expected": [
+        200,
+        201,
+        409
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 46.57,
+      "response": {
+        "code": 200,
+        "data": {
+          "target_type": "question",
+          "target_id": 2,
+          "vote_score": 2,
+          "my_vote": 1
+        },
+        "message": "投票成功"
+      }
+    },
+    {
+      "case_id": "PUBAPI-055",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/reputation/me?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 11.43,
+      "response": {
+        "code": 200,
+        "data": {
+          "score": 10,
+          "logs": [
+            {
+              "delta": 5,
+              "reason": "question_upvoted",
+              "ref_type": "question",
+              "ref_id": 1015,
+              "created_at": "2026-11-27T06:35:20"
+            },
+            {
+              "delta": 5,
+              "reason": "question_upvoted",
+              "ref_type": "question",
+              "ref_id": 2,
+              "created_at": "2026-11-27T03:02:02"
+            }
+          ],
+          "total": 2,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-056",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/reputation/rank?period=all",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 22.35,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "user_id": 7,
+              "username": "acceptance_student_b",
+              "score": 60
+            },
+            {
+              "user_id": 2,
+              "username": "local_admin_c46f1b",
+              "score": 15
+            },
+            {
+              "user_id": 6,
+              "username": "acceptance_student_a",
+              "score": 10
+            },
+            {
+              "user_id": 1,
+              "username": "123",
+              "score": 0
+            },
+            {
+              "user_id": 3,
+              "username": "acceptance_admin",
+              "score": 0
+            },
+            {
+              "user_id": 4,
+              "username": "acceptance_teacher_a",
+              "score": 0
+            },
+            {
+              "user_id": 5,
+              "username": "acceptance_teacher_b",
+              "score": 0
+            },
+            {
+              "user_id": 8,
+              "username": "acceptance_student_c",
+              "score": 0
+            },
+            {
+              "user_id": 9,
+              "username": "acceptance_student_d",
+              "score": 0
+            },
+            {
+              "user_id": 10,
+              "username": "acceptance_student_e",
+              "score": 0
+            }
+          ]
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-057",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/users/6/questions?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 19.96,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 1033,
+              "title": "[ACCEPTANCE-SEED] strict question 1795859215",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T09:46:56"
+            },
+            {
+              "id": 1032,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795852655",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T07:57:35"
+            },
+            {
+              "id": 1031,
+              "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:34:46"
+            },
+            {
+              "id": 1029,
+              "title": "[ACCEPTANCE-SEED] strict question 1795844031",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-28T05:33:51"
+            },
+            {
+              "id": 1026,
+              "title": "[ACCEPTANCE-SEED] strict question 1795796771",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:26:11"
+            },
+            {
+              "id": 1025,
+              "title": "[ACCEPTANCE-SEED] 补测流程问题 20261128",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 3,
+              "has_accepted": false,
+              "created_at": "2026-11-27T16:10:46"
+            },
+            {
+              "id": 1023,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整流程 2026-11-27T15:38:40.737Z",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 2,
+              "view_count": 4,
+              "has_accepted": false,
+              "created_at": "2026-11-27T15:38:41"
+            },
+            {
+              "id": 1021,
+              "title": "[ACCEPTANCE-SEED] 浏览器流程学生问答验证",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 5,
+              "has_accepted": false,
+              "created_at": "2026-11-27T13:42:12"
+            },
+            {
+              "id": 1015,
+              "title": "[ACCEPTANCE-SEED] Q-0000 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:35:20"
+            },
+            {
+              "id": 1013,
+              "title": "[ACCEPTANCE-SEED] 浏览器完整验收问题二",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 1,
+              "my_vote": 1,
+              "answer_count": 1,
+              "view_count": 2,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:28:49"
+            },
+            {
+              "id": 1012,
+              "title": "[ACCEPTANCE-SEED] API question",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 0,
+              "has_accepted": false,
+              "created_at": "2026-11-27T06:26:59"
+            },
+            {
+              "id": 2,
+              "title": "[ACCEPTANCE-SEED] updated question",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 2,
+              "my_vote": 0,
+              "answer_count": 10,
+              "view_count": 23,
+              "has_accepted": false,
+              "created_at": "2026-11-27T03:02:01"
+            },
+            {
+              "id": 10,
+              "title": "[ACCEPTANCE-SEED] Q-0008 并发与功能验收问题",
+              "course_id": 4,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 03",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 4,
+                  "name": "数据库",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 8,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:54:01"
+            },
+            {
+              "id": 18,
+              "title": "[ACCEPTANCE-SEED] Q-0016 并发与功能验收问题",
+              "course_id": 3,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 02",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 6,
+                  "name": "操作系统",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 1,
+              "view_count": 16,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:46:01"
+            },
+            {
+              "id": 26,
+              "title": "[ACCEPTANCE-SEED] Q-0024 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 24,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:38:01"
+            },
+            {
+              "id": 34,
+              "title": "[ACCEPTANCE-SEED] Q-0032 并发与功能验收问题",
+              "course_id": 4,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 03",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 4,
+                  "name": "数据库",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 7,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:30:01"
+            },
+            {
+              "id": 42,
+              "title": "[ACCEPTANCE-SEED] Q-0040 并发与功能验收问题",
+              "course_id": 3,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 02",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 6,
+                  "name": "操作系统",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 15,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:22:01"
+            },
+            {
+              "id": 50,
+              "title": "[ACCEPTANCE-SEED] Q-0048 并发与功能验收问题",
+              "course_id": 2,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 01",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 2,
+                  "name": "算法",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 23,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:14:01"
+            },
+            {
+              "id": 58,
+              "title": "[ACCEPTANCE-SEED] Q-0056 并发与功能验收问题",
+              "course_id": 4,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 03",
+              "author": "acceptance_student_a",
+              "tags": [
+                {
+                  "id": 4,
+                  "name": "数据库",
+                  "type": "tech"
+                }
+              ],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 6,
+              "has_accepted": false,
+              "created_at": "2026-11-27T02:06:01"
+            },
+            {
+              "id": 66,
+              "title": "[ACCEPTANCE-SEED] Q-0064 并发与功能验收问题",
+              "course_id": 3,
+              "course_name": "[ACCEPTANCE-SEED] 验收课程 02",
+              "author": "acceptance_student_a",
+              "tags": [],
+              "status": "published",
+              "vote_score": 0,
+              "my_vote": 0,
+              "answer_count": 0,
+              "view_count": 14,
+              "has_accepted": false,
+              "created_at": "2026-11-27T01:58:01"
+            }
+          ],
+          "total": 136,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-058",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/users/6/reputation",
+      "status": 200,
+      "expected": [
+        200,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 28.63,
+      "response": {
+        "code": 200,
+        "data": {
+          "user_id": 6,
+          "username": "acceptance_student_a",
+          "reputation_score": 10,
+          "question_count": 136,
+          "answer_count": 4
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-059",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/notifications?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 28.47,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 34,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-58",
+              "is_read": false,
+              "created_at": "2026-11-28T09:47:01"
+            },
+            {
+              "id": 32,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-57",
+              "is_read": false,
+              "created_at": "2026-11-28T07:57:36"
+            },
+            {
+              "id": 30,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-56",
+              "is_read": false,
+              "created_at": "2026-11-28T05:34:46"
+            },
+            {
+              "id": 26,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-55",
+              "is_read": true,
+              "created_at": "2026-11-28T05:33:54"
+            },
+            {
+              "id": 25,
+              "type": "moderation",
+              "title": "申诉复核完成：维持原处置",
+              "link": "/notifications",
+              "is_read": true,
+              "created_at": "2026-11-27T17:02:42"
+            },
+            {
+              "id": 24,
+              "type": "moderation",
+              "title": "申诉复核完成：维持原处置",
+              "link": "/notifications",
+              "is_read": true,
+              "created_at": "2026-11-27T17:02:23"
+            },
+            {
+              "id": 21,
+              "type": "moderation",
+              "title": "审核处置结果：内容已被隐藏",
+              "link": "/appeals/new?case_id=3",
+              "is_read": true,
+              "created_at": "2026-11-27T17:00:29"
+            },
+            {
+              "id": 16,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-54",
+              "is_read": true,
+              "created_at": "2026-11-27T16:35:48"
+            },
+            {
+              "id": 14,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-53",
+              "is_read": true,
+              "created_at": "2026-11-27T16:26:13"
+            },
+            {
+              "id": 13,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-51",
+              "is_read": true,
+              "created_at": "2026-11-27T16:04:33"
+            },
+            {
+              "id": 12,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/1023#answer-50",
+              "is_read": true,
+              "created_at": "2026-11-27T15:46:51"
+            },
+            {
+              "id": 11,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-48",
+              "is_read": true,
+              "created_at": "2026-11-27T14:59:47"
+            },
+            {
+              "id": 10,
+              "type": "moderation",
+              "title": "申诉复核完成：维持原处置",
+              "link": "/notifications",
+              "is_read": true,
+              "created_at": "2026-11-27T13:56:21"
+            },
+            {
+              "id": 9,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-46",
+              "is_read": true,
+              "created_at": "2026-11-27T06:42:06"
+            },
+            {
+              "id": 8,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-45",
+              "is_read": true,
+              "created_at": "2026-11-27T06:38:16"
+            },
+            {
+              "id": 7,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-44",
+              "is_read": true,
+              "created_at": "2026-11-27T06:37:12"
+            },
+            {
+              "id": 6,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-42",
+              "is_read": true,
+              "created_at": "2026-11-27T06:33:26"
+            },
+            {
+              "id": 4,
+              "type": "answered",
+              "title": "你的问题收到新回答",
+              "link": "/questions/2#answer-40",
+              "is_read": true,
+              "created_at": "2026-11-27T06:27:00"
+            },
+            {
+              "id": 2,
+              "type": "answered",
+              "title": "[ACCEPTANCE-SEED] 已读通知",
+              "link": "/questions/3",
+              "is_read": true,
+              "created_at": "2026-11-27T03:02:02"
+            },
+            {
+              "id": 1,
+              "type": "answered",
+              "title": "[ACCEPTANCE-SEED] 未读通知",
+              "link": "/questions/2",
+              "is_read": true,
+              "created_at": "2026-11-27T03:02:02"
+            }
+          ],
+          "total": 20,
+          "unread_count": 3,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-060",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/notifications/999999/read",
+      "status": 404,
+      "expected": [
+        400,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 31.38,
+      "response": {
+        "code": 404,
+        "data": null,
+        "message": "通知不存在。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-061",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/notifications/read-all",
+      "status": 200,
+      "expected": [
+        200,
+        204
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 41.52,
+      "response": {
+        "code": 200,
+        "data": {
+          "unread_count": 0
+        },
+        "message": "已读"
+      }
+    },
+    {
+      "case_id": "PUBAPI-062",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/appeals",
+      "status": 400,
+      "expected": [
+        200,
+        201,
+        400
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 27.14,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "同一工单已有待处理申诉。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-063",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/governance/moderation/cases?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        501
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 24.07,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 3,
+              "target_type": "question",
+              "target_id": 1028,
+              "risk_level": "high",
+              "source": "admin",
+              "reason": "[ACCEPTANCE-SEED] human approval action test",
+              "snapshot": "{\"title\": \"[ACCEPTANCE-SEED] side effect vote target 1795797348\"}",
+              "status": "executed",
+              "manager_feedback": "[ACCEPTANCE-SEED] high risk hide confirmation path",
+              "agent_decision": "hide",
+              "decision_source": "manager_directed",
+              "decision_trace": "[ACCEPTANCE-SEED] isolated pending approval fixture\n[2026-11-27T17:00:29Z] admin(id=3) pending→manager_directed decision=hide | feedback=[ACCEPTANCE-SEED] high risk hide confirmation path\n[2026-11-27T17:00:29Z] admin(id=3) manager_directed→executed decision=hide | feedback=[ACCEPTANCE-SEED] high risk hide confirmation path",
+              "resolution": "hide",
+              "resolved_by": 3,
+              "resolved_at": "2026-11-27T17:00:29",
+              "trace_id": "acceptance-high-risk-20261128",
+              "agent_run_id": null,
+              "created_at": "2026-11-27T16:58:04",
+              "updated_at": "2026-11-27T17:00:29"
+            },
+            {
+              "id": 2,
+              "target_type": "question",
+              "target_id": 1028,
+              "risk_level": "low",
+              "source": "admin",
+              "reason": "[ACCEPTANCE-SEED] executed appeal target",
+              "snapshot": "{\"title\": \"[ACCEPTANCE-SEED] appeal target\"}",
+              "status": "executed",
+              "manager_feedback": "[ACCEPTANCE-SEED] test executed case",
+              "agent_decision": "warn",
+              "decision_source": "manager_directed",
+              "decision_trace": "[ACCEPTANCE-SEED] inserted isolated executed case",
+              "resolution": "warn",
+              "resolved_by": 3,
+              "resolved_at": "2026-11-27T16:54:38",
+              "trace_id": "acceptance-appeal-20261128",
+              "agent_run_id": null,
+              "created_at": "2026-11-27T16:54:38",
+              "updated_at": "2026-11-27T16:54:38"
+            },
+            {
+              "id": 1,
+              "target_type": "question",
+              "target_id": 4,
+              "risk_level": "mid",
+              "source": "admin",
+              "reason": "[ACCEPTANCE-SEED] 待审核工单",
+              "snapshot": "{\"title\": \"[ACCEPTANCE-SEED] Q-0002 并发与功能验收问题\"}",
+              "status": "rejected",
+              "manager_feedback": "[ACCEPTANCE-SEED] 验收驳回，验证审批审计链路 20261128",
+              "agent_decision": "skip",
+              "decision_source": null,
+              "decision_trace": "[2026-11-27T16:48:10Z] admin(id=3) pending→rejected decision=skip | feedback=[ACCEPTANCE-SEED] 验收驳回，验证审批审计链路 20261128",
+              "resolution": null,
+              "resolved_by": 3,
+              "resolved_at": "2026-11-27T16:48:11",
+              "trace_id": null,
+              "agent_run_id": null,
+              "created_at": "2026-11-27T03:02:02",
+              "updated_at": "2026-11-27T16:48:10"
+            }
+          ],
+          "total": 3,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-064",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/governance/moderation/cases/999999/resolve",
+      "status": 404,
+      "expected": [
+        400,
+        404,
+        501
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 7.61,
+      "response": {
+        "code": 404,
+        "data": null,
+        "message": "Agent 决策未找到。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-065",
+      "role": "admin",
+      "method": "GET",
+      "path": "/api/governance/appeals?page=1&page_size=20",
+      "status": 200,
+      "expected": [
+        200,
+        501
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 10.36,
+      "response": {
+        "code": 200,
+        "data": {
+          "items": [
+            {
+              "id": 4,
+              "case_id": 3,
+              "user_id": 6,
+              "reason": "[ACCEPTANCE-SEED] strict appeal",
+              "status": "pending",
+              "resolution_note": null,
+              "resolved_by": null,
+              "resolved_at": null,
+              "created_at": "2026-11-28T05:33:54"
+            },
+            {
+              "id": 3,
+              "case_id": 3,
+              "user_id": 6,
+              "reason": "[ACCEPTANCE-SEED] browser/API consistency appeal for hidden question",
+              "status": "rejected",
+              "resolution_note": "[ACCEPTANCE-SEED] preserve hidden result",
+              "resolved_by": 3,
+              "resolved_at": "2026-11-28T01:02:42",
+              "created_at": "2026-11-27T17:02:22"
+            },
+            {
+              "id": 2,
+              "case_id": 2,
+              "user_id": 6,
+              "reason": "[ACCEPTANCE-SEED] appeal reason has enough length for strict acceptance",
+              "status": "rejected",
+              "resolution_note": "[ACCEPTANCE-SEED] keep original decision for audit",
+              "resolved_by": 3,
+              "resolved_at": "2026-11-28T01:02:23",
+              "created_at": "2026-11-27T16:54:59"
+            },
+            {
+              "id": 1,
+              "case_id": 1,
+              "user_id": 6,
+              "reason": "[ACCEPTANCE-SEED] 待處理申訴",
+              "status": "rejected",
+              "resolution_note": "[ACCEPTANCE-SEED] 浏览器管理员复核记录",
+              "resolved_by": 3,
+              "resolved_at": "2026-11-27T21:56:21",
+              "created_at": "2026-11-27T03:02:02"
+            }
+          ],
+          "total": 4,
+          "page": 1,
+          "page_size": 20
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "PUBAPI-066",
+      "role": "admin",
+      "method": "POST",
+      "path": "/api/governance/appeals/999999/resolve",
+      "status": 404,
+      "expected": [
+        400,
+        404,
+        501
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 8.49,
+      "response": {
+        "code": 404,
+        "data": null,
+        "message": "申诉不存在。"
+      }
+    },
+    {
+      "case_id": "PUBAPI-067",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/class-changes/999999",
+      "status": 400,
+      "expected": [
+        400,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 10.5,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "请求参数不合法：path.request_id Input should be a valid UUID, invalid length: expected length 32 for simple format, found 6"
+      }
+    },
+    {
+      "case_id": "PUBAPI-068",
+      "role": "teacher",
+      "method": "POST",
+      "path": "/api/class-changes/invalid/approve",
+      "status": 400,
+      "expected": [
+        400,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 5.87,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "请求参数不合法：path.request_id Input should be a valid UUID, invalid character: found `i` at 1"
+      }
+    },
+    {
+      "case_id": "PUBAPI-069",
+      "role": "teacher",
+      "method": "PUT",
+      "path": "/api/learning/courses/2/trusted-tags/2",
+      "status": 400,
+      "expected": [
+        200,
+        201,
+        400,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 10.29,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "请求参数不合法：请求体 Field required"
+      }
+    },
+    {
+      "case_id": "PUBAPI-070",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/learning/courses/2/trusted-tags",
+      "status": 403,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 22.74,
+      "response": {
+        "code": 403,
+        "data": null,
+        "message": "仅负责教师或管理员可维护课程词表"
+      }
+    },
+    {
+      "case_id": "PUBAPI-071",
+      "role": "teacher",
+      "method": "GET",
+      "path": "/api/learning/courses/2/feedback",
+      "status": 200,
+      "expected": [
+        200,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 26.18,
+      "response": {
+        "code": 200,
+        "data": {
+          "course_id": 2,
+          "items": []
+        },
+        "message": "success"
+      }
+    },
+    {
+      "case_id": "API-019",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/questions",
+      "status": 400,
+      "expected": [
+        400,
+        422
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 20.2,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "请求参数不合法：title String should have at least 1 character"
+      }
+    },
+    {
+      "case_id": "API-020",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/backend/internal/agent/principal",
+      "status": 401,
+      "expected": [
+        401,
+        403,
+        404
+      ],
+      "response_schema": true,
+      "passed": true,
+      "elapsed_ms": 79.15,
+      "response": {
+        "code": 401,
+        "data": null,
+        "message": "服务间凭证缺失或无效"
+      }
+    }
+  ]
+}

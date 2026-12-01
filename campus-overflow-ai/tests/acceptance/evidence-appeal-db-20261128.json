@@ -1,0 +1,22 @@
+{
+  "appeal": {
+    "id": 2,
+    "case_id": 2,
+    "user_id": 6,
+    "reason": "[ACCEPTANCE-SEED] appeal reason has enough length for strict acceptance",
+    "status": "pending",
+    "resolution_note": null,
+    "resolved_by": null,
+    "resolved_at": null,
+    "created_at": "2026-11-27 16:54:59"
+  },
+  "admin_notifications": [
+    {
+      "id": 20,
+      "recipient_id": 3,
+      "type": "moderation",
+      "title": "收到新的申诉待复核",
+      "link": "/admin/moderation/appeals?appeal_id=2"
+    }
+  ]
+}

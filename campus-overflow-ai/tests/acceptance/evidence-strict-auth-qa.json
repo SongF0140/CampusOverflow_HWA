@@ -1,0 +1,236 @@
+{
+  "backend": "http://127.0.0.1:8001",
+  "batch": "strict-auth-qa",
+  "database_checks": [
+    {
+      "question_id": 1020,
+      "exists": true,
+      "soft_deleted": true,
+      "title": "acceptance_strict_1795762889 updated"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "API-003",
+      "role": "anonymous",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "elapsed_ms": 188.75,
+      "note": "合法测试账号登录必须返回 200 和 access_token。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ],
+      "token_present": true
+    },
+    {
+      "case_id": "API-004",
+      "role": "anonymous",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 401,
+      "expected": [
+        401
+      ],
+      "passed": true,
+      "elapsed_ms": 192.34,
+      "note": "错误密码必须拒绝。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "API-005",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/search?q=acceptance&page=1&page_size=5",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "elapsed_ms": 27.72,
+      "note": "合法搜索返回稳定分页结构。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "API-014-A",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/search?q=&page=1&page_size=5",
+      "status": 400,
+      "expected": [
+        200,
+        400
+      ],
+      "passed": true,
+      "elapsed_ms": 25.19,
+      "note": "空关键词按接口契约返回可解释结果。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "API-007",
+      "role": "student",
+      "method": "POST",
+      "path": "/api/questions",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "passed": true,
+      "elapsed_ms": 26.44,
+      "note": "成功创建问题并返回资源 id。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ],
+      "resource_id": 1020
+    },
+    {
+      "case_id": "API-008-A",
+      "role": "student",
+      "method": "PATCH",
+      "path": "/api/questions/1020",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "elapsed_ms": 28.58,
+      "note": "作者可以修改本人问题。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "API-017-A",
+      "role": "student_b",
+      "method": "PATCH",
+      "path": "/api/questions/1020",
+      "status": 403,
+      "expected": [
+        403
+      ],
+      "passed": true,
+      "elapsed_ms": 24.53,
+      "note": "其他用户不能修改该问题。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "API-008-B",
+      "role": "student",
+      "method": "DELETE",
+      "path": "/api/questions/1020",
+      "status": 200,
+      "expected": [
+        200,
+        204
+      ],
+      "passed": true,
+      "elapsed_ms": 43.26,
+      "note": "作者删除本人问题。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "API-008-C",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/questions/1020",
+      "status": 404,
+      "expected": [
+        404
+      ],
+      "passed": true,
+      "elapsed_ms": 22.49,
+      "note": "软删除问题对普通详情不可见。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "API-006-A",
+      "role": "student",
+      "method": "GET",
+      "path": "/api/courses/2",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "passed": true,
+      "elapsed_ms": 40.52,
+      "note": "课程成员可读课程详情。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "API-017-B",
+      "role": "teacher_b",
+      "method": "GET",
+      "path": "/api/courses/2/members?page=1&page_size=5",
+      "status": 403,
+      "expected": [
+        403,
+        404
+      ],
+      "passed": true,
+      "elapsed_ms": 17.93,
+      "note": "非负责人教师不能读取其他课程成员。",
+      "data_keys": [
+        "code",
+        "data",
+        "message"
+      ]
+    },
+    {
+      "case_id": "DB-008",
+      "role": "database",
+      "method": "SELECT",
+      "path": "questions/1020",
+      "status": 1,
+      "expected": [
+        1
+      ],
+      "passed": true,
+      "note": "核对删除接口的 MySQL 软删除副作用。",
+      "db": {
+        "question_id": 1020,
+        "exists": true,
+        "soft_deleted": true,
+        "title": "acceptance_strict_1795762889 updated"
+      }
+    }
+  ]
+}

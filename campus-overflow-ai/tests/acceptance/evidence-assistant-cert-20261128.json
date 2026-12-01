@@ -1,0 +1,31 @@
+{
+  "apply_ui": "success pending",
+  "review_status": 200,
+  "review_response": {
+    "code": 200,
+    "data": {
+      "id": 7,
+      "username": "acceptance_student_b",
+      "email": "acceptance_student_b@acceptance.test.invalid",
+      "role": "student",
+      "status": "active",
+      "ban_reason": null,
+      "banned_until": null,
+      "identity_type": "postgraduate",
+      "assistant_cert_status": "approved",
+      "reputation_score": 30,
+      "bio": "[ACCEPTANCE-SEED] 自动化验收账号",
+      "avatar_url": null,
+      "created_at": "2026-11-27T03:02:01"
+    },
+    "message": "审核完成"
+  },
+  "database": {
+    "id": 7,
+    "username": "acceptance_student_b",
+    "assistant_cert_status": "approved",
+    "assistant_cert_reviewed_by": 4,
+    "assistant_cert_reviewed_at": "2026-11-28 01:04:19"
+  },
+  "backend": "http://127.0.0.1:8002"
+}

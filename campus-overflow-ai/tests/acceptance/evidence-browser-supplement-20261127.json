@@ -1,0 +1,26 @@
+{
+  "batch": "browser-supplement-20261127",
+  "head": "ca24eb26528d7298e67daab69102f89a50424bd7",
+  "frontend": "http://127.0.0.1:3001",
+  "backend": "http://127.0.0.1:8001",
+  "agent_features_called": false,
+  "student": {
+    "account": "acceptance_student_a",
+    "routes": ["/", "/search?q=acceptance", "/courses", "/courses/2", "/questions/new", "/questions/2", "/questions/2/edit", "/tags/2", "/users/6", "/me", "/notifications", "/rankings", "/appeals/new", "/action-result", "/403"],
+    "result": "公开页面最终渲染；/403 显示无权访问；教师/管理员页面按学生权限被拒或不渲染受限内容。"
+  },
+  "teacher": {
+    "account": "acceptance_teacher_a",
+    "routes": ["/teacher", "/teacher/courses", "/teacher/courses/18", "/teacher/courses/18/trusted-tags", "/teacher/courses/18/knowledge", "/teacher/courses/18/experiences", "/teacher/courses/18/class-changes", "/teacher/certify", "/teacher/moderation"],
+    "result": "登录后全部页面等待异步加载完成；课程列表、课程管理、可信标签、知识树、经验、调课、认证和工单页面均有最终 DOM。"
+  },
+  "admin": {
+    "account": "acceptance_admin",
+    "routes": ["/admin", "/admin/users", "/admin/courses", "/admin/moderation/cases", "/admin/moderation/approvals", "/admin/moderation/appeals"],
+    "result": "登录后全部页面等待异步加载完成；治理总览、用户/课程管理、审核队列、审批中心和申诉处理均有最终 DOM。"
+  },
+  "limitations": [
+    "本文件记录页面和角色会话证据，不替代写操作后的数据库核验。",
+    "Agent 页面和 Agent 功能未调用。"
+  ]
+}

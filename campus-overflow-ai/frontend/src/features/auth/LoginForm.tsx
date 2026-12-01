@@ -35,6 +35,8 @@ export function LoginForm({ returnTo }: { returnTo?: string }) {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // 防止连点/回车触发多次登录请求
+    if (pending) return;
     setFormError(null);
     if (!validatePresence()) return;
     setPending(true);

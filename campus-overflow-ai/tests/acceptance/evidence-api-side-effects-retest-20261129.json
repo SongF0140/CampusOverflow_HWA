@@ -1,0 +1,80 @@
+{
+  "batch": "api-side-effects-20261128",
+  "backend": "http://127.0.0.1:8002",
+  "database": "campus_overflow_test via 127.0.0.1:3307",
+  "marker": "[ACCEPTANCE-SEED]",
+  "checks": [
+    {
+      "case_id": "PUBAPI-038",
+      "action": "在现存问题创建合成回答",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 77,
+          "status": "published",
+          "created_at": "2026-11-29T07:31:34"
+        },
+        "message": "回答成功"
+      },
+      "database": {}
+    },
+    {
+      "case_id": "PUBAPI-047",
+      "action": "对动态回答发表评论",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 22,
+          "parent_id": null,
+          "created_at": "2026-11-29T07:31:34"
+        },
+        "message": "评论成功"
+      },
+      "database": {
+        "comment": {
+          "id": 22,
+          "answer_id": 77,
+          "author_id": 6,
+          "body": "[ACCEPTANCE-SEED] side effect answer comment 1795937494",
+          "deleted_at": null
+        }
+      }
+    },
+    {
+      "case_id": "PUBAPI-062",
+      "action": "提交满足最小长度的申诉",
+      "status": 400,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": false,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "同一工单已有待处理申诉。"
+      },
+      "database": {}
+    }
+  ],
+  "summary": {
+    "total": 3,
+    "passed": 2,
+    "failed": 1
+  }
+}

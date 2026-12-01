@@ -1,0 +1,40 @@
+{
+  "head": "ee7502fb3a08f221c87762b9f122ac7644d4f098",
+  "worktree": "untracked acceptance artifacts present; no business source changes in this round",
+  "database": "campus_overflow_test@127.0.0.1:3307",
+  "agent_endpoints_called": false,
+  "load_006": {
+    "decision": "pass_by_explicit_user_acceptance",
+    "user_decision": "User accepts 2093.8ms as sufficiently close to the executor-set 2s p99 threshold.",
+    "evidence_file": "evidence-load-100-mixed-steady-pr14-latest-20261129.json",
+    "concurrency": 100,
+    "duration_seconds": 300.48,
+    "requests": 43894,
+    "statuses": {"200": 43833, "403": 61},
+    "success_rate_percent": 99.861,
+    "p95_ms": 607.69,
+    "p99_ms": 2093.8
+  },
+  "load_007": {
+    "decision": "pass",
+    "criteria": {
+      "three_100_vu_burst_rounds": true,
+      "each_round_error_rate_below_1_percent": true,
+      "recovery_within_5_minutes": true,
+      "recovery_p95_and_p99_within_2x_baseline": true
+    },
+    "rounds": [
+      {"phase": "burst-1", "evidence_file": "evidence-load-100-mixed-burst-1-20261128.json", "requests": 35258, "success_rate_percent": 99.827, "p95_ms": 977.96, "p99_ms": 2449.34, "expected_403": 61},
+      {"phase": "burst-2", "evidence_file": "evidence-load-100-mixed-burst-2-20261128.json", "requests": 33885, "success_rate_percent": 99.82, "p95_ms": 1000.91, "p99_ms": 2451.52, "expected_403": 61},
+      {"phase": "burst-3", "evidence_file": "evidence-load-100-mixed-burst-3-20261128.json", "requests": 33978, "success_rate_percent": 99.8205, "p95_ms": 982.64, "p99_ms": 2485.52, "expected_403": 61}
+    ],
+    "recovery_evidence_file": "evidence-load007-recovery-pr14-20261129.json",
+    "baseline": {"concurrency": 10, "duration_seconds": 30, "requests": 1019, "success_rate_percent": 100.0, "p95_ms": 73.8, "p99_ms": 110.44},
+    "recovery": {"concurrency": 10, "duration_seconds": 60, "requests": 2034, "success_rate_percent": 100.0, "p95_ms": 81.64, "p99_ms": 113.2}
+  },
+  "deploy_005": {
+    "decision": "not_applicable_skipped_by_user_request",
+    "executed": false,
+    "reason": "User excluded the local rollback test due to machine limitations."
+  }
+}

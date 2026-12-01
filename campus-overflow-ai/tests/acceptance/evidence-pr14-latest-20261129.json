@@ -1,0 +1,44 @@
+{
+  "head": "2a31ce07b2aa3389f0aac2a1ed3d00af712469ab",
+  "workspace": "HEAD plus pre-existing untracked acceptance artifacts; no business-source edits",
+  "checks": {
+    "BUG-003": {
+      "status": "pass",
+      "command": "frontend: vitest route.test.ts",
+      "result": "11/11 passed; connection failure=502, timeout=504, upstream 503 JSON=503 sanitized, upstream 500 HTML=502 sanitized, 2xx non-JSON=502"
+    },
+    "FLOW-006": {
+      "status": "partial",
+      "command": "frontend: vitest AppealFormView.test.tsx",
+      "result": "11/11 passed; qualification retry, no-case view, submit validation, error retention, success redirect covered. Real browser navigation and rapid double-submit were not executed."
+    },
+    "BUG-001": {
+      "status": "failed",
+      "result": "Latest backend completed a 300.48-second 100-VU mixed steady run: 43,894 requests, 43,833 HTTP 200, 61 HTTP 403, success rate 99.861%; p95 607.69ms passed, p99 2,093.8ms exceeded the 2s gate. It ran single-worker on Windows; multi-worker startup previously hit WinError 10022. Evidence evidence-load-100-mixed-steady-pr14-latest-20261129.json."
+    },
+    "DEPLOY-005": {
+      "status": "unchanged-failed",
+      "result": "Latest PR contains no deployment rollback or versioned rollback changes; previous failure remains."
+    }
+  },
+  "frontend_checks": {
+    "bff_route_tests": "11 passed",
+    "appeal_component_tests": "11 passed",
+    "tsc": "passed",
+    "eslint_targeted": "passed"
+  },
+  "environment": {
+    "database": "127.0.0.1:3307/campus_overflow_test isolated sandbox; started for the smoke run",
+    "load": {
+      "vus": 100,
+      "duration_seconds": 60.3,
+      "requests": 14223,
+      "success_rate_percent": 100.0,
+      "p95_ms": 742.8,
+      "p99_ms": 869.9,
+      "paths": ["/api/courses", "/api/questions", "/api/search?q=python", "/api/users/me"],
+      "mode": "read-only, single worker"
+    },
+    "agent_features_called": false
+  }
+}

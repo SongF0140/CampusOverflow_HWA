@@ -1,0 +1,200 @@
+{
+  "batch": "api-side-effects-20261128",
+  "backend": "http://127.0.0.1:8002",
+  "database": "campus_overflow_test via 127.0.0.1:3307",
+  "marker": "[ACCEPTANCE-SEED]",
+  "checks": [
+    {
+      "case_id": "PUBAPI-038",
+      "action": "在现存问题创建合成回答",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 56,
+          "status": "published",
+          "created_at": "2026-11-28T05:34:46"
+        },
+        "message": "回答成功"
+      },
+      "database": {}
+    },
+    {
+      "case_id": "PUBAPI-047",
+      "action": "对动态回答发表评论",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 18,
+          "parent_id": null,
+          "created_at": "2026-11-28T05:34:46"
+        },
+        "message": "评论成功"
+      },
+      "database": {
+        "comment": {
+          "id": 18,
+          "answer_id": 56,
+          "author_id": 6,
+          "body": "[ACCEPTANCE-SEED] side effect answer comment 1795844086",
+          "deleted_at": null
+        }
+      }
+    },
+    {
+      "case_id": "PUBAPI-043",
+      "action": "教师认证动态回答",
+      "status": 200,
+      "expected": [
+        200
+      ],
+      "response_schema": true,
+      "passed": false,
+      "response": {
+        "code": 200,
+        "data": {
+          "answer_id": 56,
+          "certified_by_teacher": true
+        },
+        "message": "已认证"
+      },
+      "database": {
+        "answer": {
+          "id": 56,
+          "certified_by_teacher": 0
+        }
+      }
+    },
+    {
+      "case_id": "PUBAPI-044",
+      "action": "教师撤销动态回答认证",
+      "status": 200,
+      "expected": [
+        200,
+        204
+      ],
+      "response_schema": true,
+      "passed": true,
+      "response": {
+        "code": 200,
+        "data": {
+          "answer_id": 56,
+          "certified_by_teacher": false
+        },
+        "message": "已取消"
+      },
+      "database": {
+        "answer": {
+          "id": 56,
+          "certified_by_teacher": 0
+        }
+      }
+    },
+    {
+      "case_id": "PUBAPI-034",
+      "action": "创建投票目标问题",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": true,
+      "response": {
+        "code": 200,
+        "data": {
+          "id": 1031,
+          "title": "[ACCEPTANCE-SEED] side effect vote target 1795844086",
+          "status": "published",
+          "created_at": "2026-11-28T05:34:46"
+        },
+        "message": "发布成功"
+      },
+      "database": {}
+    },
+    {
+      "case_id": "PUBAPI-054",
+      "action": "非作者投票",
+      "status": 200,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": false,
+      "response": {
+        "code": 200,
+        "data": {
+          "target_type": "question",
+          "target_id": 1031,
+          "vote_score": 1,
+          "my_vote": 1
+        },
+        "message": "投票成功"
+      },
+      "database": {
+        "vote": null,
+        "question": null
+      }
+    },
+    {
+      "case_id": "PUBAPI-054-DUP",
+      "action": "重复提交同值投票",
+      "status": 200,
+      "expected": [
+        200,
+        409
+      ],
+      "response_schema": true,
+      "passed": false,
+      "response": {
+        "code": 200,
+        "data": {
+          "target_type": "question",
+          "target_id": 1031,
+          "vote_score": 0,
+          "my_vote": 0
+        },
+        "message": "投票成功"
+      },
+      "database": {
+        "vote_record_count": 0
+      }
+    },
+    {
+      "case_id": "PUBAPI-062",
+      "action": "提交满足最小长度的申诉",
+      "status": 400,
+      "expected": [
+        200,
+        201
+      ],
+      "response_schema": true,
+      "passed": false,
+      "response": {
+        "code": 400,
+        "data": null,
+        "message": "同一工单已有待处理申诉。"
+      },
+      "database": {}
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "passed": 4,
+    "failed": 4
+  }
+}

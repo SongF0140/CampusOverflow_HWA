@@ -1,0 +1,41 @@
+{
+  "head": "ee7502fb3a08f221c87762b9f122ac7644d4f098",
+  "scope": ["PUBAPI-043", "PUBAPI-054"],
+  "environment": {
+    "database": "campus_overflow_test@127.0.0.1:3307",
+    "engine": "MySQL isolated Docker sandbox",
+    "synthetic_records": "UUID-scoped rows created and cleaned by test fixtures",
+    "agent_features_called": false
+  },
+  "results": {
+    "PUBAPI-043": {
+      "status": "passed",
+      "command": "pytest tests/test_qa_certify_mysql.py -q",
+      "passed": 3,
+      "coverage": [
+        "teacher certification response is true and a fresh MySQL connection reads certified_by_teacher=1",
+        "repeated certification is idempotent",
+        "uncertification persists certified_by_teacher=0"
+      ]
+    },
+    "PUBAPI-054": {
+      "status": "passed",
+      "command": "pytest tests/test_interaction_mysql_concurrency.py -k 'mysql_toggle or mysql_vote_response_matches_db' -q",
+      "passed": 7,
+      "coverage": [
+        "concurrent toggle combinations for question and answer votes",
+        "fresh-session database vote row, score, reputation and ledger checks",
+        "first vote, same-value cancellation, and opposite-value switch response matches persisted state"
+      ]
+    }
+  },
+  "summary": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "notes": [
+    "PR added isolated MySQL tests but did not modify the production certification or voting service implementation.",
+    "All assertions passed against the PR head implementation; no production code was changed in this test run."
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "backend": "http://127.0.0.1:8001",
+  "assumptions": "快速档：每阶段10秒，覆盖所有负载类型但不替代正式持续时长；",
+  "stages": [
+    {
+      "name": "基线",
+      "virtual_users": 5,
+      "planned_seconds": 10,
+      "actual_seconds": 10.83,
+      "requests": 62,
+      "server_errors": 0,
+      "success_rate": 1.0,
+      "mean_ms": 32.24,
+      "p95_ms": 46.2,
+      "p99_ms": 47.03,
+      "max_ms": 49.51
+    },
+    {
+      "name": "阶梯-10",
+      "virtual_users": 10,
+      "planned_seconds": 10,
+      "actual_seconds": 10.36,
+      "requests": 120,
+      "server_errors": 0,
+      "success_rate": 1.0,
+      "mean_ms": 55.97,
+      "p95_ms": 234.39,
+      "p99_ms": 255.73,
+      "max_ms": 262.96
+    },
+    {
+      "name": "阶梯-25",
+      "virtual_users": 25,
+      "planned_seconds": 10,
+      "actual_seconds": 10.8,
+      "requests": 287,
+      "server_errors": 0,
+      "success_rate": 1.0,
+      "mean_ms": 103.36,
+      "p95_ms": 504.77,
+      "p99_ms": 558.59,
+      "max_ms": 565.36
+    },
+    {
+      "name": "阶梯-50",
+      "virtual_users": 50,
+      "planned_seconds": 10,
+      "actual_seconds": 11.0,
+      "requests": 440,
+      "server_errors": 0,
+      "success_rate": 1.0,
+      "mean_ms": 420.19,
+      "p95_ms": 636.56,
+      "p99_ms": 718.48,
+      "max_ms": 743.14
+    },
+    {
+      "name": "阶梯-75",
+      "virtual_users": 75,
+      "planned_seconds": 10,
+      "actual_seconds": 11.23,
+      "requests": 654,
+      "server_errors": 0,
+      "success_rate": 1.0,
+      "mean_ms": 449.49,
+      "p95_ms": 773.87,
+      "p99_ms": 909.25,
+      "max_ms": 931.56
+    },
+    {
+      "name": "阶梯-100",
+      "virtual_users": 100,
+      "planned_seconds": 10,
+      "actual_seconds": 17.53,
+      "requests": 138,
+      "server_errors": 100,
+      "success_rate": 0.2754,
+      "mean_ms": 11077.03,
+      "p95_ms": 15035.78,
+      "p99_ms": 15037.36,
+      "max_ms": 15040.97
+    }
+  ]
+}
