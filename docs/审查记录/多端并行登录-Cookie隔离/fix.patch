@@ -1,0 +1,188 @@
+--- a/campus-overflow-ai/backend/app/modules/qa/models.py
++++ b/campus-overflow-ai/backend/app/modules/qa/models.py
+@@ -42,7 +42,15 @@
+     # 被采纳回答（US-06/E-05，T-05）：唯一约束保证一个问题最多一个采纳答案；
+     # use_alter 标记与 answers.question_id 构成已知循环依赖（先建表后 ALTER）
+     accepted_answer_id: Mapped[int | None] = mapped_column(
+-        Integer, ForeignKey("answers.id", use_alter=True), nullable=True, unique=True
++        Integer,
++        ForeignKey(
++            "answers.id",
++            # 循环外键必须命名：否则 MySQL/SQLAlchemy 无法排序删表
++            name="fk_questions_accepted_answer",
++            use_alter=True,
++        ),
++        nullable=True,
++        unique=True,
+     )
+     # 软删除时间（非空即已删，普通列表与详情不可见，E-10）
+     deleted_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+--- a/campus-overflow-ai/frontend/src/app/api/backend/[...path]/route.ts
++++ b/campus-overflow-ai/frontend/src/app/api/backend/[...path]/route.ts
+@@ -1,5 +1,6 @@
+ // BFF 业务转发：/api/backend/api/** → FastAPI :8000（T-01 起提供，二阶段注入登录态与 trace id）
+ import type { BackendLoginResult } from "@/shared/types/auth";
++import { tokenCookieName } from "@/shared/utils/token-cookie";
+ 
+ export const dynamic = "force-dynamic";
+ 
+@@ -9,7 +10,7 @@
+ const EXPORT_TIMEOUT_MS = Number(process.env.BACKEND_EXPORT_TIMEOUT_MS ?? 300_000);
+ 
+ // 登录态用 HttpOnly Cookie 保存，前端组件不读取 token（见 前端服务需求文档 §3.3）
+-const TOKEN_COOKIE = "co_token";
++// Cookie 名按端口区分：Cookie 不按端口隔离，否则三端并行登录互相覆盖
+ const TOKEN_MAX_AGE = 60 * 60 * 24; // 24h，与后端 jwt_expire_minutes 对齐
+ 
+ /** 导出类接口允许更长的上游耗时。 */
+@@ -36,30 +37,38 @@
+ }
+ 
+ function readToken(request: Request): TokenReadResult {
++  const name = tokenCookieName(request.url);
+   const cookie = request.headers.get("cookie");
+   if (!cookie) return { token: null, malformed: false };
+   const hit = cookie
+     .split(";")
+     .map((item) => item.trim())
+-    .find((item) => item.startsWith(`${TOKEN_COOKIE}=`));
++    .find((item) => item.startsWith(`${name}=`));
+   if (!hit) return { token: null, malformed: false };
+   try {
+-    return { token: decodeURIComponent(hit.slice(TOKEN_COOKIE.length + 1)), malformed: false };
++    return { token: decodeURIComponent(hit.slice(name.length + 1)), malformed: false };
+   } catch {
+     // 非法 % 转义等：按未登录继续处理，不要抛错导致 BFF 返回 500
+     return { token: null, malformed: true };
+   }
+ }
+ 
+-function tokenCookie(token: string): string {
+-  // 生产环境（https）加 Secure；本地 http 开发不加，否则浏览器不会保存
+-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+-  return `${TOKEN_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${TOKEN_MAX_AGE}${secure}`;
+-}
+-
+-function clearCookie(): string {
+-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+-  return `${TOKEN_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
++function cookieSecure(): string {
++  // 生产默认加 Secure（HTTPS）；HTTP 隔离环境用 COOKIE_SECURE=false 显式覆盖，
++  // 否则浏览器会丢弃 Secure Cookie，表现为登录无反应
++  return process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false"
++    ? "; Secure"
++    : "";
++}
++
++function tokenCookie(token: string, name: string): string {
++  const secure = cookieSecure();
++  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${TOKEN_MAX_AGE}${secure}`;
++}
++
++function clearCookie(name: string): string {
++  const secure = cookieSecure();
++  return `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
+ }
+ 
+ async function proxy(
+@@ -76,7 +85,7 @@
+   if (route === "api/auth/logout") {
+     return Response.json(
+       { code: 200, data: null, message: "已退出登录" },
+-      { headers: { "set-cookie": clearCookie() } },
++      { headers: { "set-cookie": clearCookie(tokenCookieName(request.url)) } },
+     );
+   }
+ 
+@@ -161,7 +170,7 @@
+ 
+   // 损坏的 Cookie：清掉它，并按未登录继续返回后端结果
+   if (malformed) {
+-    responseHeaders.append("set-cookie", clearCookie());
++    responseHeaders.append("set-cookie", clearCookie(tokenCookieName(request.url)));
+   }
+ 
+   // 登录成功：把 access_token 写进 HttpOnly Cookie，响应体里不带出 token
+@@ -176,7 +185,7 @@
+     if (parsed) {
+       const accessToken = parsed.data?.access_token;
+       if (accessToken && parsed.data) {
+-        responseHeaders.append("set-cookie", tokenCookie(accessToken));
++        responseHeaders.append("set-cookie", tokenCookie(accessToken, tokenCookieName(request.url)));
+         delete parsed.data?.access_token;
+       }
+       return Response.json(parsed, { status: resp.status, headers: responseHeaders });
+@@ -185,7 +194,7 @@
+ 
+   // 凭证已失效（如 token 过期）：清掉死 Cookie，避免后续请求一直带无效令牌
+   if (resp.status === 401 && token) {
+-    responseHeaders.append("set-cookie", clearCookie());
++    responseHeaders.append("set-cookie", clearCookie(tokenCookieName(request.url)));
+   }
+ 
+   return new Response(bytes, {
+--- a/campus-overflow-ai/frontend/src/app/api/agent/[...path]/route.ts
++++ b/campus-overflow-ai/frontend/src/app/api/agent/[...path]/route.ts
+@@ -1,14 +1,17 @@
+ // BFF AI 转发：仅从 HttpOnly Cookie 提取用户凭证，不信任浏览器自报身份。
++import { tokenCookieName } from "@/shared/utils/token-cookie";
++
+ export const dynamic = "force-dynamic";
+ 
+ const AGENT_ORIGIN = process.env.AGENT_ORIGIN ?? "http://localhost:8787";
+ 
+ function readUserToken(request: Request): string | null {
+   const cookie = request.headers.get("cookie") ?? "";
+-  const entry = cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith("co_token="));
++  const name = tokenCookieName(request.url);
++  const entry = cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith(`${name}=`));
+   if (!entry) return null;
+   try {
+-    const token = decodeURIComponent(entry.slice("co_token=".length));
++    const token = decodeURIComponent(entry.slice(name.length + 1));
+     return token && /^[A-Za-z0-9._~+/-]+=*$/.test(token) ? token : null;
+   } catch {
+     return null;
+--- a/campus-overflow-ai/frontend/src/proxy.ts
++++ b/campus-overflow-ai/frontend/src/proxy.ts
+@@ -1,6 +1,7 @@
+ import { NextResponse, type NextRequest } from "next/server";
+ 
+ import { decideGuard } from "@/features/layout/guard";
++import { tokenCookieName } from "@/shared/utils/token-cookie";
+ 
+ // Next.js 16 起，middleware 文件约定更名为 proxy（导出函数名同名）
+ // 登录口径（以最新接口文档与实现为准）：所有读取接口（问题列表 / 详情 / 课程 / 标签 / 搜索）
+@@ -13,13 +14,12 @@
+ // - 受保护页无登录 Cookie → 302 登录页并带 returnTo
+ // - /admin/** 仅管理员，角色不匹配 → 302 /403（真实鉴权由 FastAPI 接口层强制）
+ // - 公开页（问题广场 / 课程 / 榜单 / 搜索等）游客可浏览（前端服务需求文档 §3.6）
+-const TOKEN_COOKIE = "co_token";
+ 
+ // decideGuard 判定的目标一律是站内绝对路径（/auth/login?returnTo=... / /403 / /admin 等），
+ // 这里只负责补全 origin 并 302，不重新推导跳转目标——否则 /403 与角色首页分流会被覆盖成登录页。
+ export function proxy(request: NextRequest) {
+   const { pathname, search } = request.nextUrl;
+-  const token = request.cookies.get(TOKEN_COOKIE)?.value ?? null;
++  const token = request.cookies.get(tokenCookieName(request.url))?.value ?? null;
+   const decision = decideGuard(pathname, token, search);
+ 
+   if (decision.action !== "redirect" || !decision.destination) {
+--- a/campus-overflow-ai/frontend/src/shared/utils/token-cookie.ts
++++ b/campus-overflow-ai/frontend/src/shared/utils/token-cookie.ts
+@@ -0,0 +1,15 @@
++// Cookie 作用域只含域名/路径/协议，不区分端口（RFC 6265）。
++// 因此「同域不同端口」的三端并行登录必须用不同 Cookie 名，否则登录态互相覆盖，
++// 表现为：在 3010 登录教师后，3000 的学生会话也被顶掉，或页面停在旧角色。
++const BASE_NAME = "co_token";
++
++/** 按请求 URL 的端口生成 Cookie 名；URL 无法解析时退回基础名。 */
++export function tokenCookieName(rawUrl: string): string {
++  try {
++    const url = new URL(rawUrl);
++    const port = url.port || (url.protocol === "https:" ? "443" : "80");
++    return `${BASE_NAME}_${port}`;
++  } catch {
++    return BASE_NAME;
++  }
++}
