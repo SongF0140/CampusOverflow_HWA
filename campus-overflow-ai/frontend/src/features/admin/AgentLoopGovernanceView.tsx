@@ -100,7 +100,7 @@ export function AgentLoopGovernanceView() {
           </p>
         </div>
         <Link
-          href="/admin/agent/runs"
+          href="/admin?panel=runs"
           className="co-focusable rounded-md border border-line bg-canvas px-3 py-2 text-[13px] font-medium text-ink hover:bg-panel"
         >
           查看全部运行

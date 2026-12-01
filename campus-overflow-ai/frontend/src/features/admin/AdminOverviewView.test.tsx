@@ -97,7 +97,7 @@ describe("AdminOverviewView", () => {
       "/admin/agent/skills",
     );
     expect(screen.getByRole("link", { name: /Agent 运行/ }).getAttribute("href")).toBe(
-      "/admin/agent/runs",
+      "/admin?panel=runs",
     );
   });
 

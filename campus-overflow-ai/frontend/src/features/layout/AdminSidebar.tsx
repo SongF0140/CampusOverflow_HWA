@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 // 管理端侧栏菜单（页面控件级设计说明 §1.3）：菜单项即路由入口
 export interface AdminMenuItem {
@@ -9,6 +9,7 @@ export interface AdminMenuItem {
   label: string;
   href: string;
   disabled?: boolean;
+  panel?: "assistant" | "runs";
 }
 
 export const ADMIN_MENU_ITEMS: AdminMenuItem[] = [
@@ -24,21 +25,35 @@ export const ADMIN_MENU_ITEMS: AdminMenuItem[] = [
   { key: "agent-mcp-upstream", label: "外部 MCP 接入", href: "/admin/agent/mcp/upstream" },
   { key: "agent-skills", label: "工作流 Skill", href: "/admin/agent/skills" },
   { key: "agent-settings", label: "运行设置", href: "/admin/agent/settings" },
-  { key: "agent-assistant", label: "治理助手", href: "/admin/agent/assistant" },
-  { key: "agent-runs", label: "Agent 运行", href: "/admin/agent/runs" },
+  { key: "agent-assistant", label: "治理助手", href: "/admin?panel=assistant", panel: "assistant" },
+  { key: "agent-runs", label: "Agent 运行", href: "/admin?panel=runs", panel: "runs" },
 ];
 
 // 嵌套路径命中多条时取最长前缀（如 /admin/moderation/cases 优先于 /admin）
-export function activeAdminMenuItem(pathname: string): AdminMenuItem | null {
+export function activeAdminMenuItem(
+  pathname: string,
+  panel: string | null = null,
+): AdminMenuItem | null {
   const hits = ADMIN_MENU_ITEMS.filter(
-    (item) => !item.disabled && (pathname === item.href || pathname.startsWith(`${item.href}/`)),
+    (item) => {
+      if (item.disabled) return false;
+      if (item.panel) {
+        if (pathname === "/admin") return panel === item.panel;
+        return item.panel === "assistant"
+          ? pathname.startsWith("/admin/agent/assistant")
+          : pathname.startsWith("/admin/agent/runs");
+      }
+      if (pathname === "/admin" && (panel || item.key !== "overview")) return false;
+      return pathname === item.href || pathname.startsWith(`${item.href}/`);
+    },
   );
   return hits.sort((a, b) => b.href.length - a.href.length)[0] ?? null;
 }
 
 export function AdminSidebar() {
   const pathname = usePathname();
-  const active = activeAdminMenuItem(pathname);
+  const panel = useSearchParams().get("panel");
+  const active = activeAdminMenuItem(pathname, panel);
 
   return (
     <aside aria-label="管理端导航" className="w-[240px] shrink-0 border-r border-line bg-panel">

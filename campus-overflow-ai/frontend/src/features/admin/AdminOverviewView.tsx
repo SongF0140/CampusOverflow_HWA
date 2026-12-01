@@ -15,7 +15,7 @@ const QUICK_ENTRIES = [
   { label: "外部 MCP 接入", description: "查看脱敏配置与高风险调用入口", href: "/admin/agent/mcp/upstream" },
   { label: "工作流 Skill", description: "编辑、发布、启停与回滚治理路径", href: "/admin/agent/skills" },
   { label: "运行设置", description: "控制计划内只读步骤并行", href: "/admin/agent/settings" },
-  { label: "Agent 运行", description: "查看运行记录与调用链", href: "/admin/agent/runs" },
+  { label: "Agent 运行", description: "查看运行记录与调用链", href: "/admin?panel=runs" },
 ];
 
 // 治理总览（页面控件级设计说明 §4.1）：指标卡一行×5 + 左快捷入口 + 右最近事件流
