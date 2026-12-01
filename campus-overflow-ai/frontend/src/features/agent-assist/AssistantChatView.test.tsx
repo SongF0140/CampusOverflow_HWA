@@ -83,6 +83,12 @@ describe("AssistantChatView AI 课程助手", () => {
     expect(await screen.findByText("会话列表")).toBeInTheDocument();
     expect(screen.getByText("对话记录")).toBeInTheDocument();
     expect(screen.getByText("待审核工单")).toBeInTheDocument();
+    const conversation = screen.getByText("对话记录").closest("section");
+    const sessionsPanel = screen.getByRole("complementary", { name: "会话列表" });
+    const reviewPanel = screen.getByRole("complementary", { name: "待审核工单" });
+    expect(conversation).toHaveClass("order-1", "xl:order-2");
+    expect(sessionsPanel).toHaveClass("order-2", "xl:order-1");
+    expect(reviewPanel).toHaveClass("order-3");
     fireEvent.click(await screen.findByRole("button", { name: "交给 AI 分析" }));
     expect((screen.getByLabelText("消息输入") as HTMLTextAreaElement).value).toContain("工单 #9");
     expect(mocks.send).not.toHaveBeenCalled();
