@@ -15,7 +15,7 @@ function makeToken(role: string): string {
 const call = (path: string, token?: string) =>
   proxy(
     new NextRequest(`http://localhost:3000${path}`, {
-      headers: token ? { cookie: `co_token=${token}` } : undefined,
+      headers: token ? { cookie: `co_token_3000=${token}` } : undefined,
     }),
   );
 
@@ -66,6 +66,17 @@ describe("proxy：放行路径", () => {
       expect(response.headers.get("location"), path).toBeNull();
       expect(response.status, path).toBe(200);
     }
+  });
+});
+
+describe("proxy：端口隔离", () => {
+  it("3010 不读取 3000 的登录 Cookie", () => {
+    const response = proxy(
+      new NextRequest("http://localhost:3010/auth/login", {
+        headers: { cookie: `co_token_3000=${makeToken("student")}` },
+      }),
+    );
+    expect(response.headers.get("location")).toBeNull();
   });
 });
 

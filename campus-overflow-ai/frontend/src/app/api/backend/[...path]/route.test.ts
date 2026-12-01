@@ -34,7 +34,7 @@ describe("BFF /api/backend/**", () => {
     );
 
     const setCookie = response.headers.get("set-cookie") ?? "";
-    expect(setCookie).toContain("co_token=jwt-1");
+    expect(setCookie).toContain("co_token_3000=jwt-1");
     expect(setCookie).toContain("HttpOnly");
 
     const body = await response.json();
@@ -65,7 +65,7 @@ describe("BFF /api/backend/**", () => {
     await POST(
       new Request("http://localhost:3000/api/backend/api/questions", {
         method: "POST",
-        headers: { "content-type": "application/json", cookie: "co_token=jwt-9" },
+        headers: { "content-type": "application/json", cookie: "co_token_3000=jwt-9" },
         body: JSON.stringify({ title: "问题" }),
       }),
       context(["api", "questions"]),
@@ -74,6 +74,25 @@ describe("BFF /api/backend/**", () => {
     const headers = fetchMock.mock.calls[0][1]?.headers as Headers;
     expect(headers.get("authorization")).toBe("Bearer jwt-9");
     expect(headers.get("x-trace-id")).toBeTruthy();
+  });
+
+  it("其他端口的 Cookie 不会被本端口读取", async () => {
+    const fetchMock = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+      Response.json({ code: 200, data: null, message: "ok" }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await POST(
+      new Request("http://localhost:3010/api/backend/api/questions", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie: "co_token_3000=jwt-student" },
+        body: JSON.stringify({ title: "问题" }),
+      }),
+      context(["api", "questions"]),
+    );
+
+    const headers = fetchMock.mock.calls[0][1]?.headers as Headers;
+    expect(headers.get("authorization")).toBeNull();
   });
 
   it("文件导出透传 content-disposition 与原始文件体", async () => {
@@ -91,7 +110,7 @@ describe("BFF /api/backend/**", () => {
     const response = await POST(
       new Request(
         "http://localhost:3000/api/backend/api/courses/1/weekly-reports/2/export",
-        { method: "GET", headers: { cookie: "co_token=jwt-1" } },
+        { method: "GET", headers: { cookie: "co_token_3000=jwt-1" } },
       ),
       context(["api", "courses", "1", "weekly-reports", "2", "export"]),
     );
@@ -114,7 +133,7 @@ describe("BFF /api/backend/**", () => {
     const response = await POST(
       new Request("http://localhost:3000/api/backend/api/users/me", {
         method: "GET",
-        headers: { cookie: "co_token=expired" },
+        headers: { cookie: "co_token_3000=expired" },
       }),
       context(["api", "users", "me"]),
     );
@@ -133,7 +152,7 @@ describe("BFF /api/backend/**", () => {
       new Request("http://localhost:3000/api/backend/api/users/me", {
         method: "GET",
         // 非法 % 转义：decodeURIComponent 会抛 URIError
-        headers: { cookie: "co_token=%E0%A4%A" },
+        headers: { cookie: "co_token_3000=%E0%A4%A" },
       }),
       context(["api", "users", "me"]),
     );

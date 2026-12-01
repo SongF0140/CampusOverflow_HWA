@@ -1,14 +1,17 @@
 // BFF AI 转发：仅从 HttpOnly Cookie 提取用户凭证，不信任浏览器自报身份。
+import { tokenCookieName } from "@/shared/utils/token-cookie";
+
 export const dynamic = "force-dynamic";
 
 const AGENT_ORIGIN = process.env.AGENT_ORIGIN ?? "http://localhost:8787";
 
 function readUserToken(request: Request): string | null {
   const cookie = request.headers.get("cookie") ?? "";
-  const entry = cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith("co_token="));
+  const name = tokenCookieName(request.url);
+  const entry = cookie.split(";").map((item) => item.trim()).find((item) => item.startsWith(`${name}=`));
   if (!entry) return null;
   try {
-    const token = decodeURIComponent(entry.slice("co_token=".length));
+    const token = decodeURIComponent(entry.slice(name.length + 1));
     return token && /^[A-Za-z0-9._~+/-]+=*$/.test(token) ? token : null;
   } catch {
     return null;

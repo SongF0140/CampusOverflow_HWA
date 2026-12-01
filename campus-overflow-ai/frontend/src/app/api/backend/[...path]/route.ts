@@ -1,5 +1,6 @@
 // BFF 业务转发：/api/backend/api/** → FastAPI :8000（T-01 起提供，二阶段注入登录态与 trace id）
 import type { BackendLoginResult } from "@/shared/types/auth";
+import { tokenCookieName } from "@/shared/utils/token-cookie";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +10,7 @@ const FETCH_TIMEOUT_MS = Number(process.env.BACKEND_FETCH_TIMEOUT_MS ?? 60_000);
 const EXPORT_TIMEOUT_MS = Number(process.env.BACKEND_EXPORT_TIMEOUT_MS ?? 300_000);
 
 // 登录态用 HttpOnly Cookie 保存，前端组件不读取 token（见 前端服务需求文档 §3.3）
-const TOKEN_COOKIE = "co_token";
+// Cookie 名按端口区分：Cookie 不按端口隔离，否则三端并行登录互相覆盖
 const TOKEN_MAX_AGE = 60 * 60 * 24; // 24h，与后端 jwt_expire_minutes 对齐
 
 /** 导出类接口允许更长的上游耗时。 */
@@ -36,30 +37,38 @@ interface TokenReadResult {
 }
 
 function readToken(request: Request): TokenReadResult {
+  const name = tokenCookieName(request.url);
   const cookie = request.headers.get("cookie");
   if (!cookie) return { token: null, malformed: false };
   const hit = cookie
     .split(";")
     .map((item) => item.trim())
-    .find((item) => item.startsWith(`${TOKEN_COOKIE}=`));
+    .find((item) => item.startsWith(`${name}=`));
   if (!hit) return { token: null, malformed: false };
   try {
-    return { token: decodeURIComponent(hit.slice(TOKEN_COOKIE.length + 1)), malformed: false };
+    return { token: decodeURIComponent(hit.slice(name.length + 1)), malformed: false };
   } catch {
     // 非法 % 转义等：按未登录继续处理，不要抛错导致 BFF 返回 500
     return { token: null, malformed: true };
   }
 }
 
-function tokenCookie(token: string): string {
-  // 生产环境（https）加 Secure；本地 http 开发不加，否则浏览器不会保存
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${TOKEN_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${TOKEN_MAX_AGE}${secure}`;
+function cookieSecure(): string {
+  // 生产默认加 Secure（HTTPS）；HTTP 隔离环境用 COOKIE_SECURE=false 显式覆盖，
+  // 否则浏览器会丢弃 Secure Cookie，表现为登录无反应
+  return process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false"
+    ? "; Secure"
+    : "";
 }
 
-function clearCookie(): string {
-  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${TOKEN_COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
+function tokenCookie(token: string, name: string): string {
+  const secure = cookieSecure();
+  return `${name}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${TOKEN_MAX_AGE}${secure}`;
+}
+
+function clearCookie(name: string): string {
+  const secure = cookieSecure();
+  return `${name}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
 }
 
 async function proxy(
@@ -76,7 +85,7 @@ async function proxy(
   if (route === "api/auth/logout") {
     return Response.json(
       { code: 200, data: null, message: "已退出登录" },
-      { headers: { "set-cookie": clearCookie() } },
+      { headers: { "set-cookie": clearCookie(tokenCookieName(request.url)) } },
     );
   }
 
@@ -161,7 +170,7 @@ async function proxy(
 
   // 损坏的 Cookie：清掉它，并按未登录继续返回后端结果
   if (malformed) {
-    responseHeaders.append("set-cookie", clearCookie());
+    responseHeaders.append("set-cookie", clearCookie(tokenCookieName(request.url)));
   }
 
   // 登录成功：把 access_token 写进 HttpOnly Cookie，响应体里不带出 token
@@ -176,7 +185,7 @@ async function proxy(
     if (parsed) {
       const accessToken = parsed.data?.access_token;
       if (accessToken && parsed.data) {
-        responseHeaders.append("set-cookie", tokenCookie(accessToken));
+        responseHeaders.append("set-cookie", tokenCookie(accessToken, tokenCookieName(request.url)));
         delete parsed.data?.access_token;
       }
       return Response.json(parsed, { status: resp.status, headers: responseHeaders });
@@ -185,7 +194,7 @@ async function proxy(
 
   // 凭证已失效（如 token 过期）：清掉死 Cookie，避免后续请求一直带无效令牌
   if (resp.status === 401 && token) {
-    responseHeaders.append("set-cookie", clearCookie());
+    responseHeaders.append("set-cookie", clearCookie(tokenCookieName(request.url)));
   }
 
   return new Response(bytes, {

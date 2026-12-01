@@ -31,7 +31,7 @@ describe("BFF /api/agent/**", () => {
     vi.stubGlobal("fetch", fetchMock);
     const response = await POST(new Request("http://localhost:3000/api/agent/agent/chat", {
       method: "POST", body: "{}", headers: {
-        cookie: "co_token=real%2Duser; other=private", authorization: "Bearer forged-admin",
+        cookie: "co_token_3000=real%2Duser; other=private", authorization: "Bearer forged-admin",
         "x-service-token": "forged-service", "x-role": "admin", "x-user-id": "999",
         "x-trace-id": "trace-bff-auth",
       },
@@ -46,7 +46,7 @@ describe("BFF /api/agent/**", () => {
     expect(await response.text()).not.toContain("real-user");
   });
 
-  it.each(["co_token=%ZZ", "", "co_token=", "co_token=Bearer%0Ainjection"])(
+  it.each(["co_token_3000=%ZZ", "", "co_token_3000=", "co_token_3000=Bearer%0Ainjection"])(
     "坏 Cookie 不产生 500，也不回落到自报 Authorization：%s", async (cookie) => {
       const fetchMock = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
         Response.json({ code: 401, data: null, message: "未登录" }, { status: 401 }),
@@ -60,6 +60,18 @@ describe("BFF /api/agent/**", () => {
       expect(response.headers.get("x-trace-id")).toBeTruthy();
     },
   );
+
+  it("其他端口的 Cookie 不会被 Agent BFF 读取", async () => {
+    const fetchMock = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+      Response.json({ code: 200, data: null, message: "ok" }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await POST(new Request("http://localhost:3010/api/agent/agent/chat", {
+      method: "POST", body: "{}", headers: { cookie: "co_token_3000=student-token" },
+    }), context(["agent", "chat"]));
+    const headers = new Headers(fetchMock.mock.calls[0][1]?.headers);
+    expect(headers.get("authorization")).toBeNull();
+  });
 
   it("上游未关闭时即返回路由响应，并逐块透传 SSE", async () => {
     let controller!: ReadableStreamDefaultController<Uint8Array>;
