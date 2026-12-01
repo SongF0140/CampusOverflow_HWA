@@ -5,12 +5,13 @@
 摘要字段只存摘要，不落敏感原文。
 """
 from datetime import date, datetime
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import AfterValidator, BaseModel, Field, model_validator
 
 from app.modules.courses.schemas import HeatmapItem, UncoveredTopicItem
+from app.modules.governance.plan_tools import PLAN_TOOL_NAMES
 from app.modules.qa.schemas import ModerationContentData
 
 
@@ -262,10 +263,21 @@ class ToolCallResponse(BaseModel):
     message: str
 
 
+def _validate_plan_tool(value: str) -> str:
+    if value not in PLAN_TOOL_NAMES:
+        raise ValueError(f"tool_name 不在计划工具清单内：{value}")
+    return value
+
+
+PlanToolName = Annotated[
+    str, Field(min_length=1, max_length=50), AfterValidator(_validate_plan_tool)
+]
+
+
 class AuditPlanStep(BaseModel):
     model_config = {"extra": "forbid"}
     step_id: str = Field(..., pattern=r"^s\d+$", max_length=20)
-    tool_name: Literal["searchCourses", "searchQuestions", "fetchTags", "fetchModerationTarget"]
+    tool_name: PlanToolName
 
 
 class RunEventCreateRequest(BaseModel):
@@ -278,9 +290,7 @@ class RunEventCreateRequest(BaseModel):
     plan_revision: int = Field(..., ge=0, le=2)
     steps: list[AuditPlanStep] | None = Field(None, max_length=8)
     step_id: str | None = Field(None, pattern=r"^s\d+$", max_length=20)
-    tool_name: (
-        Literal["searchCourses", "searchQuestions", "fetchTags", "fetchModerationTarget"] | None
-    ) = None
+    tool_name: PlanToolName | None = None
     duration_ms: int | None = Field(None, ge=0)
 
 

@@ -1,0 +1,20 @@
+[
+  "fetchCertifiedAnswer",
+  "fetchKnowledgeBody",
+  "fetchKnowledgeCard",
+  "fetchKnowledgeTree",
+  "fetchMainMemory",
+  "fetchModerationTarget",
+  "fetchTags",
+  "listKnowledgeCards",
+  "proposeClassMembership",
+  "proposeGovernance",
+  "proposeTeachingExperience",
+  "readClassMembershipResult",
+  "readGovernanceResult",
+  "readWebPage",
+  "searchCourses",
+  "searchKnowledge",
+  "searchQuestions",
+  "searchWeb"
+]

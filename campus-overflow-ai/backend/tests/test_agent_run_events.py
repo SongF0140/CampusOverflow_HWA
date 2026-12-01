@@ -180,3 +180,18 @@ def test_completion_and_tool_log_roll_back_together(client, db_session, actors, 
         event(client, headers, "step_succeeded", step_id="s1", tool_name="fetchTags")
     assert db_session.execute(text("SELECT count(*) FROM agent_run_events")).scalar_one() == 2
     assert db_session.query(ToolCallLog).count() == 0
+
+
+def test_plan_tool_contract_accepts_declared_tools():
+    from app.modules.governance.plan_tools import plan_tool_names
+    from app.modules.governance.schemas import AuditPlanStep
+
+    for name in plan_tool_names():
+        assert AuditPlanStep(step_id="s1", tool_name=name).tool_name == name
+
+
+def test_plan_tool_contract_rejects_unknown_tool():
+    from app.modules.governance.schemas import AuditPlanStep
+
+    with pytest.raises(ValueError):
+        AuditPlanStep(step_id="s1", tool_name="deleteAll")

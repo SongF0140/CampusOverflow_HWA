@@ -51,7 +51,9 @@ export class PersistentRunAudit implements PlanAudit {
     try { return await waitForSignal(detached ? undefined : this.run.signal, action); }
     catch (error) {
       console.error(JSON.stringify({ event: "agent_audit_failed", phase,
-        agent_run_id: this.run.agentRunId, trace_id: this.run.traceId }));
+        agent_run_id: this.run.agentRunId, trace_id: this.run.traceId,
+        ...(error instanceof InternalApiError ? { status: error.status } : {}),
+        detail: (error instanceof Error ? error.message : String(error)).slice(0, 300) }));
       if (!detached && phase !== "finish" && error instanceof RunStoppedError) throw error;
       const status = error instanceof InternalApiError && (error.status === 401 || error.status === 403) ? error.status : 503;
       throw new AuditPersistenceError(phase, this.run, status);
