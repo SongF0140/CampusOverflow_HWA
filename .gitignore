@@ -77,9 +77,10 @@ htmlcov/
 *.sqlite3-shm
 
 # ---------- 一次性临时产物 ----------
-# 本地文档、规则、个人笔记与归档只留本地；specs/、docs/decisions/ 与 docs/审查记录/ 是权威规格、决策与验证证据，纳入 Git
+# 本地文档、规则、个人笔记、个人技能与归档只留本地；specs/、docs/decisions/ 与 docs/审查记录/ 是权威规格、决策与验证证据，纳入 Git
 # 注意：已跟踪文件仍需 git rm --cached 才会从远端移除
 /.trae/
+/z_SKILL/
 /docs/*
 !/docs/decisions/
 !/docs/decisions/**
@@ -98,8 +99,10 @@ campus-overflow-ai/deploy/**/data/
 *.tmp
 
 # ---------- 日志 ----------
+# 运行日志不入库；问题总结.md 作为定位索引保留
 *.log
-logs/
+logs/**/*.log
+!logs/**/问题总结.md
 
 # ---------- 本地手动备份目录（如迁移时的整目录副本），永不入库 ----------
 campus-overflow-ai/frontend copy/
