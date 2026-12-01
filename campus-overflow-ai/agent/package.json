@@ -20,6 +20,7 @@
     "smoke:mcp": "node --import tsx scripts/mcp-smoke.mjs",
     "rag:eval": "node --import tsx scripts/rag-eval.mjs",
     "bench:plan-parallel": "node --import tsx scripts/bench-plan-parallel.mjs",
+    "bench:skill-reuse": "node --import tsx scripts/bench-skill-reuse.mjs",
     "test": "vitest run",
     "lint": "eslint ."
   },
