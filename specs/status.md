@@ -33,6 +33,7 @@
 - T-16-C/D 观测运维：OTLP/HTTP 追踪导出（默认关闭、后台队列、失败隔离）与运行记录归档清理脚本（保留 90 天、先归档后删除、dry-run）；T-14～T-17 父任务验收通过（2026-11-24）。
 - 2026-12-01 Agent 工具审计契约漂移修复：计划工具清单改为单一事实源，后端审计读取生成的 `plan_tools.json`；补 Agent/后端契约测试；`agent_audit_failed` 补 status/detail。证据见 `docs/审查记录/运行时缺陷修复/Agent工具审计契约漂移.md`。
 - 2026-12-02 多端并行登录串号修复：会话 Cookie 名按端口隔离（`co_token_<port>`），BFF、Agent BFF、`proxy.ts` 统一读写；HTTP 隔离环境支持 `COOKIE_SECURE=false`；循环外键命名。证据见 `docs/审查记录/多端并行登录-Cookie隔离/README.md`，决策见 ADR-015。
+- 2026-12-02 根路径工作台入口：保留 `/` 问题广场，顶栏与窄屏抽屉按角色显示“教师工作台 / 管理后台”，不做强制跳转。证据见 `docs/审查记录/根路径角色分流/README.md`。
 
 ## 未完成
 

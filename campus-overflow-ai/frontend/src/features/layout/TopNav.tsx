@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { useNotificationStore } from "@/shared/stores/notification-store";
-import { useSessionStore } from "@/shared/stores/session-store";
+import { homePathFor, useSessionStore } from "@/shared/stores/session-store";
 
 const navLinkClass =
   "co-focusable rounded-md px-2.5 py-2 text-[13px] text-ink-muted transition-colors duration-150 ease-standard hover:bg-panel hover:text-ink";
@@ -30,6 +30,11 @@ export function TopNav() {
   const loadUnreadCount = useNotificationStore((state) => state.load);
   const [search, setSearch] = useState("");
   const isAuthed = status === "authed" && me !== null;
+  // 根路径不强制分流：教师/管理员仍可浏览问题广场，只在顶栏提供工作台入口
+  const workspaceLink =
+    me && (me.role === "teacher" || me.role === "admin")
+      ? { href: homePathFor(me.role), label: me.role === "teacher" ? "教师工作台" : "管理后台" }
+      : null;
 
   useEffect(() => {
     void loadMe();
@@ -83,6 +88,11 @@ export function TopNav() {
             <Link href="/" className={navLinkClass}>
               问题广场
             </Link>
+            {workspaceLink ? (
+              <Link href={workspaceLink.href} className={navLinkClass}>
+                {workspaceLink.label}
+              </Link>
+            ) : null}
             <Link href="/courses" className={navLinkClass}>
               课程
             </Link>
@@ -153,6 +163,11 @@ export function TopNav() {
               <Link href="/" className={drawerItemClass}>
                 问题广场
               </Link>
+              {workspaceLink ? (
+                <Link href={workspaceLink.href} className={drawerItemClass}>
+                  {workspaceLink.label}
+                </Link>
+              ) : null}
               <Link href="/courses" className={drawerItemClass}>
                 课程
               </Link>
