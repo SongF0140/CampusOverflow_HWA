@@ -27,6 +27,8 @@ beforeEach(() => {
   window.localStorage.clear();
   mocks.send.mockReset();
   mocks.me.id = 7;
+  mocks.me.username = "alice";
+  mocks.me.role = "student";
   // jsdom 未实现 scrollTo（组件新消息滚动底部），补空实现
   window.HTMLElement.prototype.scrollTo = () => {};
 });
@@ -143,5 +145,21 @@ describe("AssistantChatView AI 课程助手", () => {
     // 仅剩用户消息，无空 assistant 占位
     expect(screen.getByText("问题", { selector: "li" })).toBeInTheDocument();
     expect(screen.queryByText("正在输入…")).toBeNull();
+  });
+
+  it("教师路由即使会话是管理员，也只显示教学助手", () => {
+    mocks.me = { id: 7, username: "admin01", role: "admin" };
+    render(<AssistantChatView mode="teacher" />);
+
+    expect(screen.getByRole("heading", { name: "教学助手" })).toBeInTheDocument();
+    expect(screen.queryByText("治理助手")).toBeNull();
+  });
+
+  it("管理路由非管理员显示无权限，不进入治理助手", () => {
+    mocks.me = { id: 7, username: "teacher01", role: "teacher" };
+    render(<AssistantChatView mode="admin" />);
+
+    expect(screen.getByText("你当前的角色没有访问权限")).toBeInTheDocument();
+    expect(screen.queryByText("治理助手")).toBeNull();
   });
 });
