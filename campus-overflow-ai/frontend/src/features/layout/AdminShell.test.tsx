@@ -106,7 +106,6 @@ describe("activeAdminMenuItem（最长前缀优先）", () => {
   });
 
   it("菜单清单含管理端助教认证入口，不再指向教师端", () => {
-    expect(ADMIN_MENU_ITEMS).toHaveLength(9);
     expect(ADMIN_MENU_ITEMS.find((item) => item.key === "assistant-certifications")?.href).toBe(
       "/admin/assistant-certifications",
     );

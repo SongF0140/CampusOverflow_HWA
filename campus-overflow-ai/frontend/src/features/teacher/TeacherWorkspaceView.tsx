@@ -30,29 +30,42 @@ const CASE_TABS = [
 const METRIC_CARD_CLASS =
   "co-focusable flex items-center justify-between rounded-lg border border-line bg-canvas p-4 transition-colors duration-150 ease-standard hover:border-brand-line";
 
-function TeacherMetricCards({ userId }: { userId: number }) {
+function TeacherMetricCards({ userId, isAssistant }: { userId: number; isAssistant: boolean }) {
   const courses = useAsyncData(
-    () => listCourses({ mine: true, page: 1, page_size: 1 }),
-    [userId],
+    () => listCourses(isAssistant ? { page: 1, page_size: 1 } : { mine: true, page: 1, page_size: 1 }),
+    [userId, isAssistant],
   );
   const answers = useAsyncData(() => fetchUserAnswers(userId, 1), [userId]);
-  const values = [
-    courses.data === null ? "—" : String(courses.data.total),
-    "—",
-    "—",
-    answers.data === null ? "—" : String(answers.data.total),
-  ];
+  const cards = METRIC_CARDS
+    .filter(
+      (card) =>
+        !isAssistant ||
+        (card.href !== "/teacher/moderation" && card.href !== "/teacher/certify"),
+    )
+    .map((card) => {
+      if (card.label === "我的课程") {
+        return {
+          ...card,
+          label: isAssistant ? "课程列表" : card.label,
+          value: courses.data === null ? "—" : String(courses.data.total),
+        };
+      }
+      if (card.label === "我的回答") {
+        return { ...card, value: answers.data === null ? "—" : String(answers.data.total) };
+      }
+      return { ...card, value: "—" };
+    });
 
   return (
     <div className="grid grid-cols-2 gap-4">
-      {METRIC_CARDS.map((card, index) => (
+      {cards.map((card) => (
         <Link
           key={card.label}
           href={card.label === "我的回答" ? `/users/${userId}` : card.href}
           className={METRIC_CARD_CLASS}
         >
           <span className="flex items-baseline gap-3">
-            <span className="text-[28px] font-semibold leading-none text-ink">{values[index]}</span>
+            <span className="text-[28px] font-semibold leading-none text-ink">{card.value}</span>
             <span className="text-[14px] text-ink-muted">{card.label}</span>
           </span>
           <span aria-hidden="true" className="text-[16px] text-ink-subtle">
@@ -101,19 +114,12 @@ export function TeacherWorkspaceView() {
 
   // 认证助教只能进工作台/课程/教学助手，治理与认证审核入口不对其展示。
   const isAssistant = isGraduateAssistant(me);
-  const visibleCards = isAssistant
-    ? METRIC_CARDS.filter(
-        (card) => card.href !== "/teacher/moderation" && card.href !== "/teacher/certify",
-      )
-    : METRIC_CARDS;
-  // "我的回答"去向依赖 me.id，在渲染期与静态卡合并
-  const metricCards = [...visibleCards, { label: "我的回答", href: `/users/${me.id}` }];
 
   return (
     <div className="flex flex-col gap-5">
       <h2 className="text-[22px] font-semibold text-ink">教师工作台</h2>
 
-      <TeacherMetricCards key={me.id} userId={me.id} />
+      <TeacherMetricCards key={me.id} userId={me.id} isAssistant={isAssistant} />
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
         <section className="flex flex-col gap-3 rounded-lg border border-line bg-canvas p-4 lg:col-span-7">

@@ -1,5 +1,6 @@
 import { InternalApiError } from "../internal-client.js";
 import { checkSignal, RunStoppedError, waitForSignal, withUpstreamDeadline } from "../loop/abort.js";
+import { buildSummary } from "./sensitive.js";
 import { RepairBudgetError } from "../loop/repair-budget.js";
 import { PlanBudgetError } from "../loop/run-budget.js";
 import { SelfCheckError } from "../loop/self-check.js";
@@ -53,7 +54,7 @@ export class PersistentRunAudit implements PlanAudit {
       console.error(JSON.stringify({ event: "agent_audit_failed", phase,
         agent_run_id: this.run.agentRunId, trace_id: this.run.traceId,
         ...(error instanceof InternalApiError ? { status: error.status } : {}),
-        detail: (error instanceof Error ? error.message : String(error)).slice(0, 300) }));
+        detail: buildSummary(error instanceof Error ? error.message : String(error), 300) }));
       if (!detached && phase !== "finish" && error instanceof RunStoppedError) throw error;
       const status = error instanceof InternalApiError && (error.status === 401 || error.status === 403) ? error.status : 503;
       throw new AuditPersistenceError(phase, this.run, status);

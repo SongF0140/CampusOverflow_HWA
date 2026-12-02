@@ -29,6 +29,23 @@
 
 未验证：真实浏览器三角色手工走查；后端课程/认证接口在真实账号下的返回。
 
+## 2026-12-02 合并后回归修复
+
+main 合并后 CI 出现三处失败，均已修复：
+
+| 失败 | 根因 | 修复 |
+| --- | --- | --- |
+| 认证助教仍看到“待处理工单 / 待审核问题” | main 抽取 `TeacherMetricCards`，新组件直接遍历全部卡片，绕过父组件过滤 | 把 `isAssistant` 传入卡片组件，在渲染处过滤并对齐数值；测试断言最终 DOM |
+| `AdminShell` 菜单数量 9 ≠ 10 | main 新增“Agent Loop 治理”，测试写死精确数量 | 去掉 `toHaveLength`，保留关键入口与禁止 `/teacher` 前缀断言 |
+| `agent_audit_failed` 日志含 `private-secret` | 新增 `detail` 直接截断 `error.message` | 改用 `buildSummary`，截断同时 `redactSensitive` |
+
+复验结果：
+
+- 前端：`npm run lint` 通过；`npm test` 92 文件 / 607 项通过；`npm run build` 通过。
+- Agent：`npm run lint` 通过；`npm test` 110 文件 / 855 项通过。
+
+决策见 ADR-018；本次不改变 ADR-017 的权限矩阵。
+
 ## 决策说明
 
 - **边缘与页面双层守卫**：`proxy.ts` 直接拦截管理员进入 `/teacher/**`；`TeacherGuard` 再按路径限制认证助教，避免边缘侧拿不到能力位时越权。
