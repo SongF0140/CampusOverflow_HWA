@@ -1,55 +1,35 @@
 # Nginx（生产入口）
 
-`default.conf` 是 http 上下文可 include 的 server 配置，镜像中挂载到 `/etc/nginx/conf.d/default.conf`。
-它负责在请求到达后端前做连接数与速率保护，避免 10000 并发直打后端。
+`default.conf` 挂载到 `/etc/nginx/conf.d/default.conf`，是公网唯一入口。它同时承担前端反代、SSE 转发、入口限流和内部接口隔离。
 
 ## 路由
 
 | 路径 | 行为 |
 | --- | --- |
-| `/api/` | 反代到 `http://backend`（容器内 8000），保留原始路径 |
-| `/health` | 反代到后端 `/health`，不参与限流 |
-| `/internal/` | `deny all`，返回 403，绝不转发；`/internal/agent/*` 不对外暴露 |
-| `/` | 暂返回 JSON 404，待前端接入后改为反代前端 |
+| `/` | 反代到 `frontend:3000`，由 Next.js 提供页面 |
+| `/api/backend/**` | 经 Next.js BFF 转后端，保留同源 Cookie |
+| `/api/agent/**` | 经 Next.js BFF 转 Agent；关闭缓冲和缓存以支持 SSE |
+| `/health` | 直接反代后端健康检查，不参与限流 |
+| `/internal/**` | 返回 404，禁止公网访问 |
 
-## 限流阈值
+MySQL、backend、agent 和 frontend 端口均不直接暴露公网；backend 仅可绑定本机回环供排障。
 
-- 每 IP 并发连接：`limit_conn api_conn 1000`（`limit_conn_zone` 10m 共享内存）。
-- 每 IP 请求速率：`limit_req_zone ... rate=1000r/s`，`burst=2000` 且 `nodelay`（突发 2000 个请求立即放行，超出直接拒绝，不排队）。
-- 超限返回：429（`limit_req_status 429`、`limit_conn_status 429`），503 也统一输出 JSON。
+## 入口保护
 
-429 / 503 响应体统一为：
+- 每 IP 并发连接上限：1000。
+- 每 IP 请求速率：1000 r/s，突发 2000，立即处理不排队。
+- 超限统一返回 JSON 429；上游 503 同样输出 JSON。
+- 阈值必须与后端 worker 数和数据库连接池预算一起调整，入口上限不能高于后端可承载量。
 
-```json
-{"code":429,"data":null,"message":"请求过于频繁，请稍后重试"}
-```
+修改后先执行 `nginx -t`，通过后再 reload 或重建 Nginx 容器。
 
-`Content-Type: application/json; charset=utf-8`。503 时 `code` 为 503，message 同上。
+## TLS
 
-`/health` 不限流，便于负载均衡与容器健康检查；`client_max_body_size` 为 10m。
+默认 `default.conf` 只监听 HTTP，用于首次部署和健康检查。公网生产必须在 Nginx 或云负载均衡终止 TLS。
 
-## 如何调整阈值
+同目录提供 `default.ssl.conf.example`。启用 HTTPS 时：
 
-1. 并发连接：修改 `location /api/` 中的 `limit_conn api_conn 1000;` 数值。
-2. 速率与突发：修改 `limit_req_zone ... rate=1000r/s;` 的速率，以及 `location /api/` 中 `burst=2000`；`nodelay` 改为去掉后即为排队模式（延迟处理而非立即拒绝）。
-3. 多 IP 段/共享内存容量：`zone=api_conn:10m`、`zone=api_req:10m` 的 10m 约可记录 16 万 IP 状态，IP 量大时按需调大。
-4. 修改后执行 `docker exec <nginx 容器> nginx -t` 校验再 `nginx -s reload`（或用 compose 重建 nginx 服务）。
-
-真实并发上限还要结合后端 worker 数与数据库连接池预算（见 `docker-compose.prod.yml` 中 `WEB_CONCURRENCY`、`DB_CONNECTION_POOL` 相关环境变量），入口阈值不应高于后端可承载量。
-
-## 后续前端路由接入
-
-前端上线后，把 `location /` 的占位 404 替换为前端反代，例如：
-
-```nginx
-location / {
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_pass http://frontend:3000;
-}
-```
-
-并在 `upstream` 增加 `frontend`；`/api/`、`/internal/` 规则保持不动。
+1. 将证书挂载到 `deploy/nginx/certs/fullchain.pem` 与 `privkey.pem`；
+2. 用 `default.ssl.conf.example` 替换 Compose 中的 `default.conf` 挂载；
+3. 根据实际端口增加 443 映射；
+4. 证书和私钥不得提交仓库。

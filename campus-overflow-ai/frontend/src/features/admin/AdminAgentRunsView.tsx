@@ -138,7 +138,12 @@ export function AdminAgentRunsView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-[22px] font-semibold text-ink">Agent 运行记录</h2>
+      <div>
+        <h2 className="text-[22px] font-semibold text-ink">Agent 进程与运行记录</h2>
+        <p className="mt-1 text-[13px] text-ink-muted">
+          逐条查看运行状态、任务类型、来源、失败原因与完整调用链。
+        </p>
+      </div>
 
       <section className="rounded-lg border border-line bg-canvas p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

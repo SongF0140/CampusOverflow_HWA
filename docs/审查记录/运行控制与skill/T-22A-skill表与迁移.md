@@ -34,6 +34,6 @@
 - 版本唯一用复合主键 `(skill_id, version)` 承担，不额外加唯一索引；发布新版本时由 T-22B 递增版本并更新 `current_version`。
 - `workflow_skills.current_version` 可空：草稿尚未发布时没有可注入版本；发布后指向 `workflow_skill_versions.version`，运行读取固定版本，避免半更新。
 - `workflow_skill_versions.content` 用 JSON 保存条件/步骤/提示/检查/阈值，字段结构与 plan AX-R11 一致；不把 skill 文本拆列，便于整版本回看。
-- `source_run_id` 只存 Agent 运行 id 并加索引，不设外键：运行记录归档或清理后，历史 skill 版本仍可读，符合 SK-R04“归档不影响历史引用”。
+- `source_run_id` 只存 Agent 运行 id，不设外键：运行记录归档或清理后，历史 skill 版本仍可读，符合 SK-R04“归档不影响历史引用”。2026-12-02 的 `sk02_skill_proposal_source_unique` 将普通索引升级为唯一索引，保证同一来源运行至多一条提案版本；管理员手工版本的 `NULL` 仍可重复。
 - 删除为归档：只改 `workflow_skills.status`，不级联删除版本行；`status` 索引与 `(task_type, status)`、`course_id` 索引服务后续内部匹配查询（T-22C）。
 - 遗留：管理 CRUD/发布/启停属 T-22B；内部读取与 Agent 注入属 T-22C；提案生成 T-22D；管理端页面 T-22E；量化验收 T-22F。本轮不新增开关，`SKILL_INJECTION_ENABLED` 仍默认关闭。

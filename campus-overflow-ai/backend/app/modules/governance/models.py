@@ -720,6 +720,13 @@ class WorkflowSkillVersion(Base):
     """
 
     __tablename__ = "workflow_skill_versions"
+    __table_args__ = (
+        Index(
+            "uq_workflow_skill_versions_source_run_id",
+            "source_run_id",
+            unique=True,
+        ),
+    )
 
     skill_id: Mapped[int] = mapped_column(
         Integer, ForeignKey("workflow_skills.id"), primary_key=True
@@ -729,7 +736,7 @@ class WorkflowSkillVersion(Base):
     content: Mapped[dict] = mapped_column(JSON, nullable=False)
     # 提案来源运行；管理员手工新增为空
     source_run_id: Mapped[str | None] = mapped_column(
-        String(64), nullable=True, index=True
+        String(64), nullable=True
     )
     # draft / published
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="draft")

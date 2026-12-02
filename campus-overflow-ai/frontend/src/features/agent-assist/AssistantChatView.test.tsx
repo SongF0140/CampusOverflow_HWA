@@ -7,7 +7,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   send: vi.fn(),
+  fetchModerationCases: vi.fn(),
   me: { id: 7, username: "alice", role: "student" } as { id: number; username: string; role: string },
+  serverFlow: {
+    sessions: [{ id: "admin-session", title: "治理会话", messages: [] }],
+    active: { id: "admin-session", title: "治理会话", messages: [] },
+    sending: false,
+    error: null,
+    send: vi.fn(),
+    newSession: vi.fn(),
+    selectSession: vi.fn(),
+    clearSession: vi.fn(),
+    deleteSession: vi.fn(),
+  },
 }));
 
 vi.mock("@/api/agent-chat", async (importOriginal) => {
@@ -18,6 +30,15 @@ vi.mock("@/api/agent-chat", async (importOriginal) => {
 vi.mock("@/shared/stores/session-store", () => ({
   useSessionStore: (selector: (state: { me: unknown }) => unknown) =>
     selector({ me: mocks.me }),
+  getState: () => ({ me: mocks.me }),
+}));
+
+vi.mock("@/features/agent-chat/useServerChat", () => ({
+  useServerChat: () => mocks.serverFlow,
+}));
+
+vi.mock("@/api/governance", () => ({
+  fetchModerationCases: mocks.fetchModerationCases,
 }));
 
 import { AssistantChatView } from "./AssistantChatView";
@@ -26,7 +47,20 @@ import { clearMemoryEntries } from "@/shared/lib/browser-memory";
 beforeEach(() => {
   window.localStorage.clear();
   mocks.send.mockReset();
+  mocks.fetchModerationCases.mockReset().mockResolvedValue({
+    items: [{
+      id: 9, target_type: "user", target_id: 5, risk_level: "high", source: "agent",
+      reason: "多次辱骂用户", snapshot: null, status: "pending", resolution: null,
+      resolved_by: null, resolved_at: null, manager_feedback: null, agent_decision: null,
+      decision_source: null, decision_trace: null, trace_id: "trace-9", agent_run_id: "run-9",
+      created_at: "2026-12-01T10:00:00+08:00", updated_at: "2026-12-01T10:00:00+08:00",
+    }],
+    total: 1,
+    page: 1,
+    page_size: 8,
+  });
   mocks.me.id = 7;
+  mocks.me.role = "student";
   // jsdom 未实现 scrollTo（组件新消息滚动底部），补空实现
   window.HTMLElement.prototype.scrollTo = () => {};
 });
@@ -34,6 +68,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const flush = async (times = 20) => {
@@ -41,6 +76,29 @@ const flush = async (times = 20) => {
 };
 
 describe("AssistantChatView AI 课程助手", () => {
+  it("管理员显示会话、对话和待审核工单三栏；学生不显示审核栏", async () => {
+    mocks.me.role = "admin";
+
+    const admin = render(<AssistantChatView />);
+    expect(await screen.findByText("会话列表")).toBeInTheDocument();
+    expect(screen.getByText("对话记录")).toBeInTheDocument();
+    expect(screen.getByText("待审核工单")).toBeInTheDocument();
+    const conversation = screen.getByText("对话记录").closest("section");
+    const sessionsPanel = screen.getByRole("complementary", { name: "会话列表" });
+    const reviewPanel = screen.getByRole("complementary", { name: "待审核工单" });
+    expect(conversation).toHaveClass("order-1", "xl:order-2");
+    expect(sessionsPanel).toHaveClass("order-2", "xl:order-1");
+    expect(reviewPanel).toHaveClass("order-3");
+    fireEvent.click(await screen.findByRole("button", { name: "交给 AI 分析" }));
+    expect((screen.getByLabelText("消息输入") as HTMLTextAreaElement).value).toContain("工单 #9");
+    expect(mocks.send).not.toHaveBeenCalled();
+    admin.unmount();
+
+    mocks.me.role = "student";
+    render(<AssistantChatView />);
+    expect(screen.queryByText("待审核工单")).toBeNull();
+  });
+
   it("点击加号创建独立会话，可以切回原会话且历史按账号保存", async () => {
     mocks.send.mockImplementation(async (_message, handlers) => { handlers.onDelta?.("原回复"); return { finishReason: "stop" }; });
     render(<AssistantChatView />);

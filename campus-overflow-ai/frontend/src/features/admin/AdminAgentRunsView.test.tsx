@@ -69,6 +69,7 @@ afterEach(() => {
 describe("AdminAgentRunsView 运行记录", () => {
   it("渲染运行列表：类型/归属/来源/状态/失败原因与详情入口", async () => {
     render(<AdminAgentRunsView />);
+    expect(screen.getByRole("heading", { name: "Agent 进程与运行记录" })).toBeInTheDocument();
     expect(await screen.findByText("静默巡检：近 1 小时新内容")).toBeInTheDocument();
     expect(screen.getByText("用户 #3")).toBeInTheDocument();
     expect(screen.getByText("系统")).toBeInTheDocument();
