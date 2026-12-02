@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.modules.governance import repository_skill
 from app.modules.governance.models import WorkflowSkill, WorkflowSkillVersion
 
 AUTH = {"X-Service-Token": settings.agent_service_token}
@@ -72,6 +73,34 @@ def test_skill_proposal_creates_unpublished_draft_idempotently(
     ).json()["data"]["items"]
     assert injectable == []
     assert "skill action=proposal" in caplog.text
+
+
+def test_skill_proposal_insert_race_returns_existing_draft(
+    client: TestClient, db_session: Session, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = client.post(PROPOSALS_URL, headers=AUTH, json=_body())
+    assert first.status_code == 200, first.text
+    existing_id = first.json()["data"]["id"]
+
+    original = repository_skill.get_skill_by_source_run_id
+    misses = {"remaining": 1}
+
+    def miss_precheck_once(db, source_run_id):
+        if misses["remaining"]:
+            misses["remaining"] -= 1
+            return None
+        return original(db, source_run_id)
+
+    monkeypatch.setattr(
+        repository_skill, "get_skill_by_source_run_id", miss_precheck_once
+    )
+    raced = client.post(PROPOSALS_URL, headers=AUTH, json=_body())
+
+    assert raced.status_code == 200, raced.text
+    assert raced.json()["data"]["id"] == existing_id
+    assert db_session.execute(
+        select(func.count()).select_from(WorkflowSkill)
+    ).scalar_one() == 1
 
 
 def test_skill_proposal_rejects_sensitive_text(

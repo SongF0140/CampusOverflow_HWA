@@ -1,5 +1,6 @@
 # 工作流 skill 管理服务（T-22B / SK-R01～R04）：管理员 CRUD、发布与回滚、启停、归档。
 # AI 不直接调用本层发布；所有写操作由管理员接口触发并写审计摘要。
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.logging import action_logger
@@ -57,16 +58,27 @@ def create_skill_proposal(
         )
         raise domain.SkillStateError("skill 提案包含敏感信息，已拒绝")
 
-    row = repository_skill.create_skill(
-        db,
-        name=req.name,
-        task_type=req.task_type,
-        course_id=req.course_id,
-        content=content,
-        created_by=None,
-        source_run_id=req.source_run_id,
-    )
-    db.commit()
+    try:
+        row = repository_skill.create_skill(
+            db,
+            name=req.name,
+            task_type=req.task_type,
+            course_id=req.course_id,
+            content=content,
+            created_by=None,
+            source_run_id=req.source_run_id,
+        )
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        existing = repository_skill.get_skill_by_source_run_id(db, req.source_run_id)
+        if existing is None:
+            raise
+        action_logger.info(
+            "skill action=proposal_reuse skill_id=%s source_run_id=%s trace_id=%s",
+            existing["id"], req.source_run_id, trace_id,
+        )
+        return SkillOut.model_validate(existing)
     action_logger.info(
         "skill action=proposal skill_id=%s source_run_id=%s trace_id=%s",
         row["id"], req.source_run_id, trace_id,

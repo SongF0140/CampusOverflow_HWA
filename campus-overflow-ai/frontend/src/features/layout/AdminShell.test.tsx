@@ -122,10 +122,14 @@ describe("activeAdminMenuItem（最长前缀优先）", () => {
     expect(activeAdminMenuItem("/me")).toBeNull();
   });
 
-  it("菜单清单含继承的教学管理入口", () => {
+  it("教学管理返回管理端课程页，不离开 admin", () => {
     expect(ADMIN_MENU_ITEMS).toHaveLength(14);
-    expect(ADMIN_MENU_ITEMS.find(item => item.key === "teaching")?.href).toBe("/teacher/courses");
+    expect(ADMIN_MENU_ITEMS.find(item => item.key === "teaching")?.href).toBe("/admin/courses");
     expect(ADMIN_MENU_ITEMS.filter((item) => item.disabled)).toEqual([]);
+    render(<AdminSidebar />);
+    expect(
+      screen.getByRole("link", { name: "教学管理" }).getAttribute("href"),
+    ).toBe("/admin/courses");
   });
 
   it("Agent Loop 与运行记录使用最长路径匹配", () => {
