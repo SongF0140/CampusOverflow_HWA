@@ -42,9 +42,9 @@
 - [x] T-24A Phase 0 复验：认证落库与投票 toggle 用 81 项 pytest 证明正确；BUG-CERT/BUG-VOTE 重分类为测试口径误判，不改业务代码。见 `docs/审查记录/验收整改/R-004-Phase0.md`。
 - [x] T-24B 申诉入口对齐：新增 `GET /api/appeals/eligibility`，页面按“有可申诉工单”展示表单，不再只认 banned。验收：后端 9 项、前端 10 项、tsc/eslint 通过。
 - [x] T-24C 入口边界配置：`backend` 端口绑定改为 `127.0.0.1:${BACKEND_PORT}:8000`，公网只留 Nginx；`docker compose config` 退出码 0。运行时限流仍待目标环境验证。
-- [ ] T-24D 验收断言重跑：原 `tests/acceptance/` 脚本不在工作区，160 条全量重跑阻塞；需重建脚本或提供原脚本与测试账号。
+- [ ] T-24D 验收断言重跑：`campus-overflow-ai/tests/acceptance/` 脚本已随主干补回；仍缺目标环境测试账号与稳定服务，160 条全量重跑尚未完成。
 - [ ] T-24E 混合旅程 100 VU：登录后浏览/搜索/详情/投票/通知混合，稳态 ≥30 分钟，P95 ≤800ms、P99 ≤2s、错误率 <1%。
-- [ ] T-24F 部署错误说明：目标服务器升级/回滚/恢复操作清单；本机不执行部署。
+- [x] T-24F 部署错误说明：补齐目标服务器升级、应用回滚、数据库恢复、失败矩阵和发布记录模板；明确不可逆迁移不默认 downgrade，优先恢复升级前备份。本机未执行部署，真实演练仍归目标环境验收。见 `docs/审查记录/验收整改/T-24F-部署升级回滚恢复清单.md`。
 - [x] T-24G BFF 上游 5xx 脱敏：5xx 不再透传正文，503 保留、其余 502，2xx 非 JSON 返回 502；新增 3 项测试，路由共 11 项、tsc/eslint 通过。见 `docs/审查记录/验收整改/R-004-第二轮反馈.md`。
 - [x] T-24H 多 worker 验收启动器：新增 `backend/scripts/serve.py`，按 CPU/连接预算启动 uvicorn；解决本机默认单 worker 导致混合压测失真。
 - [x] T-24I 认证/投票 MySQL 持久化复验：独立库 `campus_overflow_test`，认证 3 项（认证/重复/撤销，新连接查库）、投票 10 项（首次/重复/改票/并发及分数），共 13 passed、ruff 通过；确认 toggle 契约。验收侧仍需按其环境再跑一次。见 `docs/审查记录/验收整改/R-004-MySQL持久化复验.md`。
