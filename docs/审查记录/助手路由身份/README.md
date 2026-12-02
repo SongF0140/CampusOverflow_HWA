@@ -3,6 +3,7 @@
 - 日期：2026-12-02
 - 范围：`campus-overflow-ai/frontend`
 - 关联路由：`/teacher/assistant`、`/admin/agent/assistant`、`/assistant`
+- 决策：ADR-016（助手路由身份与会话角色解耦）
 
 ## 设计依据
 
