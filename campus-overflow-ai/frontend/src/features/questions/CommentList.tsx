@@ -4,26 +4,45 @@ import { useCallback, useEffect, useState } from "react";
 
 import { ApiError } from "@/api/client";
 import {
+  createAnswerComment,
   createQuestionComment,
   deleteComment,
-  fetchQuestionComments,
-} from "@/api/questions";
-import { ConfirmDialog, EmptyState, ErrorState, LoadingSkeleton } from "@/shared/components";
+  listAnswerComments,
+  listQuestionComments,
+} from "@/api/comments";
+import {
+  ConfirmDialog,
+  EmptyState,
+  ErrorState,
+  LoadingSkeleton,
+  Pagination,
+} from "@/shared/components";
 import { COMMENT_MAX_LEN } from "@/shared/constants/domain";
 import type { CommentListItem } from "@/shared/types/question";
 import { formatRelativeTime } from "@/shared/utils/format";
 import { isAuthorOf } from "@/shared/utils/ownership";
 
 type LoadStatus = "loading" | "ready" | "error";
+const PAGE_SIZE = 20;
+
+function pageForTotal(total: number): number {
+  return Math.max(1, Math.ceil(total / PAGE_SIZE));
+}
 
 export function CommentList({
-  questionId,
+  targetType,
+  targetId,
   currentUsername,
+  canModerate = false,
 }: {
-  questionId: number;
+  targetType: "question" | "answer";
+  targetId: number;
   currentUsername?: string | null;
+  canModerate?: boolean;
 }) {
   const [items, setItems] = useState<CommentListItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [body, setBody] = useState("");
   const [replyTo, setReplyTo] = useState<number | null>(null);
@@ -40,9 +59,19 @@ export function CommentList({
       if (cancelled) return;
       setStatus("loading");
       try {
-        const result = await fetchQuestionComments(questionId);
+        const params = { page, page_size: PAGE_SIZE };
+        const result = targetType === "question"
+          ? await listQuestionComments(targetId, params)
+          : await listAnswerComments(targetId, params);
         if (cancelled) return;
+        const lastPage = pageForTotal(result.total);
+        if (page > lastPage) {
+          setTotal(result.total);
+          setPage(lastPage);
+          return;
+        }
         setItems(result.items);
+        setTotal(result.total);
         setStatus("ready");
       } catch {
         if (!cancelled) setStatus("error");
@@ -51,7 +80,7 @@ export function CommentList({
     return () => {
       cancelled = true;
     };
-  }, [questionId, reloadToken]);
+  }, [targetType, targetId, page, reloadToken]);
 
   const reload = useCallback(() => setReloadToken((token) => token + 1), []);
 
@@ -63,14 +92,27 @@ export function CommentList({
     setPending(true);
     setError(null);
     try {
-      await createQuestionComment(questionId, text.trim(), parentId);
+      if (targetType === "question") {
+        await createQuestionComment(targetId, {
+          body: text.trim(),
+          ...(parentId ? { parent_id: parentId } : {}),
+        });
+      } else {
+        await createAnswerComment(targetId, {
+          body: text.trim(),
+          ...(parentId ? { parent_id: parentId } : {}),
+        });
+      }
       if (parentId) {
         setReplyBody("");
         setReplyTo(null);
+        reload();
       } else {
         setBody("");
+        const createdPage = pageForTotal(total + 1);
+        if (page === createdPage) reload();
+        else setPage(createdPage);
       }
-      reload();
     } catch (caught) {
       // 400 空内容 / 400 父评论不合法（回复的回复）/ 403 封禁
       setError(caught instanceof ApiError ? caught.message : "提交失败，请稍后重试");
@@ -95,8 +137,11 @@ export function CommentList({
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <h2 className="text-[18px] font-semibold text-ink">{items.length} 条评论</h2>
+    <section
+      aria-label={targetType === "question" ? "问题评论" : "回答评论"}
+      className="flex flex-col gap-3"
+    >
+      <h2 className="text-[18px] font-semibold text-ink">{total} 条评论</h2>
 
       {status === "loading" ? <LoadingSkeleton variant="list" count={2} /> : null}
       {status === "error" ? (
@@ -115,7 +160,7 @@ export function CommentList({
                 author={comment.author}
                 body={comment.body}
                 createdAt={comment.created_at}
-                canDelete={isAuthorOf(currentUsername, comment.author)}
+                canDelete={canModerate || isAuthorOf(currentUsername, comment.author)}
                 onDelete={() => setDeleteTarget(comment.id)}
                 onReply={() => {
                   setReplyTo(replyTo === comment.id ? null : comment.id);
@@ -131,7 +176,7 @@ export function CommentList({
                         author={reply.author}
                         body={reply.body}
                         createdAt={reply.created_at}
-                        canDelete={isAuthorOf(currentUsername, reply.author)}
+                        canDelete={canModerate || isAuthorOf(currentUsername, reply.author)}
                         onDelete={() => setDeleteTarget(reply.id)}
                       />
                     </li>
@@ -179,6 +224,10 @@ export function CommentList({
         </ul>
       ) : null}
 
+      {status === "ready" && total > PAGE_SIZE ? (
+        <Pagination page={page} pageSize={PAGE_SIZE} total={total} onChange={setPage} />
+      ) : null}
+
       {error ? (
         <p role="alert" className="rounded-md border border-danger-line bg-danger-soft px-3 py-2 text-[13px] text-danger-ink">
           {error}
@@ -216,6 +265,7 @@ export function CommentList({
 
       <ConfirmDialog
         open={deleteTarget !== null}
+        busy={pending}
         title="确认删除这条评论？"
         description="删除后普通用户不可见；若删除的是顶级评论，其下的回复会一并隐藏。"
         confirmLabel="确认删除"

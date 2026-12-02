@@ -7,22 +7,18 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
-import { listCourses } from "@/api/courses";
 import { ApiError } from "@/api/client";
-import { useAsyncData } from "@/shared/hooks/useAsyncData";
+import { CourseSelect } from "@/features/courses/CourseSelect";
 import {
   Button,
   ErrorState,
   Input,
   MarkdownView,
-  Select,
   TagChip,
   TabNav,
   Textarea,
   Toast,
 } from "@/shared/components";
-import type { SelectOption } from "@/shared/components/Select";
-
 import { TagPicker, type PickedTag } from "./TagPicker";
 import {
   clearDraft,
@@ -66,11 +62,18 @@ export interface QuestionFormProps<T = unknown> {
   // 成功后回调（发布页跳详情、编辑页回详情）；Toast 由表单展示
   onSuccess?: (result: T) => void;
   onCancel?: () => void;
+  /** 表单草稿变化（提问前的相似问题建议用；编辑页不传） */
+  onDraftChange?: (draft: {
+    title: string;
+    body: string;
+    courseId: number | null;
+    tagIds: Array<number | string>;
+    tagNames: string[];
+  }) => void;
 }
 
 const TITLE_MAX = 100;
 const TITLE_MIN = 5;
-const COURSE_OPTION_LIMIT = 100;
 const PREVIEW_DEBOUNCE_MS = 1000;
 const DRAFT_SAVE_INTERVAL_MS = 30_000;
 const TOAST_DURATION_MS = 3000;
@@ -106,12 +109,9 @@ export function QuestionForm<T = unknown>({
   onSubmit,
   onSuccess,
   onCancel,
+  onDraftChange,
 }: QuestionFormProps<T>) {
   const router = useRouter();
-  const coursesState = useAsyncData(
-    () => listCourses({ page: 1, page_size: COURSE_OPTION_LIMIT }),
-    [],
-  );
 
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [content, setContent] = useState(initialValues?.content ?? "");
@@ -133,6 +133,21 @@ export function QuestionForm<T = unknown>({
   // 底部草稿状态行（§2.8）：保存成功显示相对时间，失败提示手动备份
   const [draftSavedAt, setDraftSavedAt] = useState<string | null>(null);
   const [isDraftSaveFailed, setIsDraftSaveFailed] = useState(false);
+
+  // 草稿变化上报（ref 避免父级内联回调导致 effect 反复触发）
+  const onDraftChangeRef = useRef(onDraftChange);
+  useEffect(() => {
+    onDraftChangeRef.current = onDraftChange;
+  }, [onDraftChange]);
+  useEffect(() => {
+    onDraftChangeRef.current?.({
+      title,
+      body: content,
+      courseId: courseId === "" ? null : Number(courseId),
+      tagIds: tags.map((tag) => tag.id ?? tag.name),
+      tagNames: tags.map((tag) => tag.name),
+    });
+  }, [title, content, courseId, tags]);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const initialValuesRef = useRef(initialValues);
@@ -289,14 +304,6 @@ export function QuestionForm<T = unknown>({
     }
   }
 
-  const courseOptions: SelectOption[] = [
-    { value: "", label: "请选择课程" },
-    ...(coursesState.data?.items ?? []).map((course) => ({
-      value: String(course.id),
-      label: course.name,
-    })),
-  ];
-
   const isTitleOver = title.length > TITLE_MAX;
 
   return (
@@ -396,15 +403,23 @@ export function QuestionForm<T = unknown>({
           />
         </div>
 
-        <Select
-          label="课程"
-          value={courseId}
-          options={courseOptions}
-          disabled={lockCourse}
-          hint={lockCourse ? "课程发布后不可更改" : "问题将发布到所选课程的问答区"}
-          error={courseError ?? undefined}
-          onChange={(event) => setCourseId(event.target.value)}
-        />
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[13px] font-medium text-ink-muted">课程</span>
+          <CourseSelect
+            label="课程"
+            value={courseId === "" ? undefined : Number(courseId)}
+            onChange={(next) => {
+              setCourseId(next === undefined ? "" : String(next));
+              setCourseError(null);
+            }}
+            placeholder="请选择课程"
+            disabled={lockCourse}
+          />
+          <p className="text-[12px] text-ink-subtle">
+            {lockCourse ? "课程发布后不可更改" : "问题将发布到所选课程的问答区"}
+          </p>
+          {courseError ? <p className="text-[12px] text-danger-ink">{courseError}</p> : null}
+        </div>
 
         {lockTags ? (
           <div className="flex flex-col gap-1.5">

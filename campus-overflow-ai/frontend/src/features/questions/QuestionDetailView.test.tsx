@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -11,9 +11,13 @@ const mocks = vi.hoisted(() => ({
   certifyAnswer: vi.fn(),
   uncertifyAnswer: vi.fn(),
   createAnswer: vi.fn(),
-  fetchQuestionComments: vi.fn(),
+  listQuestionComments: vi.fn(),
+  listAnswerComments: vi.fn(),
   createQuestionComment: vi.fn(),
+  createAnswerComment: vi.fn(),
   deleteComment: vi.fn(),
+  bindQuestionTags: vi.fn(),
+  suggestTags: vi.fn(),
   fetchUserAnswers: vi.fn(),
   fetchUserQuestions: vi.fn(),
   recommendAnswer: vi.fn(),
@@ -34,9 +38,18 @@ vi.mock("@/api/questions", () => ({
   certifyAnswer: mocks.certifyAnswer,
   uncertifyAnswer: mocks.uncertifyAnswer,
   createAnswer: mocks.createAnswer,
-  fetchQuestionComments: mocks.fetchQuestionComments,
+  bindQuestionTags: mocks.bindQuestionTags,
+}));
+vi.mock("@/api/comments", () => ({
+  listQuestionComments: mocks.listQuestionComments,
+  listAnswerComments: mocks.listAnswerComments,
   createQuestionComment: mocks.createQuestionComment,
+  createAnswerComment: mocks.createAnswerComment,
   deleteComment: mocks.deleteComment,
+}));
+vi.mock("@/api/agent-assist", () => ({
+  JUST_CREATED_QUESTION_KEY: "co_just_created_question",
+  suggestTags: mocks.suggestTags,
 }));
 vi.mock("@/api/courses", () => ({ fetchCourseDetail: mocks.fetchCourseDetail }));
 vi.mock("@/api/answers", () => ({ recommendAnswer: mocks.recommendAnswer }));
@@ -98,6 +111,7 @@ const ANSWER = {
 };
 
 beforeEach(() => {
+  window.sessionStorage.clear();
   window.history.replaceState(null, "", "/questions/4");
   mocks.currentUsername = "student01";
   mocks.currentRole = "student";
@@ -116,9 +130,16 @@ beforeEach(() => {
   mocks.certifyAnswer.mockReset();
   mocks.uncertifyAnswer.mockReset();
   mocks.createAnswer.mockReset();
-  mocks.fetchQuestionComments.mockReset().mockResolvedValue({ items: [], total: 0, page: 1 });
+  mocks.listQuestionComments.mockReset().mockResolvedValue({ items: [], total: 0, page: 1 });
+  mocks.listAnswerComments.mockReset().mockResolvedValue({ items: [], total: 0, page: 1 });
   mocks.createQuestionComment.mockReset();
+  mocks.createAnswerComment.mockReset();
   mocks.deleteComment.mockReset();
+  mocks.bindQuestionTags.mockReset().mockResolvedValue({});
+  mocks.suggestTags.mockReset().mockResolvedValue({
+    tags: [{ name: "动态规划", reason: "正文涉及状态转移", confidence: 0.9 }],
+    basisNote: "依据为文本语义匹配。",
+  });
   mocks.fetchUserAnswers.mockReset();
   mocks.fetchUserQuestions.mockReset();
   mocks.recommendAnswer.mockReset().mockResolvedValue({ recommended_by_assistant: true });
@@ -294,6 +315,33 @@ describe("QuestionDetailView", () => {
     expect(await screen.findByText("数据结构")).toBeTruthy();
     expect(screen.getByText("已采纳")).toBeTruthy();
     expect(screen.getByText("teacher01")).toBeTruthy();
+  });
+
+  it("回答卡按需展开评论区并调用回答评论接口", async () => {
+    render(<QuestionDetailView questionId={4} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "评论" }));
+
+    await waitFor(() =>
+      expect(mocks.listAnswerComments).toHaveBeenCalledWith(1, {
+        page: 1,
+        page_size: 20,
+      }),
+    );
+    const answerComments = screen.getByRole("region", { name: "回答评论" });
+    expect(within(answerComments).getByRole("heading", { name: "0 条评论" })).toBeTruthy();
+  });
+
+  it("刚发布的问题确认标签后刷新详情并提示标签已更新", async () => {
+    window.sessionStorage.setItem("co_just_created_question", "4");
+    render(<QuestionDetailView questionId={4} />);
+
+    fireEvent.click(await screen.findByRole("checkbox", { name: /动态规划/ }));
+    fireEvent.click(screen.getByRole("button", { name: "确认添加（1）" }));
+
+    await waitFor(() => expect(mocks.bindQuestionTags).toHaveBeenCalledWith(4, ["动态规划"]));
+    expect(await screen.findByText("标签已更新")).toBeTruthy();
+    await waitFor(() => expect(mocks.fetchQuestionDetail).toHaveBeenCalledTimes(2));
   });
 
   it("提问者本人可见采纳按钮；非本人不可见", async () => {

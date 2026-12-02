@@ -81,6 +81,7 @@ describe("AdminSidebar 菜单渲染", () => {
 
   it("Agent 运行与治理助手入口可访问", () => {
     render(<AdminSidebar />);
+    expect(screen.getByRole("link", { name: "Agent Loop 治理" }).getAttribute("href")).toBe("/admin/agent");
     expect(screen.getByRole("link", { name: "Agent 运行" }).getAttribute("href")).toBe("/admin/agent/runs");
     expect(screen.getByRole("link", { name: "治理助手" }).getAttribute("href")).toBe("/admin/agent/assistant");
   });
@@ -111,6 +112,12 @@ describe("activeAdminMenuItem（最长前缀优先）", () => {
     );
     expect(ADMIN_MENU_ITEMS.some((item) => item.href.startsWith("/teacher"))).toBe(false);
     expect(ADMIN_MENU_ITEMS.filter((item) => item.disabled)).toEqual([]);
+  });
+
+  it("Agent Loop 与运行记录使用最长路径匹配", () => {
+    expect(activeAdminMenuItem("/admin/agent")?.key).toBe("agent-loop");
+    expect(activeAdminMenuItem("/admin/agent/runs")?.key).toBe("agent-runs");
+    expect(activeAdminMenuItem("/admin/agent/runs/42")?.key).toBe("agent-runs");
   });
 });
 

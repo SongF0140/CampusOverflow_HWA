@@ -13,10 +13,15 @@ import {
   EmptyState,
   ErrorState,
   LoadingSkeleton,
+  Pagination,
   Select,
   TabNav,
 } from "@/shared/components";
 import { useAsyncData } from "@/shared/hooks/useAsyncData";
+
+import { AGENT_STATUS_LABELS, AGENT_TASK_TYPE_LABELS } from "./agentLabels";
+
+const PAGE_SIZE = 20;
 
 const STATUS_TABS = [
   { key: "all", label: "全部" },
@@ -24,16 +29,6 @@ const STATUS_TABS = [
   { key: "succeeded", label: "已成功" },
   { key: "failed", label: "已失败" },
 ];
-
-const TASK_TYPE_LABELS: Record<string, string> = {
-  chat: "智能问答", suggest_tags: "标签推荐", similar_questions: "相似问题",
-  moderation_scan: "风险扫描", doc_draft: "文档草稿", knowledge_tree: "大纲分析",
-  teaching_report: "教学周报", moderation_patrol: "静默巡检",
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  running: "运行中", succeeded: "已成功", failed: "已失败",
-};
 
 const ACTOR_LABELS: Record<string, string> = {
   main: "主 Agent", governance: "治理子 Agent", qa: "问答子 Agent",
@@ -112,15 +107,16 @@ function AgentPoolPanel({
 export function AdminAgentRunsView() {
   const [status, setStatus] = useState("all");
   const [taskType, setTaskType] = useState("all");
+  const [page, setPage] = useState(1);
 
   const state = useAsyncData(
     () => fetchAgentRuns({
       status: status === "all" ? undefined : status,
       task_type: taskType === "all" ? undefined : taskType,
-      page: 1,
-      page_size: 50,
+      page,
+      page_size: PAGE_SIZE,
     }),
-    [status, taskType],
+    [status, taskType, page],
   );
   const poolState = useAsyncData(() => fetchAgentPool(), []);
   const [poolActionError, setPoolActionError] = useState<string | null>(null);
@@ -168,10 +164,13 @@ export function AdminAgentRunsView() {
           <Select
             label="任务类型"
             value={taskType}
-            onChange={(event) => setTaskType(event.target.value)}
+            onChange={(event) => {
+              setTaskType(event.target.value);
+              setPage(1);
+            }}
             options={[
               { value: "all", label: "全部类型" },
-              ...Object.entries(TASK_TYPE_LABELS).map(([value, label]) => ({
+              ...Object.entries(AGENT_TASK_TYPE_LABELS).map(([value, label]) => ({
                 value, label,
               })),
             ]}
@@ -179,7 +178,14 @@ export function AdminAgentRunsView() {
         </div>
       </div>
 
-      <TabNav tabs={STATUS_TABS} active={status} onChange={setStatus} />
+      <TabNav
+        tabs={STATUS_TABS}
+        active={status}
+        onChange={(next) => {
+          setStatus(next);
+          setPage(1);
+        }}
+      />
 
       {state.isLoading ? <LoadingSkeleton variant="detail" count={3} /> : null}
       {state.error !== null ? (
@@ -214,7 +220,7 @@ export function AdminAgentRunsView() {
                       {run.agent_run_id.slice(0, 8)}…
                     </td>
                     <td className="py-3 pr-4">
-                      {TASK_TYPE_LABELS[run.task_type] ?? run.task_type}
+                      {AGENT_TASK_TYPE_LABELS[run.task_type] ?? run.task_type}
                     </td>
                     <td className="py-3 pr-4">
                       {run.user_id ? `用户 #${run.user_id}` : "系统"}
@@ -226,7 +232,7 @@ export function AdminAgentRunsView() {
                     </td>
                     <td className="py-3 pr-4">
                       <span className={run.status === "failed" ? "text-red-600" : ""}>
-                        {STATUS_LABELS[run.status] ?? run.status}
+                        {AGENT_STATUS_LABELS[run.status] ?? run.status}
                       </span>
                       {run.error_summary ? (
                         <span className="ml-2 text-[12px] text-ink-subtle" title={run.error_summary}>
@@ -259,7 +265,17 @@ export function AdminAgentRunsView() {
               description="当前筛选条件下没有 Agent 运行。用户使用智能功能或系统调度触发后此处展示。"
             />
           ) : (
-            <p className="text-[12px] text-ink-subtle">共 {state.data?.total ?? 0} 条</p>
+            <>
+              <p className="text-[12px] text-ink-subtle">共 {state.data?.total ?? 0} 条</p>
+              {(state.data?.total ?? 0) > PAGE_SIZE ? (
+                <Pagination
+                  page={page}
+                  pageSize={PAGE_SIZE}
+                  total={state.data?.total ?? 0}
+                  onChange={setPage}
+                />
+              ) : null}
+            </>
           )}
         </>
       ) : null}
