@@ -114,13 +114,19 @@ describe("TeacherWorkspaceView", () => {
     });
   });
 
-  it("管理员继承助教资格审核入口", async () => {
-    mocks.session.me = { ...MOCK_ME, role: "admin" };
+  it("认证助教不显示治理、认证审核与助教认证入口", async () => {
+    mocks.session.me = {
+      ...MOCK_ME,
+      role: "student",
+      identity_type: "postgraduate",
+      assistant_cert_status: "approved",
+    };
     render(<TeacherWorkspaceView />);
 
     await screen.findByText("暂无调课通知");
-    expect(await screen.findByText("助教板块 · 认证审核")).toBeTruthy();
-    expect(mocks.listAssistantCertifications).toHaveBeenCalled();
+    expect(screen.queryByRole("link", { name: /待处理工单/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: /待审核问题/ })).toBeNull();
+    expect(screen.queryByText("助教板块 · 认证审核")).toBeNull();
   });
 
   it("guest 态渲染登录引导，不渲染指标卡", () => {

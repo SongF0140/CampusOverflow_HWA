@@ -29,9 +29,9 @@ import { toErrorMessage, useAsyncData } from "@/shared/hooks/useAsyncData";
 import { formatRelativeTime } from "@/shared/utils/format";
 
 /**
- * 教师端「助教板块」（页面控件级设计说明 §3.3 底部）：研究生助教认证申请的列表与审核。
- * 权限以后端为准：list / review 都是 require_roles("teacher")（管理员也会 403），
- * 所以本组件只由课程管理页在 role === teacher 时渲染，不向助教/管理员暴露假入口。
+ * 助教认证审核：研究生助教认证申请的列表与审核。
+ * 权限以后端为准：list / review 使用 require_roles("teacher")，管理员按角色继承放行。
+ * 教师工作台与 /admin/assistant-certifications 都会渲染本组件；认证助教不显示入口。
  */
 const TABS = [
   { key: CERT_STATUS.pending, label: "待审核" },

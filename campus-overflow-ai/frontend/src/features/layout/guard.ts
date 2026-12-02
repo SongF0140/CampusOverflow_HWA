@@ -82,7 +82,7 @@ function forbiddenRedirect(): GuardDecision {
  * 守卫判定主入口：
  * - 受保护路径无登录 Cookie → 302 /auth/login?returnTo=<原路径>
  * - /admin/** 仅 admin；学生 / 教师访问 → 302 /403
- * - /teacher/** 教师与管理员放行；学生放行由页面层处理（JWT 无能力位，边缘侧无法区分助教）
+ * - /teacher/** 管理员 → 302 /403；教师与学生放行，学生中只有认证助教由页面层守卫
  * - 已登录访问 /auth/** → 按角色 302 回对应端首页
  * - 其余一律放行
  */
@@ -103,6 +103,10 @@ export function decideGuard(
 
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     return role === "admin" ? { action: "allow" } : forbiddenRedirect();
+  }
+
+  if (pathname === "/teacher" || pathname.startsWith("/teacher/")) {
+    return role === "admin" ? forbiddenRedirect() : { action: "allow" };
   }
 
   return { action: "allow" };

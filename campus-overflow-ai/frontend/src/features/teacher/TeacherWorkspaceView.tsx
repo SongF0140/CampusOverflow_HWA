@@ -6,6 +6,7 @@ import Link from "next/link";
 import { EmptyState, TabNav } from "@/shared/components";
 import { USER_ROLE } from "@/shared/constants/domain";
 import { useSessionStore } from "@/shared/stores/session-store";
+import { isGraduateAssistant } from "@/shared/utils/assistant";
 import { redirectToLogin } from "@/shared/utils/navigation";
 
 import { AssistantCertReviewBoard } from "./AssistantCertReviewBoard";
@@ -63,8 +64,15 @@ export function TeacherWorkspaceView() {
     );
   }
 
+  // 认证助教只能进工作台/课程/教学助手，治理与认证审核入口不对其展示。
+  const isAssistant = isGraduateAssistant(me);
+  const visibleCards = isAssistant
+    ? METRIC_CARDS.filter(
+        (card) => card.href !== "/teacher/moderation" && card.href !== "/teacher/certify",
+      )
+    : METRIC_CARDS;
   // "我的回答"去向依赖 me.id，在渲染期与静态卡合并
-  const metricCards = [...METRIC_CARDS, { label: "我的回答", href: `/users/${me.id}` }];
+  const metricCards = [...visibleCards, { label: "我的回答", href: `/users/${me.id}` }];
 
   return (
     <div className="flex flex-col gap-5">
@@ -102,8 +110,8 @@ export function TeacherWorkspaceView() {
         </section>
       </div>
 
-      {/* 管理员继承教师审核能力；助教资格仍由独立能力位控制。 */}
-      {me.role === USER_ROLE.teacher || me.role === USER_ROLE.admin ? <AssistantCertReviewBoard /> : null}
+      {/* 助教认证审核仅教师可见；管理员入口已迁到 /admin/assistant-certifications。 */}
+      {me.role === USER_ROLE.teacher ? <AssistantCertReviewBoard /> : null}
     </div>
   );
 }

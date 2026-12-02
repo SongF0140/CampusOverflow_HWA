@@ -108,8 +108,12 @@ describe("decideGuard：已登录（按 JWT role 判定，不验签）", () => {
     });
   });
 
-  it("/teacher/** 教师与管理员放行；学生放行（助教=学生+能力位，JWT 无能力位，页面层处理）", () => {
-    for (const role of ["teacher", "admin", "student"]) {
+  it("/teacher/** 管理员 → /403；教师与学生放行（助教由页面层判定）", () => {
+    expect(decideGuard("/teacher/courses", makeToken("admin"))).toEqual({
+      action: "redirect",
+      destination: "/403",
+    });
+    for (const role of ["teacher", "student"]) {
       expect(decideGuard("/teacher/courses", makeToken(role))).toEqual({ action: "allow" });
     }
   });

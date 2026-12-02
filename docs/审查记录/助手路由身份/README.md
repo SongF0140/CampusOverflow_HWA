@@ -9,7 +9,7 @@
 
 - 教师页面 `src/app/teacher/assistant/page.tsx` 明确是“教学助手”；管理页面 `src/app/admin/agent/assistant/page.tsx` 明确是“治理助手”。
 - 原 `AssistantChatView` 用 `me.role` 决定标题和聊天分支：管理员会话进入教师页会显示“治理助手”，教师会话进入管理页会尝试服务器会话并报错。
-- `TeacherGuard` 允许 `teacher` 与 `admin` 进入 `/teacher/**`，因此管理员访问教师助手页是合法路径；问题在于组件把“路由身份”交给了“会话角色”。
+- `TeacherGuard` 允许 `teacher` 与 `admin` 进入 `/teacher/**`，因此管理员访问教师助手页是合法路径；问题在于组件把“路由身份”交给了“会话角色”。（2026-12-02 ADR-017 后管理员不再进入教师域；本记录中的路由 `mode` 结论仍有效。）
 - `/admin/**` 的入口权限仍由 `proxy.ts` 与 `guard.ts` 控制；真实后端权限由 FastAPI 强制，本次不改权限模型。
 
 ## 验证记录

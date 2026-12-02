@@ -7,10 +7,15 @@ const mocks = vi.hoisted(() => ({
     status: "authed",
     loadMe: null as unknown,
   },
+  pathname: "/teacher",
 }));
 
 vi.mock("@/shared/stores/session-store", () => ({
   useSessionStore: (selector: (state: typeof mocks.session) => unknown) => selector(mocks.session),
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => mocks.pathname,
 }));
 
 import type { UserMe } from "@/shared/types/auth";
@@ -47,6 +52,7 @@ beforeEach(() => {
   mocks.session.status = "authed";
   mocks.session.me = user({ role: "teacher" });
   mocks.session.loadMe = async () => {};
+  mocks.pathname = "/teacher";
 });
 
 afterEach(() => {
@@ -60,23 +66,65 @@ describe("TeacherGuard", () => {
     expect(screen.getByText("教师端子页面")).toBeTruthy();
   });
 
-  it("管理员放行子页面", () => {
+  it("管理员不再放行教师页", () => {
     mocks.session.me = user({ role: "admin" });
     renderGuard();
-    expect(screen.getByText("教师端子页面")).toBeTruthy();
+    expect(screen.getByText("你当前的角色没有访问权限")).toBeTruthy();
+    expect(screen.queryByText("教师端子页面")).toBeNull();
   });
 
-  // 评审要求：助教是学生角色上的能力位（US-20 / E-12 / Q-07），其能力在学生端，
-  // 放行整个 /teacher/** 会越出能力边界
-  it("已认证研究生助教不放行，且不渲染子页面", () => {
+  it("认证研究生助教可进教师工作台", () => {
     mocks.session.me = user({
       role: "student",
       identity_type: "postgraduate",
       assistant_cert_status: "approved",
     });
     renderGuard();
+    expect(screen.getByText("教师端子页面")).toBeTruthy();
+  });
+
+  it("认证研究生助教可进课程列表，但不能进课程管理详情", () => {
+    mocks.session.me = user({
+      role: "student",
+      identity_type: "postgraduate",
+      assistant_cert_status: "approved",
+    });
+    mocks.pathname = "/teacher/courses";
+    renderGuard();
+    expect(screen.getByText("教师端子页面")).toBeTruthy();
+    cleanup();
+
+    mocks.pathname = "/teacher/courses/42";
+    renderGuard();
     expect(screen.getByText("你当前的角色没有访问权限")).toBeTruthy();
     expect(screen.queryByText("教师端子页面")).toBeNull();
+  });
+
+  it("认证研究生助教可进教学助手", () => {
+    mocks.session.me = user({
+      role: "student",
+      identity_type: "postgraduate",
+      assistant_cert_status: "approved",
+    });
+    mocks.pathname = "/teacher/assistant";
+    renderGuard();
+    expect(screen.getByText("教师端子页面")).toBeTruthy();
+  });
+
+  it("认证研究生助教不能进治理工作台与认证审核", () => {
+    mocks.session.me = user({
+      role: "student",
+      identity_type: "postgraduate",
+      assistant_cert_status: "approved",
+    });
+
+    for (const path of ["/teacher/moderation", "/teacher/certify"]) {
+      mocks.pathname = path;
+      renderGuard();
+      expect(screen.getByText("你当前的角色没有访问权限")).toBeTruthy();
+      expect(screen.queryByText("教师端子页面")).toBeNull();
+      cleanup();
+    }
   });
 
   it("普通学生不放行", () => {

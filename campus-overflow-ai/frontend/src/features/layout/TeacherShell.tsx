@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { TeacherBackLink } from "./TeacherBackLink";
 import { TeacherUserInfo } from "./TeacherUserInfo";
 import { LogoutButton } from "./LogoutButton";
 
@@ -11,13 +12,7 @@ export function TeacherShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-line bg-canvas">
         <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/"
-              className="co-focusable shrink-0 rounded-md px-2 py-1.5 text-[13px] text-ink-muted transition-colors duration-150 ease-standard hover:bg-panel hover:text-ink"
-            >
-              ← 返回学生端
-            </Link>
-            <span aria-hidden="true" className="h-4 w-px shrink-0 bg-line" />
+            <TeacherBackLink />
             <h1 className="truncate text-[15px] font-semibold text-ink">教师端</h1>
             <Link href="/teacher/assistant" className="co-focusable rounded px-2 py-1 text-sm text-ink-muted">教学助手</Link>
           </div>
