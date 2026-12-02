@@ -5,6 +5,7 @@ import {
   fetchMcpCalls,
   fetchUpstreamMcpConfig,
 } from "./admin-mcp";
+import { fetchAgentSandboxes } from "./agent-sandboxes";
 import {
   getPlanParallelSetting,
   updatePlanParallelSetting,
@@ -64,6 +65,9 @@ describe("管理端治理扩展 API", () => {
     expect(calls.at(-1)?.url).toBe(
       "/api/backend/api/governance/skills?page=2&status=draft&task_type=teaching_report",
     );
+
+    await fetchAgentSandboxes();
+    expect(calls.at(-1)?.url).toBe("/api/backend/api/governance/agent/sandboxes");
   });
 
   it("skill 创建与发布请求体符合后端 Schema", async () => {

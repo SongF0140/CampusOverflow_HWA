@@ -208,6 +208,31 @@ def resolve_appeal(
 
 RUN_STATUS_VALUES = ("running", "succeeded", "failed")
 
+AGENT_SANDBOXES = (
+    {
+        "key": "database-test",
+        "name": "测试数据库沙箱",
+        "purpose": "验证 MySQL 并发、迁移、故障注入与 Workflow 状态边界",
+        "boundary": "仅使用本机回环与隔离测试卷，不承载真实业务数据",
+        "mode": "manual",
+    },
+    {
+        "key": "mcp-isolated",
+        "name": "MCP 隔离沙箱",
+        "purpose": "验证只读 MCP 工具与外部客户端接入边界",
+        "boundary": "非 root、只读根文件系统、无数据库凭证，仅允许本机回环访问",
+        "mode": "manual",
+    },
+)
+
+
+def list_agent_sandboxes() -> dict:
+    """返回管理员可见的沙箱说明；具体边界不进入公开前端静态资源。"""
+    return {
+        "items": [dict(item) for item in AGENT_SANDBOXES],
+        "online_probe": False,
+    }
+
 
 def list_agent_runs(
     db: Session, page: int, page_size: int,

@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { fetchAgentRunTrace, fetchAgentRuns } from "@/api/agent-runs";
+import { fetchAgentSandboxes } from "@/api/agent-sandboxes";
 import {
   Card,
   EmptyState,
@@ -25,19 +26,6 @@ const LOOP_STAGES = [
   ["重新观察", "读取执行后的真实状态"],
   ["效果评估", "判断是否达到治理目标"],
   ["终结或转人工", "完成、进入下一轮或交人工"],
-] as const;
-
-const SANDBOXES = [
-  {
-    name: "测试数据库沙箱",
-    purpose: "验证 MySQL 并发、迁移、故障注入与 Workflow 状态边界",
-    boundary: "仅映射本机端口；使用独立测试数据卷，不承载真实业务数据",
-  },
-  {
-    name: "MCP 隔离沙箱",
-    purpose: "验证只读 MCP 工具与外部客户端接入边界",
-    boundary: "非 root、只读根文件系统、无数据库凭证，仅监听 127.0.0.1:8790",
-  },
 ] as const;
 
 function LatestRunTrace({ agentRunId }: { agentRunId: string }) {
@@ -88,7 +76,9 @@ export function AgentLoopGovernanceView() {
     () => fetchAgentRuns({ page: 1, page_size: 5 }),
     [],
   );
+  const sandboxesState = useAsyncData(fetchAgentSandboxes, []);
   const runs = runsState.data?.items ?? [];
+  const sandboxes = sandboxesState.data?.items ?? [];
 
   return (
     <div className="flex flex-col gap-5">
@@ -141,12 +131,21 @@ export function AgentLoopGovernanceView() {
             隔离沙箱
           </h3>
           <p className="mt-1 text-[12px] text-ink-subtle">
-            当前未接入在线状态探测，以下仅展示本地手动启动的验证环境与隔离边界。
+            {sandboxesState.data?.online_probe
+              ? "正在显示当前隔离环境状态。"
+              : "当前未接入在线状态探测，以下仅展示管理员可见的手动验证环境。"}
           </p>
         </div>
+        {sandboxesState.isLoading ? <LoadingSkeleton variant="list" count={2} /> : null}
+        {sandboxesState.error !== null ? (
+          <ErrorState message="沙箱信息加载失败" onRetry={sandboxesState.reload} />
+        ) : null}
+        {!sandboxesState.isLoading && sandboxesState.error === null && sandboxes.length === 0 ? (
+          <EmptyState title="暂无沙箱说明" description="当前没有可展示的隔离环境。" />
+        ) : null}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {SANDBOXES.map((sandbox) => (
-            <Card key={sandbox.name} className="flex flex-col gap-3 p-5">
+          {sandboxes.map((sandbox) => (
+            <Card key={sandbox.key} className="flex flex-col gap-3 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h4 className="text-[15px] font-semibold text-ink">{sandbox.name}</h4>
                 <span className="rounded-sm bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">
