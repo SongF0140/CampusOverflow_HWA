@@ -57,6 +57,15 @@ it("一轮动作先全部建单，再并行等待各自审批", async () => {
   expect(d.execute).toHaveBeenCalledTimes(3);
   expect(maxInFlight).toBe(3);
 });
+it("多个待审动作共享同一轮询节拍，而不是各自每秒轮询", async () => {
+  const d = deps();
+  let calls = 0;
+  d.approval = vi.fn(async () => { calls += 1; return calls <= 6 ? "pending" : "approved"; });
+  d.evaluate = async o => ({ decision: "goal_reached", progress: true, evidence_refs: [o.observation_ref] });
+  await runGovernanceRounds(task, d);
+  // 并发实现：首轮 3 读 + 1 等，次轮 3 读再等，第三轮通过 → 共 2 次等待
+  expect(d.wait).toHaveBeenCalledTimes(2);
+});
 it("后端根任务元数据不能混入严格检查点", async () => {
   const root = { ...task, status: "active", workflow_run_id: "wrun_test" };
   const d = deps(); d.plan = async () => ({ actions: [] });

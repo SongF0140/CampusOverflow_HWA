@@ -87,31 +87,24 @@ def get_governance_approval(
 def get_claim_candidate(
     db: Session, execution_id: str
 ) -> tuple[GovernanceJobRecord, GovernanceApprovalRecord] | None:
-    """一次联表并锁定 job 与审批单，替代认领循环里的三条查询。"""
-    row = (
-        db.query(GovernanceExecutionJob, GovernanceApprovalRequest)
-        .join(
-            GovernanceApprovalRequest,
-            GovernanceExecutionJob.request_id == GovernanceApprovalRequest.request_id,
-        )
+    """读取认领候选；显式按 approval → job 加锁，与撤销/审批路径保持一致。"""
+    request_id = (
+        db.query(GovernanceExecutionJob.request_id)
         .filter(GovernanceExecutionJob.execution_id == execution_id)
-        .with_for_update()
-        .populate_existing()
-        .first()
+        .scalar()
     )
-    if row is None:
+    if request_id is None:
         return None
-    job_row, approval_row = row
-    job = GovernanceJobRecord.model_validate(job_row)
-    approval = GovernanceApprovalRecord.model_validate(approval_row).model_copy(
-        update={
-            "execution_id": job.execution_id,
-            "execution_state": job.state,
-            "continuation": job.continuation,
-            "executed": approval_row.status == "executed",
-        }
-    )
-    return job, approval
+    # get_governance_approval 内部依次锁审批单、job；此处不能换成单条联表 FOR UPDATE，
+    # 否则 MySQL 以 job 为驱动表时锁序反转，会和 cancel/decide 形成 ABBA 死锁。
+    approval = get_governance_approval(db, request_id, for_update=True)
+    if approval is None:
+        return None
+    # 上一步的 populate_existing 已刷新并锁定该 job，这里直接取 identity map 中的同一行
+    job_row = db.get(GovernanceExecutionJob, execution_id)
+    if job_row is None:
+        return None
+    return GovernanceJobRecord.model_validate(job_row), approval
 
 
 def create_governance_approval(db: Session, **values) -> GovernanceApprovalRecord:

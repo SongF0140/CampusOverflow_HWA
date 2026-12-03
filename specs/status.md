@@ -44,7 +44,7 @@
 - 2026-12-03 生产服务 token 门禁 + BFF 前缀白名单：生产态拒绝默认/过短 `agent_service_token`，治理开启时要求独立执行器凭证；BFF 仅放行 `api` 首段并拦截路径穿越；部署示例补强凭证说明。证据见 `docs/审查记录/生产门禁与BFF前缀白名单/README.md`。
 - 2026-12-03 Agent BFF 上游 5xx 脱敏：`gatewayError` 抽到 `src/shared/utils/bff-gateway.ts` 供业务 BFF 与 Agent BFF 共用；Agent 上游 5xx 取消响应流并返回统一错误，503 保留状态，其余归 502。证据见 `docs/审查记录/AgentBFF-5xx脱敏/README.md`。
 - 2026-12-03 管理端性能收口：迁移 `t26_admin_perf_indexes` 补筛选/排序索引（EXPLAIN 前后对比见证据）；用户搜索 300ms 防抖；工单列表去大字段并新增详情接口；总览合并为 `GET /api/governance/overview` 加 30s 缓存；principal 增加 10s 进程内缓存与封禁/解禁显式失效。证据见 `docs/审查记录/管理端性能收口/README.md`。
-- 2026-12-03 治理速度收口：执行器成功一单后继续连抽，队列空才轮询；一轮先全部建单再并行等待审批，轮询 5s→1s，状态机仍单 `pending_ref`；阶段耗时埋点并透传 `x-trace-id`；后端审批读取去行锁（过期关闭才加锁），认领改联表一次锁定。证据见 `docs/审查记录/治理速度收口/README.md`。
+- 2026-12-03 治理速度收口：执行器成功一单后继续连抽，队列空才轮询；一轮先全部建单，再按共享节拍并行读取审批（任一失效即停止等待），轮询 5s→1s，状态机仍单 `pending_ref`；阶段耗时埋点并透传 `x-trace-id`；后端审批读取去行锁（过期关闭才加锁），认领按 approval→job 顺序加锁避免 ABBA 死锁。证据见 `docs/审查记录/治理速度收口/README.md`。
 
 ## 未完成
 

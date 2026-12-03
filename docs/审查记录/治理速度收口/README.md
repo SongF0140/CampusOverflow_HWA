@@ -19,11 +19,11 @@
 
 ### 5b 审批并行 + 轮询提速
 
-- 一轮内先顺序建单（3 单上限不变），再 `Promise.all` 并行等待各自审批；审批轮询间隔 5s → 1s。
+- 一轮内先顺序建单（3 单上限不变），再共享轮询节拍等待审批：每 tick 并行读取所有待审申请，任一 `invalidated` 立即结束等待；轮询间隔 5s → 1s。
 - 状态机事件仍在拿到结果后按动作顺序落账（`wait_approval` → `approval_resolved`），保持单 `pending_ref` 与断点续跑语义。
 - 执行阶段仍按顺序，避免同一目标并发处置。
 - 后端 `read_request` 改为普通查询；仅过期关闭时重新加行锁并复核状态。
-- 后端认领新增 `repository.get_claim_candidate`：一次联表并锁定 job 与审批单，替代每候选 3 条查询，认领 N+1 收敛为 1 条。
+- 后端认领新增 `repository.get_claim_candidate`：先取 `request_id`，再按 approval → job 顺序加锁（与撤销/审批一致），复用 `populate_existing` 的 identity map 读取 job。
 
 ### 5c 阶段埋点 + trace
 
@@ -34,14 +34,14 @@
 
 | 检查 | 命令 | 结果 |
 | --- | --- | --- |
-| Agent 治理测试 | `npm test -- governance-executor governance-workflow-loop governance-steps workflow-client-errors` | 20 passed（先 RED：连抽、并行、trace、日志缺失） |
+| Agent 治理测试 | `npm test -- governance-executor governance-workflow-loop governance-steps workflow-client-errors` | 21 passed（先 RED：连抽、并行、共享节拍、trace、日志缺失） |
 | Agent 类型 / lint | `npx tsc --noEmit` / `npm run lint` | 通过 |
 | 后端执行链路 | `uv run pytest tests/test_governance_execution*.py -q` | 27 passed / 2 skipped |
 | 后端 ruff / lint-imports | `uv run ruff check ...` / `uv run lint-imports` | 通过 / 5 contracts kept |
 
 ## 决策说明
 
-- 并行只覆盖“等待审批”，覆盖范围最小且不改变处置顺序；状态机事件串行落账，避免扩展 `pending_ref` 为多引用。
+- 并行只覆盖“等待审批”，覆盖范围最小且不改变处置顺序；状态机事件串行落账，避免扩展 `pending_ref` 为多引用。共享节拍让 N 个待审动作每 tick 各读一次、只等一次，任一失效即停止等待，避免请求与日志随动作数线性放大。
 - 建单改为全部先行后，若中途建单失败，本轮尚未执行任何动作（`completed_actions` 由 `["hide"]` 变为 `[]`）；这是顺序调整的预期结果，测试已同步。
-- 认领联表 `FOR UPDATE` 同时锁 job 与审批单，避免原先两次取锁之间的状态漂移，同时把候选查询从 3 条降为 1 条。
+- 认领按 approval → job 两段加锁，而不是单条联表 `FOR UPDATE`：MySQL 以 job 为驱动表时会反转锁序，与 `cancel_request` 的 approval → job 形成 ABBA 死锁；代价是每候选多一条 `request_id` 查询。
 - 读审批去锁后，过期关闭仍走加锁 + 复核，避免并发读把刚通过的申请误关。

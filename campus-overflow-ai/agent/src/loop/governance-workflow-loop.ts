@@ -53,13 +53,18 @@ export const runGovernanceRounds = async (task: { task_id: string; trace_id: str
         attemptedAction = action.action;
         requestIds.push(await tool(() => deps.propose(state.round, index, action, before)));
       }
-      const approvals = await Promise.all(requestIds.map(async requestId => {
-        let approval = await deps.approval(requestId);
-        while (approval === "pending") {
-          checkBudget(); await deps.wait(); approval = await deps.approval(requestId);
-        }
-        return approval;
-      }));
+      // 所有待审动作共享一个轮询节拍：每 tick 并行读一次，任一失效立即停止等待
+      const approvals: string[] = requestIds.map(() => "pending");
+      let unresolved = requestIds.map((_, index) => index);
+      while (unresolved.length > 0) {
+        const settled = await Promise.all(unresolved.map(async index => ({
+          index, status: await deps.approval(requestIds[index]!),
+        })));
+        for (const item of settled) approvals[item.index] = item.status;
+        unresolved = unresolved.filter(index => approvals[index] === "pending");
+        if (unresolved.length === 0 || approvals.some(status => status === "invalidated")) break;
+        checkBudget(); await deps.wait();
+      }
       for (const [index, action] of plan.actions.entries()) {
         attemptedAction = action.action;
         const requestId = requestIds[index]!;
