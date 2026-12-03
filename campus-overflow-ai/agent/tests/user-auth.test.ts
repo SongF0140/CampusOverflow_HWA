@@ -102,6 +102,9 @@ describe("Agent 用户认证", () => {
       if (url.pathname === "/internal/agent/principal") return envelope(principal(7));
       const response = await auditResponse(input, init);
       if (response) return response;
+      if (url.pathname === "/internal/agent/skills/proposals") {
+        return envelope({ id: 1, status: "draft", current_version: null });
+      }
       expect(url.pathname).toBe("/internal/agent/user/tags");
       return envelope({ items: [{ id: 11, name: "操作系统", type: "tech" }], total: 1 });
     });
@@ -115,7 +118,7 @@ describe("Agent 用户认证", () => {
     });
     expect(response.status).toBe(200);
     expect((await response.json()).data.tags[0].tagId).toBe(11);
-    expect(fetchMock).toHaveBeenCalledTimes(7);
+    expect(fetchMock).toHaveBeenCalledTimes(8);
     expect(JSON.stringify(model.doGenerateCalls)).not.toContain("user-secret");
     expect(JSON.stringify(model.doGenerateCalls)).not.toContain("service-test-secret");
   });

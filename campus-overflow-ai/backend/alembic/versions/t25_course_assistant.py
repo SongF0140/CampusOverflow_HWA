@@ -8,7 +8,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "t25_course_assistant"
-down_revision = "sk01_workflow_skills"
+down_revision = "sk02_skill_proposal_source_unique"
 branch_labels = None
 depends_on = None
 

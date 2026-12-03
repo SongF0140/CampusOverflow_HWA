@@ -16,7 +16,8 @@ def create_skill(
     task_type: str,
     course_id: int | None,
     content: dict,
-    created_by: int,
+    created_by: int | None,
+    source_run_id: str | None = None,
 ) -> dict:
     """创建 skill 与 version 1 草稿。"""
     skill = WorkflowSkill(
@@ -37,10 +38,22 @@ def create_skill(
             content=content,
             status="draft",
             created_by=created_by,
+            source_run_id=source_run_id,
         )
     )
     db.flush()
     return _skill_row(skill)
+
+
+def get_skill_by_source_run_id(db: Session, source_run_id: str) -> dict | None:
+    """按提案来源运行查找 skill；用于内部提案重试幂等。"""
+    skill = db.execute(
+        select(WorkflowSkill)
+        .join(WorkflowSkillVersion, WorkflowSkillVersion.skill_id == WorkflowSkill.id)
+        .where(WorkflowSkillVersion.source_run_id == source_run_id)
+        .order_by(WorkflowSkillVersion.version.asc())
+    ).scalars().first()
+    return _skill_row(skill) if skill else None
 
 
 def get_skill(db: Session, skill_id: int) -> dict | None:

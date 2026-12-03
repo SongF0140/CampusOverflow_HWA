@@ -34,7 +34,7 @@ def test_course_assistant_migration_upgrade_and_downgrade(tmp_path, monkeypatch)
     _prepare(engine)
     config = Config("alembic.ini")
 
-    command.stamp(config, "sk01_workflow_skills")
+    command.stamp(config, "sk02_skill_proposal_source_unique")
     command.upgrade(config, "t25_course_assistant")
 
     inspector = inspect(engine)
@@ -47,7 +47,7 @@ def test_course_assistant_migration_upgrade_and_downgrade(tmp_path, monkeypatch)
         "assistant_cert_reviewed_by", "assistant_cert_reviewed_at",
     }
 
-    command.downgrade(config, "sk01_workflow_skills")
+    command.downgrade(config, "sk02_skill_proposal_source_unique")
 
     inspector = inspect(engine)
     assert "course_assistants" not in inspector.get_table_names()

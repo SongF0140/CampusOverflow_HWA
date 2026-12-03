@@ -37,6 +37,18 @@
 `test_patrol_workflow_migration` 用当前模型预建了 `course_assistants`，`test_wf04_case_default_migration` 只有 `moderation_cases`、缺 `users/courses`。
 处理：迁移改为对"表/列已存在"幂等；巡逻测试排除 `course_assistants`；wf04 测试补最小 `users/courses` 基线。修复后迁移专项 `3 passed`，ruff 通过；其余 931 项不受影响。
 
+合并远端 `7828a50` 后复验（最终证据）：
+
+| 服务 | 命令 | 结果 |
+| --- | --- | --- |
+| 后端 | `uv run pytest -q` | **939 passed / 34 skipped**（13m52s） |
+| 后端 | `uv run ruff check .` / `uv run lint-imports` | 通过 / 5 contracts kept |
+| 前端 | `npm test` | **98 files / 637 tests passed** |
+| 前端 | `npx tsc --noEmit` / `npm run lint` | 通过 |
+| Agent | `npm test` | **114 files / 867 tests passed** |
+| Agent | `npx tsc --noEmit` / `npm run lint` | 通过 |
+| 迁移 | `uv run alembic current` | `t25_course_assistant (head)`，单头 |
+
 ### 前端
 
 | 命令 | 结果 |
@@ -77,3 +89,8 @@
 2. **测试数据作者角色**：`certify_answer` 只允许认证学生的回答；新测试最初把回答作者设为 id=1（教师），导致"本课程应 200"变成 403。测试 helper 改为显式传入学生作者 id。
 3. **Pydantic 默认值影响 OpenAPI required**：`assistant_course_ids: list[int] = []` 会让契约字段变为非必填，与"固定返回"不符；改为无默认值并强制构造处传入。
 4. **迁移测试用当前模型预建 schema**：`test_patrol_workflow_migration` 用 `Base.metadata.create_all` 建当前模型再 stamp 旧基线，迁移里 `batch.drop_column` 对已不存在的列抛 `KeyError`；`test_wf04_case_default_migration` 只有 `moderation_cases`，`batch_alter_table("users")` 抛 `NoSuchTableError`。处理：迁移先 inspect 表/列，存在才建/删，保持幂等；测试排除由迁移创建的表或补最小基线。生产 MySQL 首次升级行为不变。
+5. **合并远端后 MySQL 迁移版本号超长**：远端 `sk02_skill_proposal_source_unique` 的 revision id 为 33 字符，MySQL `alembic_version.version_num` 默认 `VARCHAR(32)`，升级在写版本号时报 1406（DDL 已执行、版本未更新）。处理：在 `sk02` 升级开头按 MySQL dialect 拓宽到 `VARCHAR(64)`，并把索引 drop/create 改为 inspect 后幂等；本机随后 stamp `sk02` 再 `upgrade head` 对齐。该问题同时影响部署环境，已随本轮修复。
+6. **合并产生双迁移头**：远端 `sk02` 与本地 `t25` 都挂在 `sk01` 下。处理：把 `t25.down_revision` 改为 `sk02_skill_proposal_source_unique`，本地库先 stamp `sk02` 再升级，保持单头。
+7. **远端合并把 `AssistantChatView.tsx` 合坏**：`7828a50` 同时保留了旧版和新版两个 `return`，新版引用未定义的 `isAdmin/sessionControls/role/inputRef/prefillPrompt`，`tsc` 报错、聊天页不渲染。处理：以远端 `6c69cfb` 的完整实现为底，补回本分支的 `mode` 路由身份（`effectiveMode`）与 `ForbiddenNotice`，并恢复管理员助手页面的 import。
+8. **远端新增的 Agent 测试仍用旧 principal 字段**：`skill-proposal-route.test.ts` 的 fixture 写 `assistant_cert_status`，新契约要求 `assistant_course_ids`，schema 校验失败返回 503。处理：改为 `assistant_course_ids: []`。
+9. **全量前端在 Windows 并行下误报**：先后出现 `QuestionDetailView` 5s 超时、`CourseManageView` findBy 1s 超时，单独运行均通过；同时 vitest 报 fork worker 启动超时。处理：`vitest.config.ts` 设 `testTimeout: 15000`，新增 `src/test/setup.ts` 把 Testing Library `asyncUtilTimeout` 放宽到 5s；均为测试基础设施，不改业务断言。

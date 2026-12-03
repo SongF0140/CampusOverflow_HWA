@@ -140,6 +140,9 @@ const server = http.createServer((request, response) => {
       // SA-07C：服务级只读开关，不携带用户身份
       return json(200, okEnvelope({ plan_parallel_enabled: false }));
     }
+    if (request.method === "POST" && path === "/internal/agent/skills/proposals") {
+      return json(200, okEnvelope({ id: 44, status: "draft", current_version: null }));
+    }
     // P0-3 聊天可恢复流：与 governance 内部契约同形，供 Agent 真实 HTTP 往返。
     const chatMatch = path.match(/^\/internal\/agent\/user\/chat-streams\/([^/]+)(\/events|\/cancel)?$/);
     if (chatMatch) {
@@ -289,6 +292,7 @@ describe("跨服务集成：身份 → 计划 → 工具 → 总结 → 审计",
       "GET /internal/agent/user/questions/search",
       "POST /internal/agent/user/runs/<run>/events",
       "PATCH /internal/agent/user/runs/<run>",
+      "POST /internal/agent/skills/proposals",
     ]);
 
     const search = recorded.find((call) => call.path === "/internal/agent/user/questions/search");
@@ -307,6 +311,16 @@ describe("跨服务集成：身份 → 计划 → 工具 → 总结 → 审计",
     const finish = recorded.find((call) => call.method === "PATCH");
     expect(finish?.body).toEqual({ status: "succeeded", output_summary: "任务已完成" });
     expect(finish?.body).not.toHaveProperty("error_summary");
+
+    const proposal = recorded.find((call) => call.path === "/internal/agent/skills/proposals");
+    expect(proposal?.body).toMatchObject({
+      task_type: "doc_draft",
+      course_id: 2,
+      source_run_id: runId,
+      content: { steps: ["s1：调用 searchQuestions"] },
+    });
+    expect(JSON.stringify(proposal?.body)).not.toContain("线程调度");
+    expect(JSON.stringify(proposal?.body)).not.toContain("请解释调度策略");
 
     expect(f.generate).toHaveBeenCalledTimes(3);
     const responseText = JSON.stringify(payload);

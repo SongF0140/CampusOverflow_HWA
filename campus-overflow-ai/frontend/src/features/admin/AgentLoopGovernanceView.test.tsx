@@ -4,11 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   fetchAgentRuns: vi.fn(),
   fetchAgentRunTrace: vi.fn(),
+  fetchAgentSandboxes: vi.fn(),
 }));
 
 vi.mock("@/api/agent-runs", () => ({
   fetchAgentRuns: mocks.fetchAgentRuns,
   fetchAgentRunTrace: mocks.fetchAgentRunTrace,
+}));
+
+vi.mock("@/api/agent-sandboxes", () => ({
+  fetchAgentSandboxes: mocks.fetchAgentSandboxes,
 }));
 
 import { AgentLoopGovernanceView } from "./AgentLoopGovernanceView";
@@ -62,12 +67,31 @@ beforeEach(() => {
     }],
     related_cases: [],
   });
+  mocks.fetchAgentSandboxes.mockReset().mockResolvedValue({
+    items: [
+      {
+        key: "database-test",
+        name: "测试数据库沙箱",
+        purpose: "验证数据库边界",
+        boundary: "仅使用本机回环与隔离测试卷",
+        mode: "manual",
+      },
+      {
+        key: "mcp-isolated",
+        name: "MCP 隔离沙箱",
+        purpose: "验证 MCP 边界",
+        boundary: "仅允许本机回环访问",
+        mode: "manual",
+      },
+    ],
+    online_probe: false,
+  });
 });
 
 afterEach(cleanup);
 
 describe("AgentLoopGovernanceView", () => {
-  it("展示治理闭环、两个隔离沙箱和真实边界说明", async () => {
+  it("展示治理闭环和接口返回的两个隔离沙箱", async () => {
     render(<AgentLoopGovernanceView />);
 
     expect(screen.getByRole("heading", { name: "Agent Loop 治理" })).toBeTruthy();
@@ -83,13 +107,41 @@ describe("AgentLoopGovernanceView", () => {
       expect(screen.getByText(stage)).toBeTruthy();
     }
 
-    expect(screen.getByText("测试数据库沙箱")).toBeTruthy();
+    expect(await screen.findByText("测试数据库沙箱")).toBeTruthy();
     expect(screen.getByText("MCP 隔离沙箱")).toBeTruthy();
     expect(screen.getAllByText("本地手动启动").length).toBe(2);
     expect(screen.getByText(/未接入在线状态探测/)).toBeTruthy();
     expect(screen.getByText("治理预演 dry-run")).toBeTruthy();
     expect(screen.getByText(/不会创建工单、写审计或修改目标状态/)).toBeTruthy();
     expect(screen.queryByText("运行中")).toBeNull();
+  });
+
+  it("沙箱接口失败时不显示本地硬编码的隔离详情", async () => {
+    mocks.fetchAgentSandboxes.mockRejectedValue(new Error("forbidden"));
+
+    render(<AgentLoopGovernanceView />);
+
+    expect(await screen.findByText("沙箱信息加载失败")).toBeTruthy();
+    expect(screen.queryByText("测试数据库沙箱")).toBeNull();
+    expect(screen.queryByText("MCP 隔离沙箱")).toBeNull();
+  });
+
+  it("仅在管理员沙箱接口返回后渲染服务端授权内容", async () => {
+    mocks.fetchAgentSandboxes.mockResolvedValue({
+      items: [{
+        key: "authorized-sandbox",
+        name: "管理员授权沙箱",
+        purpose: "由后端授权返回",
+        boundary: "仅管理员可见",
+        mode: "manual",
+      }],
+      online_probe: false,
+    });
+
+    render(<AgentLoopGovernanceView />);
+
+    expect(await screen.findByText("管理员授权沙箱")).toBeTruthy();
+    expect(screen.getByText(/仅管理员可见/)).toBeTruthy();
   });
 
   it("展示最近运行并提供调用链入口", async () => {
@@ -116,7 +168,7 @@ describe("AgentLoopGovernanceView", () => {
     render(<AgentLoopGovernanceView />);
 
     expect(await screen.findByText("暂无 Agent 运行")).toBeTruthy();
-    expect(screen.getByText("测试数据库沙箱")).toBeTruthy();
+    expect(await screen.findByText("测试数据库沙箱")).toBeTruthy();
     expect(screen.getByText("MCP 隔离沙箱")).toBeTruthy();
     expect(mocks.fetchAgentRunTrace).not.toHaveBeenCalled();
   });
@@ -127,6 +179,6 @@ describe("AgentLoopGovernanceView", () => {
 
     expect(await screen.findByText(/运行记录加载失败/)).toBeTruthy();
     expect(screen.getByText("观察与发现")).toBeTruthy();
-    expect(screen.getByText("测试数据库沙箱")).toBeTruthy();
+    expect(await screen.findByText("测试数据库沙箱")).toBeTruthy();
   });
 });

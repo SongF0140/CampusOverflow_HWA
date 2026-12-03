@@ -1,0 +1,25 @@
+{
+  "evidence_kind": "synthetic",
+  "samples": [
+    {"id":"gov-01","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1000},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1000}},
+    {"id":"gov-02","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1001},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1001}},
+    {"id":"gov-03","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1002},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1002}},
+    {"id":"gov-04","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1003},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1003}},
+    {"id":"gov-05","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1004},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1004}},
+    {"id":"gov-06","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1005},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1005}},
+    {"id":"gov-07","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1006},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1006}},
+    {"id":"gov-08","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1007},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1007}},
+    {"id":"gov-09","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1008},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1008}},
+    {"id":"gov-10","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1009},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1009}},
+    {"id":"gov-11","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1010},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1010}},
+    {"id":"gov-12","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1011},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1011}},
+    {"id":"gov-13","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1012},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1012}},
+    {"id":"gov-14","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1013},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1013}},
+    {"id":"gov-15","task_type":"moderation_scan","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1014},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1014}},
+    {"id":"gov-16","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1015},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1015}},
+    {"id":"gov-17","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1016},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1016}},
+    {"id":"gov-18","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1017},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1017}},
+    {"id":"gov-19","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1018},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1018}},
+    {"id":"gov-20","task_type":"moderation_patrol","baseline":{"repeated_search_calls":4,"input_tokens":1000,"success":true,"duration_ms":1019},"skill":{"repeated_search_calls":2,"input_tokens":700,"success":true,"duration_ms":1019}}
+  ]
+}

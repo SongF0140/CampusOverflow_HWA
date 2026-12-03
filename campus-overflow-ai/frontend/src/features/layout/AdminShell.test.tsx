@@ -5,6 +5,7 @@ import type { UserMe } from "@/shared/types/auth";
 
 const mocks = vi.hoisted(() => ({
   pathname: "/admin",
+  searchParams: new URLSearchParams(),
   me: null as UserMe | null,
   status: "guest" as "loading" | "authed" | "guest",
   loadMe: vi.fn(),
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({
   usePathname: () => mocks.pathname,
+  useSearchParams: () => mocks.searchParams,
   useRouter: () => ({ replace: vi.fn() }),
 }));
 
@@ -55,6 +57,7 @@ function makeAdminMe(): UserMe {
 beforeEach(() => {
   mocks.loadMe.mockReset();
   mocks.pathname = "/admin";
+  mocks.searchParams = new URLSearchParams();
   mocks.me = null;
   mocks.status = "guest";
 });
@@ -81,8 +84,22 @@ describe("AdminSidebar 菜单渲染", () => {
   it("Agent 运行与治理助手入口可访问", () => {
     render(<AdminSidebar />);
     expect(screen.getByRole("link", { name: "Agent Loop 治理" }).getAttribute("href")).toBe("/admin/agent");
-    expect(screen.getByRole("link", { name: "Agent 运行" }).getAttribute("href")).toBe("/admin/agent/runs");
-    expect(screen.getByRole("link", { name: "治理助手" }).getAttribute("href")).toBe("/admin/agent/assistant");
+    expect(screen.getByRole("link", { name: "MCP 调用审计" }).getAttribute("href")).toBe("/admin/agent/mcp");
+    expect(screen.getByRole("link", { name: "外部 MCP 接入" }).getAttribute("href")).toBe(
+      "/admin/agent/mcp/upstream",
+    );
+    expect(screen.getByRole("link", { name: "运行设置" }).getAttribute("href")).toBe(
+      "/admin/agent/settings",
+    );
+    expect(screen.getByRole("link", { name: "工作流 Skill" }).getAttribute("href")).toBe(
+      "/admin/agent/skills",
+    );
+    expect(screen.getByRole("link", { name: "Agent 运行" }).getAttribute("href")).toBe(
+      "/admin?panel=runs",
+    );
+    expect(screen.getByRole("link", { name: "治理助手" }).getAttribute("href")).toBe(
+      "/admin?panel=assistant",
+    );
   });
 
   it("当前路由对应菜单高亮（aria-current）", () => {
@@ -110,12 +127,26 @@ describe("activeAdminMenuItem（最长前缀优先）", () => {
     );
     expect(ADMIN_MENU_ITEMS.some((item) => item.href.startsWith("/teacher"))).toBe(false);
     expect(ADMIN_MENU_ITEMS.filter((item) => item.disabled)).toEqual([]);
+    render(<AdminSidebar />);
+    expect(
+      screen.getByRole("link", { name: "课程管理" }).getAttribute("href"),
+    ).toBe("/admin/courses");
   });
 
   it("Agent Loop 与运行记录使用最长路径匹配", () => {
     expect(activeAdminMenuItem("/admin/agent")?.key).toBe("agent-loop");
+    expect(activeAdminMenuItem("/admin/agent/mcp")?.key).toBe("agent-mcp-calls");
+    expect(activeAdminMenuItem("/admin/agent/mcp/upstream")?.key).toBe("agent-mcp-upstream");
+    expect(activeAdminMenuItem("/admin/agent/settings")?.key).toBe("agent-settings");
+    expect(activeAdminMenuItem("/admin/agent/skills")?.key).toBe("agent-skills");
     expect(activeAdminMenuItem("/admin/agent/runs")?.key).toBe("agent-runs");
     expect(activeAdminMenuItem("/admin/agent/runs/42")?.key).toBe("agent-runs");
+  });
+
+  it("/admin 查询参数区分总览、助手与进程面板", () => {
+    expect(activeAdminMenuItem("/admin")?.key).toBe("overview");
+    expect(activeAdminMenuItem("/admin", "assistant")?.key).toBe("agent-assistant");
+    expect(activeAdminMenuItem("/admin", "runs")?.key).toBe("agent-runs");
   });
 });
 
