@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     course_cache_ttl_seconds: int = 30
     tag_cache_ttl_seconds: int = 30
     rank_cache_ttl_seconds: int = 30
+    # 管理端总览聚合计数
+    overview_cache_ttl_seconds: int = 30
     # anyio 同步依赖线程配额：默认 40 在多 worker 高并发下易饱和
     threadpool_tokens: int = 200
 

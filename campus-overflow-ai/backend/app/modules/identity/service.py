@@ -206,6 +206,11 @@ def list_users(
     return repository.list_users(db, page, page_size, keyword, role, status)
 
 
+def count_users(db: Session) -> int:
+    """跨模块公开函数：管理端总览用户总数。"""
+    return repository.count_users(db)
+
+
 def declare_postgraduate(db: Session, user_id: int) -> UserResponse:
     """课程助教申请时声明研究生身份；事务边界由调用方（courses.service）提交。"""
     return repository.declare_postgraduate(db, user_id)

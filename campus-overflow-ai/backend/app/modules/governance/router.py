@@ -59,6 +59,15 @@ def list_moderation_cases(
     })
 
 
+@router.get("/overview")
+def get_admin_overview(
+    admin: UserPrincipal = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict:
+    """管理员：总览计数（合并为单次请求，短 TTL 缓存）。"""
+    return ok(service_admin.get_admin_overview(db))
+
+
 @router.get("/moderation/cases/{case_id}")
 def get_moderation_case(
     case_id: int,

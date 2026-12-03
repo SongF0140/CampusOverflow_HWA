@@ -566,6 +566,23 @@ def list_moderation_cases(
     return [ModerationCaseListItem.model_validate(case) for case in cases], total
 
 
+def count_moderation_cases(db: Session, status: str) -> int:
+    """指定状态的工单数（管理端总览）。"""
+    return int(
+        db.query(func.count(ModerationCase.id))
+        .filter(ModerationCase.status == status)
+        .scalar()
+        or 0
+    )
+
+
+def count_appeals(db: Session, status: str) -> int:
+    """指定状态的申诉数（管理端总览）。"""
+    return int(
+        db.query(func.count(Appeal.id)).filter(Appeal.status == status).scalar() or 0
+    )
+
+
 def list_executed_cases_by_recency(db: Session, limit: int = 50) -> list[ModerationCase]:
     """最近已执行工单（申诉定位候选；作者归属由 service 判定）。"""
     return (

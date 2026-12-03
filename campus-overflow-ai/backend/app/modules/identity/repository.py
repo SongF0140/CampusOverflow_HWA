@@ -3,7 +3,7 @@
 # 事务约定 D-8：本层只 flush 不 commit，事务边界（commit）在 service 用例层。
 from datetime import datetime
 
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.modules.identity import domain
@@ -17,6 +17,11 @@ from app.modules.identity.schemas import (
 
 def _to_response(user: User) -> UserResponse:
     return UserResponse.model_validate(user)
+
+
+def count_users(db: Session) -> int:
+    """用户总数（管理端总览用，跨模块只读计数）。"""
+    return int(db.query(func.count(User.id)).scalar() or 0)
 
 
 def find_auth_by_account(db: Session, account: str) -> UserAuthInternal | None:

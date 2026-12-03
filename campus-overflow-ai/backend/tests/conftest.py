@@ -11,6 +11,7 @@ from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
 from app.modules.courses.service import course_list_cache
+from app.modules.governance.service_admin import overview_cache
 from app.modules.interaction.service import rank_cache
 from app.modules.qa.service import tag_list_cache
 
@@ -34,7 +35,7 @@ def setup_db() -> Generator[None, None, None]:
 @pytest.fixture(autouse=True)
 def clear_read_caches() -> Generator[None, None, None]:
     """进程内读缓存跨测试共享，逐测试清空，避免上一个用例的数据残留串扰。"""
-    for cache in (course_list_cache, tag_list_cache, rank_cache):
+    for cache in (course_list_cache, tag_list_cache, rank_cache, overview_cache):
         cache.clear()
     yield
 

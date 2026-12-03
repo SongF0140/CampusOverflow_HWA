@@ -165,6 +165,20 @@ def increment_view(db: Session, question_id: int) -> None:
     db.flush()
 
 
+def count_questions_since(db: Session, since: datetime) -> int:
+    """指定时间后创建的可见问题数（管理端总览用）。"""
+    return int(
+        db.query(func.count(Question.id))
+        .filter(
+            Question.deleted_at.is_(None),
+            Question.is_hidden.is_(False),
+            Question.created_at >= since,
+        )
+        .scalar()
+        or 0
+    )
+
+
 def list_questions(
     db: Session, page: int, page_size: int, course_id: int | None,
     sort: str, unresolved: bool, keyword: str | None, tag_id: int | None = None,

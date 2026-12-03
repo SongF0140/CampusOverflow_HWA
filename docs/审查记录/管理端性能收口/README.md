@@ -90,4 +90,30 @@ EXPLAIN 前后对比（临时库克隆 schema，合成数据：questions 8000、
 - 处置接口响应保持完整字段，前端处置后直接用返回值提示，不额外依赖列表。
 - `related_cases`（运行详情内关联工单）仍用完整 schema：属于单次详情场景，不受列表瘦身影响。
 
+## 4d 总览聚合 + 短 TTL 缓存
+
+### 变更
+
+- 后端新增 `GET /api/governance/overview`（仅管理员），一次返回 `users`、`today_questions`、`pending_cases`、`agent_proposed_cases`、`pending_appeals`。
+- 计数通过各模块公开 service：identity `count_users`、qa `count_questions_since`、governance 工单/申诉计数。
+- `overview_cache` 进程内 TTL 缓存（`overview_cache_ttl_seconds=30`），与课程/标签/榜单口径一致；测试夹具逐用例清空。
+- 前端总览由 5 个列表请求改为 1 次 `fetchAdminOverview`；失败时 5 张卡统一显示 "-"。
+
+### 验证记录
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 总览接口与缓存 | `uv run pytest tests/test_admin_overview.py -q` | 2 passed（先 RED：接口不存在） |
+| 总览前端 | `npm test -- "src/features/admin/AdminOverviewView.test.tsx"` | 4 passed，断言聚合请求仅 1 次 |
+| 后端 ruff / lint-imports | `uv run ruff check ...` / `uv run lint-imports` | 通过 / 5 contracts kept |
+| 前端 lint / tsc | `npm run lint` / `npx tsc --noEmit` | 通过 |
+
+### 决策说明
+
+- 聚合接口内部仍是多条 COUNT 查询，但把 5 次浏览器往返降为 1 次；DB 侧计数走新增索引。
+- 缓存 TTL 取 30s 与既有读缓存一致；多 worker 各自独立，不引入 Redis 依赖。
+- 单指标失败降级能力随之取消：聚合接口失败时全部显示 "-"，避免用旧数据拼出误导性部分结果。
+- “今日”按后端本地零点计算，避免前端时区换算把边界日期算错。
+
+
 

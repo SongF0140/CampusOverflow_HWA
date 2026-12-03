@@ -4,8 +4,12 @@
 # 解禁经 identity 公开 service（其事务边界为 commit，本层把 flush 的申诉
 # 结果并入同一提交，保证回退与留痕原子生效）。
 # 事务约定 D-8：写用例末尾显式 db.commit()，repository 只 flush 不提交。
+from datetime import datetime
+
 from sqlalchemy.orm import Session
 
+from app.core.cache import TTLCache
+from app.core.config import settings
 from app.core.logging import action_logger
 from app.modules.governance import domain, repository, service_notify
 from app.modules.governance.schemas import (
@@ -29,6 +33,30 @@ CASE_STATUS_VALUES = (
     domain.CASE_STATUS_EXECUTED,
     domain.CASE_STATUS_REJECTED,
 )
+
+
+# 管理端总览短 TTL 缓存：5 个计数合并后仍低频变化，重复打开直接命中
+overview_cache = TTLCache(ttl_seconds=settings.overview_cache_ttl_seconds, max_entries=8)
+
+
+def get_admin_overview(db: Session) -> dict[str, int]:
+    """管理端总览：用户、今日问题、待审工单、Agent 建单、待处理申诉一次返回。"""
+
+    def build() -> dict[str, int]:
+        today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        return {
+            "users": identity_service.count_users(db),
+            "today_questions": qa_service.count_questions_since(db, today_start),
+            "pending_cases": repository.count_moderation_cases(
+                db, domain.CASE_STATUS_PENDING
+            ),
+            "agent_proposed_cases": repository.count_moderation_cases(
+                db, domain.CASE_STATUS_AGENT_PROPOSED
+            ),
+            "pending_appeals": repository.count_appeals(db, "pending"),
+        }
+
+    return overview_cache.get_or_set("admin_overview", build)
 
 
 def list_moderation_cases(

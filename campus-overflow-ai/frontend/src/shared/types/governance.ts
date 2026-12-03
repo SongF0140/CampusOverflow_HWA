@@ -32,6 +32,15 @@ export interface ModerationCaseList {
   page_size: number;
 }
 
+// 管理端总览：5 个计数一次聚合返回，短 TTL 缓存
+export interface AdminOverview {
+  users: number;
+  today_questions: number;
+  pending_cases: number;
+  agent_proposed_cases: number;
+  pending_appeals: number;
+}
+
 export interface AppealItem {
   id: number;
   case_id: number;

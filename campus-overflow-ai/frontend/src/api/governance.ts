@@ -4,6 +4,7 @@ import { apiFetch, apiFetchWithMessage } from "./client";
 export { readGovernanceApproval, decideGovernanceApproval } from "./governance-v2";
 export type { GovernanceApprovalV2 } from "./governance-v2";
 import type {
+  AdminOverview,
   AppealItem,
   AppealList,
   ModerationCaseItem,
@@ -11,11 +12,17 @@ import type {
 } from "@/shared/types/governance";
 
 export type {
+  AdminOverview,
   AppealItem,
   AppealList,
   ModerationCaseItem,
   ModerationCaseList,
 } from "@/shared/types/governance";
+
+/** 管理端总览：一次请求取回 5 个计数（后端 30s 短 TTL 缓存） */
+export function fetchAdminOverview() {
+  return apiFetch<AdminOverview>("/governance/overview");
+}
 
 export function fetchModerationCases(
   params: { page?: number; page_size?: number; status?: string; source?: string } = {},

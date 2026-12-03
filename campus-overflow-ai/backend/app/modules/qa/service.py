@@ -168,6 +168,11 @@ def publish_question(
     return question, truncated
 
 
+def count_questions_since(db: Session, since: datetime) -> int:
+    """跨模块公开函数：管理端总览统计指定时间后新增的可见问题。"""
+    return repository.count_questions_since(db, since)
+
+
 def list_questions(
     db: Session, page: int, page_size: int, course_id: int | None,
     sort: str, unresolved: bool, keyword: str | None,

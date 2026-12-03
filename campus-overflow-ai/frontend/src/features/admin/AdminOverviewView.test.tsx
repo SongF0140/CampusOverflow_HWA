@@ -2,42 +2,32 @@ import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  listUsers: vi.fn(),
-  listQuestions: vi.fn(),
-  fetchModerationCases: vi.fn(),
-  fetchAppeals: vi.fn(),
+  fetchAdminOverview: vi.fn(),
 }));
 
-vi.mock("@/api/users", () => ({ listUsers: mocks.listUsers }));
-vi.mock("@/api/questions", () => ({ listQuestions: mocks.listQuestions }));
 vi.mock("@/api/governance", () => ({
-  fetchModerationCases: mocks.fetchModerationCases,
-  fetchAppeals: mocks.fetchAppeals,
+  fetchAdminOverview: mocks.fetchAdminOverview,
 }));
 
 import { AdminOverviewView } from "./AdminOverviewView";
 
 beforeEach(() => {
-  mocks.listUsers.mockResolvedValue({ items: [], total: 42, page: 1, page_size: 1 });
-  mocks.listQuestions.mockResolvedValue({ items: [], total: 3, page: 1, page_size: 1 });
-  mocks.fetchModerationCases.mockImplementation(
-    async (params: { status?: string }) => ({
-      items: [],
-      total: params.status === "pending" ? 5 : 2,
-      page: 1,
-      page_size: 1,
-    }),
-  );
-  mocks.fetchAppeals.mockResolvedValue({ items: [], total: 1, page: 1, page_size: 1 });
+  mocks.fetchAdminOverview.mockReset().mockResolvedValue({
+    users: 42,
+    today_questions: 3,
+    pending_cases: 5,
+    agent_proposed_cases: 2,
+    pending_appeals: 1,
+  });
 });
 
-// 治理总览：指标来自真实列表接口的 total
+// 治理总览：5 个指标由一次聚合请求返回
 describe("AdminOverviewView", () => {
   afterEach(() => {
     cleanup();
   });
 
-  it("指标卡一行×5：数值来自真实接口 total 并导航到对应子页", async () => {
+  it("指标卡一行×5：一次聚合请求取数并导航到对应子页", async () => {
     render(<AdminOverviewView />);
 
     await waitFor(() => {
@@ -47,6 +37,7 @@ describe("AdminOverviewView", () => {
       expect(screen.getByText("2")).toBeTruthy();
       expect(screen.getByText("1")).toBeTruthy();
     });
+    expect(mocks.fetchAdminOverview).toHaveBeenCalledTimes(1);
 
     const metricExpectations: Array<[RegExp, string]> = [
       [/注册用户/, "/admin/users"],
@@ -60,13 +51,11 @@ describe("AdminOverviewView", () => {
     }
   });
 
-  it("单个指标接口失败：该卡显示 '-'，其余照常", async () => {
-    mocks.listUsers.mockRejectedValue(new Error("boom"));
+  it("聚合接口失败：所有指标显示 '-'，不伪造数值", async () => {
+    mocks.fetchAdminOverview.mockRejectedValue(new Error("boom"));
     render(<AdminOverviewView />);
 
-    await waitFor(() => expect(screen.getByText("5")).toBeTruthy());
-    expect(screen.getAllByText("-")).toHaveLength(1);
-    expect(screen.getByText("3")).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByText("-")).toHaveLength(5));
   });
 
   it("快捷入口卡：均可点导航（含 Agent Loop 治理）", () => {
