@@ -25,7 +25,7 @@ describe("外部管理员 MCP", () => {
         const path = new URL(String(url)).pathname;
         paths.push(path);
         return Response.json({ code: 200, message: "ok", data: path.endsWith("principal")
-          ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" }
+          ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_course_ids: [] }
           : { request_id: id, course_id: 2, course_name: "课程", action: "add", status: "pending", executed: false,
             requires_confirmation: true, expires_at: "2026-11-05T00:00:00", trace_id: "mcp",
             students: [{ user_id: 7, username: "学生", role: "student", status: "active", joined: false }] } });
@@ -46,7 +46,7 @@ describe("外部管理员 MCP", () => {
         const path = new URL(String(url)).pathname;
         paths.push(path);
         return Response.json({ code: 200, message: "ok", data: path.endsWith("principal")
-          ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" }
+          ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_course_ids: [] }
           : { target_type: "question", target_id: 1, current_state: "ready", state_version: "a".repeat(64) } });
       },
     }));
@@ -73,7 +73,7 @@ describe("外部管理员 MCP", () => {
         paths.push(path);
         if (revoked) return Response.json({ code: 403, message: "private-key", data: null }, { status: 403 });
         return Response.json({ code: 200, message: "ok", data: path.endsWith("principal")
-          ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" }
+          ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_course_ids: [] }
           : { target_type: "question", target_id: 1, current_state: "ready", state_version: "a".repeat(64) } });
       },
     }));

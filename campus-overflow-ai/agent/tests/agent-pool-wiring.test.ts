@@ -9,7 +9,7 @@ import { auditStub } from "./helpers/audit-stub.js";
 
 const principal = {
   user_id: 1, role: "student", status: "active",
-  identity_type: "undergraduate", assistant_cert_status: "none",
+  identity_type: "undergraduate", assistant_course_ids: [],
 } as const;
 
 const clientOf = (): UserInternalClient => ({

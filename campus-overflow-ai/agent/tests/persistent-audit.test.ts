@@ -38,7 +38,7 @@ function fixture(options: { generateReason?: FinishReason; generateAt?: number;
   ] }) }));
   const client = chatStreamStub().apply({ audit,
     resolvePrincipal: vi.fn().mockResolvedValue({ user_id: 3, role: "student", status: "active",
-      identity_type: "undergraduate", assistant_cert_status: "none" }),
+      identity_type: "undergraduate", assistant_course_ids: [] }),
     fetchTags: vi.fn().mockResolvedValue([{ id: 7, name: "private-body", type: "tech" }]),
     searchCourses: vi.fn(), searchQuestions: vi.fn(), fetchModerationTarget: vi.fn(),
   });

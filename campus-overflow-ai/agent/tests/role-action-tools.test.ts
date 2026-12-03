@@ -5,7 +5,7 @@ import { createToolRegistry } from "../src/tools/registry.js";
 import { readMainRules } from "../src/memory/main-context.js";
 
 const principal = (role: "student" | "teacher" | "admin") => ({ user_id: 1, role, status: "active" as const,
-  identity_type: "undergraduate" as const, assistant_cert_status: "none" as const });
+  identity_type: "undergraduate" as const, assistant_course_ids: [] as const });
 
 describe("角色动作工具面", () => {
   it("学生不能提出治理或名单写申请", () => {

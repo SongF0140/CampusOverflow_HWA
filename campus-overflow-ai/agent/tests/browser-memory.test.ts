@@ -33,7 +33,7 @@ function fixture() {
   const client: UserInternalClient = chatStreamStub().apply({
     audit: auditStub(),
     resolvePrincipal: vi.fn().mockResolvedValue(Object.freeze({ user_id: 3, role: "student",
-      status: "active", identity_type: "undergraduate", assistant_cert_status: "none" })),
+      status: "active", identity_type: "undergraduate", assistant_course_ids: [] })),
     searchCourses: vi.fn().mockResolvedValue([]),
     searchQuestions: vi.fn().mockResolvedValue([]),
     fetchTags: vi.fn().mockResolvedValue([]),

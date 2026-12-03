@@ -23,6 +23,7 @@ def test_incremental_migration_roundtrip(tmp_path):
             "system_settings", "moderation_marks", "mcp_call_logs",
             "agent_run_controls", "agent_run_commands",
             "workflow_skills", "workflow_skill_versions",
+            "course_assistants",
         }
     ])
     engine.dispose()

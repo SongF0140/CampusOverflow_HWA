@@ -16,13 +16,17 @@ from app.modules.qa.schemas import ModerationContentData
 
 
 class AgentPrincipalOut(BaseModel):
-    """Agent 使用的最小身份上下文，不含个人资料或认证凭证。"""
+    """Agent 使用的最小身份上下文，不含个人资料或认证凭证。
+
+    助教能力按课程授予（R-005）：只给出 approved 的课程 id 列表，
+    不再提供账号级 assistant_cert_status。
+    """
 
     user_id: int
     role: str
     status: str
     identity_type: str
-    assistant_cert_status: str
+    assistant_course_ids: list[int]
 
 
 class AgentPrincipalResponse(BaseModel):

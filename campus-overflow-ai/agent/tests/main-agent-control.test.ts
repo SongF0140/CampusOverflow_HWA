@@ -9,7 +9,7 @@ import { createToolRegistry } from "../src/tools/registry.js";
 import type { AgentPrincipal } from "../src/auth/principal.js";
 import type { AgentRunId, TraceId } from "../src/types/index.js";
 
-const student: AgentPrincipal = { user_id: 1, role: "student", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" };
+const student: AgentPrincipal = { user_id: 1, role: "student", status: "active", identity_type: "undergraduate", assistant_course_ids: [] };
 const context = { agentRunId: "run" as AgentRunId, traceId: "trace" as TraceId, principal: student };
 const rulesData = () => ({
   tool_rules: { student: ["searchQuestions", "fetchModerationTarget", "erase"], teacher: ["searchQuestions"], admin: ["searchQuestions", "fetchModerationTarget"] },

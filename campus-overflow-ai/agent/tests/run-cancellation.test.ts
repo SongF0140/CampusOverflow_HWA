@@ -36,7 +36,7 @@ function fixture() {
   const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = new URL(String(input)).pathname;
     if (path.endsWith("/principal")) return envelope({ user_id: 3, role: "student", status: "active",
-      identity_type: "undergraduate", assistant_cert_status: "none" });
+      identity_type: "undergraduate", assistant_course_ids: [] });
     if (path.endsWith("/tags")) return read(init?.signal);
     if (path.endsWith("/runtime-config")) return envelope({ plan_parallel_enabled: false });
     if (init?.method === "PATCH") { const result = await finish(); if (result) return result; }

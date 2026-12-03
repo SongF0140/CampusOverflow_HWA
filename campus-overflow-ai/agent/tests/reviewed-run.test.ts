@@ -36,7 +36,7 @@ function fixture(outputs: unknown[], chatTexts = ["已核验的建议"]) {
   const audit = auditStub();
   const client = chatStreamStub().apply({ audit,
     resolvePrincipal: vi.fn().mockResolvedValue({ user_id: 3, role: "student", status: "active",
-      identity_type: "undergraduate", assistant_cert_status: "none" }),
+      identity_type: "undergraduate", assistant_course_ids: [] }),
     searchCourses: vi.fn().mockResolvedValue([]),
     searchQuestions: vi.fn().mockResolvedValue([{ id: 9, title: "真实问题", courseId: 2 }]),
     fetchTags: vi.fn().mockResolvedValue([{ id: 7, name: "并发", type: "tech" }]),

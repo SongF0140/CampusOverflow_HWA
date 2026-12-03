@@ -6,7 +6,7 @@ import pytest
 
 from app.core.config import settings
 from app.core.security import create_access_token
-from app.modules.courses.models import Course
+from app.modules.courses.models import Course, CourseAssistant
 from app.modules.identity.models import User
 from app.modules.qa.models import Answer, Question
 
@@ -16,9 +16,7 @@ def setup(db_session):
     users = {}
     for name, role, extra in [
         ("teacher", "teacher", {}), ("other_teacher", "teacher", {}),
-        ("assistant", "student", {
-            "identity_type": "postgraduate", "assistant_cert_status": "approved",
-        }),
+        ("assistant", "student", {"identity_type": "postgraduate"}),
         ("student", "student", {}), ("admin", "admin", {}),
     ]:
         user = User(username=f"cert_{name}", email=f"cert_{name}@example.com",
@@ -29,6 +27,10 @@ def setup(db_session):
     course = Course(name="认证课程", code="CERT", teacher_id=users["teacher"].id)
     db_session.add(course)
     db_session.flush()
+    # 助教能力按课程授予（R-005）：本课程已批准，且未加入课程成员
+    db_session.add(CourseAssistant(
+        course_id=course.id, user_id=users["assistant"].id, status="approved",
+    ))
     question = Question(course_id=course.id, author_id=users["student"].id,
                         title="学生问题", body="问题正文")
     db_session.add(question)
@@ -84,7 +86,7 @@ def test_ineligible_actor_refused(client, setup, who):
 
 
 @pytest.mark.parametrize("field,value", [
-    ("identity_type", "undergraduate"), ("assistant_cert_status", "rejected"), ("status", "banned"),
+    ("identity_type", "undergraduate"), ("status", "banned"),
 ])
 def test_current_assistant_eligibility_is_required(client, db_session, setup, field, value):
     headers = auth(setup["assistant"])

@@ -6,11 +6,11 @@ import type { UserInternalClient } from "../src/internal-client.js";
 
 const admin = {
   user_id: 1, role: "admin", status: "active",
-  identity_type: "postgraduate", assistant_cert_status: "approved",
+  identity_type: "postgraduate", assistant_course_ids: [1],
 } as const;
 const student = {
   user_id: 2, role: "student", status: "active",
-  identity_type: "undergraduate", assistant_cert_status: "none",
+  identity_type: "undergraduate", assistant_course_ids: [],
 } as const;
 
 const appOf = (principal: typeof admin | typeof student) => createApp({

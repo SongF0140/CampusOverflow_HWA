@@ -10,6 +10,7 @@ from app.core.response import ok
 from app.db.session import get_db
 from app.modules.courses import service, service_report_export
 from app.modules.courses.schemas import (
+    AssistantReviewRequest,
     CourseCreateRequest,
     CourseUpdateRequest,
     KnowledgeNodesCreateRequest,
@@ -31,6 +32,66 @@ def create_course(
         db, teacher.id, req.name, req.code, req.description, req.semester
     )
     return ok(course.model_dump(), "课程创建成功")
+
+
+# ---------- 课程级助教（R-005） ----------
+# 静态路径必须注册在动态 /{course_id} 路由之前，避免 assistant-applications 被当作课程 ID。
+
+
+@courses_router.get("/assistant-applications/mine")
+def list_my_assistant_applications(
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """学生本人：查看自己提交过的课程助教申请及状态。"""
+    items = service.list_my_assistant_applications(db, current_user.id)
+    return ok({"items": [item.model_dump() for item in items]})
+
+
+@courses_router.get("/assistant-applications/inbox")
+def list_assistant_applications(
+    status: str = Query("pending", pattern="^(pending|approved|rejected)$"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=100),
+    reviewer=Depends(require_roles("teacher")),
+    db: Session = Depends(get_db),
+) -> dict:
+    """教师收件箱：只返回本人负责课程的申请；管理员返回全部课程。"""
+    items, total = service.list_assistant_inbox(
+        db, reviewer.role, reviewer.id, status, page, page_size
+    )
+    return ok({
+        "items": [item.model_dump() for item in items],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+    })
+
+
+@courses_router.post("/{course_id}/assistant-applications")
+def apply_course_assistant(
+    course_id: int,
+    student=Depends(require_roles("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    """学生为某门课程申请助教认证：同一课程可通过后不可重复申请。"""
+    application = service.apply_course_assistant(db, course_id, student.id)
+    return ok(application.model_dump(), "申请已提交，等待课程教师审核")
+
+
+@courses_router.post("/{course_id}/assistant-applications/{user_id}/review")
+def review_course_assistant(
+    course_id: int,
+    user_id: int,
+    req: AssistantReviewRequest,
+    reviewer=Depends(require_roles("teacher")),
+    db: Session = Depends(get_db),
+) -> dict:
+    """课程负责教师或管理员审核助教申请（approve 才授予该课程能力）。"""
+    result = service.review_course_assistant(
+        db, course_id, reviewer.id, reviewer.role, user_id, req.action, req.comment
+    )
+    return ok(result.model_dump(), "审核完成")
 
 
 @courses_router.patch("/{course_id}")

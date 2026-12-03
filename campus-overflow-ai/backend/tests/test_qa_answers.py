@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
+from app.modules.courses.models import CourseAssistant
 from app.modules.identity.models import User
 
 # 测试用户密码：进程内随机生成（避免源码硬编码凭据；创建与登录共用同一值）
@@ -78,14 +79,14 @@ def _accept(client: TestClient, token: str, answer_id: int):
     return client.post(f"/api/answers/{answer_id}/accept", headers=_auth(token))
 
 
-def _make_assistant(db: Session, client: TestClient, username: str) -> str:
-    """测试辅助：创建研究生且助教认证通过的用户，返回 token。"""
-    _create_user(
-        db,
-        username,
-        identity_type="postgraduate",
-        assistant_cert_status="approved",
-    )
+def _make_assistant(
+    db: Session, client: TestClient, username: str, course_id: int,
+    status: str = "approved",
+) -> str:
+    """测试辅助：创建研究生并授予指定课程的助教关系，返回 token（R-005）。"""
+    user = _create_user(db, username, identity_type="postgraduate")
+    db.add(CourseAssistant(course_id=course_id, user_id=user.id, status=status))
+    db.commit()
     return _login(client, username)
 
 
@@ -363,7 +364,9 @@ def test_recommend_by_graduate_assistant(client: TestClient, db_session: Session
     """助教标记与取消推荐；本科生与未认证研究生 403（E-12）。"""
     ctx = _setup_question(client, db_session, "AN120")
     answer_id = _answer(client, ctx["answerer_token"], ctx["question_id"]).json()["data"]["id"]
-    assistant_token = _make_assistant(db_session, client, "ga_AN120")
+    assistant_token = _make_assistant(
+        db_session, client, "ga_AN120", ctx["course_id"]
+    )
     ok_resp = client.post(
         f"/api/answers/{answer_id}/recommend",
         json={"recommended": True},
@@ -381,12 +384,8 @@ def test_recommend_by_graduate_assistant(client: TestClient, db_session: Session
         ).status_code
         == 403
     )
-    _create_user(
-        db_session,
-        "pg_AN120",
-        identity_type="postgraduate",
-        assistant_cert_status="pending",
-    )
+    # 研究生但未获该课程 approved 关系：同样 403（R-005 按课程判定）
+    _create_user(db_session, "pg_AN120", identity_type="postgraduate")
     pending_token = _login(client, "pg_AN120")
     assert (
         client.post(
@@ -410,7 +409,9 @@ def test_recommend_does_not_affect_accept(
     """推荐仅为展示标记：不影响提问者采纳权与问题状态（E-13）。"""
     ctx = _setup_question(client, db_session, "AN121")
     answer_id = _answer(client, ctx["answerer_token"], ctx["question_id"]).json()["data"]["id"]
-    assistant_token = _make_assistant(db_session, client, "ga_AN121")
+    assistant_token = _make_assistant(
+        db_session, client, "ga_AN121", ctx["course_id"]
+    )
     client.post(
         f"/api/answers/{answer_id}/recommend",
         json={"recommended": True},
@@ -479,7 +480,9 @@ def test_answer_ops_blocked_when_parent_question_deleted(
 ) -> None:
     """父问题软删后：编辑/推荐/认证/评论一律 404；投票按 E-10 放行；删除仅减可见性仍放行。"""
     ctx = _setup_question(client, db_session, "AN202")
-    assistant_token = _make_assistant(db_session, client, "ga_AN202")
+    assistant_token = _make_assistant(
+        db_session, client, "ga_AN202", ctx["course_id"]
+    )
     answer_id = _answer(client, ctx["answerer_token"], ctx["question_id"]).json()["data"]["id"]
     client.post(f"/api/answers/{answer_id}/certify", headers=_auth(ctx["teacher_token"]))
     # 作者软删父问题

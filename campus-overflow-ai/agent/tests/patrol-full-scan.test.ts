@@ -29,7 +29,7 @@ const setup = (role: "student" | "admin", client: Partial<UserInternalClient>, s
   app.use("*", async (c, next) => {
     c.set("principal", {
       user_id: 7, role, status: "active", identity_type: "teacher",
-      assistant_cert_status: "none",
+      assistant_course_ids: [],
     });
     c.set("internalClient", client as UserInternalClient);
     c.set("traceId", "trace-full-scan" as never);

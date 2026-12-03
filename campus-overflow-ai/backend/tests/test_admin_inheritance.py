@@ -70,7 +70,8 @@ def test_admin_reviews_teacher_experience_across_courses(client, data):
 
 def test_admin_can_use_teacher_course_and_review_endpoints(client, data):
     headers = experiences.auth(data["admin"], False)
-    assert client.get("/api/users/assistant-certifications", headers=headers).status_code == 200
+    inbox = client.get("/api/courses/assistant-applications/inbox", headers=headers)
+    assert inbox.status_code == 200
     course = data["course"].id
     response = client.post(
         f"/api/courses/{course}/knowledge-tree/nodes",

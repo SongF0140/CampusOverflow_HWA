@@ -59,7 +59,7 @@ describe("治理任务运行控制接线（T-21C）", () => {
     const client: UserInternalClient = chatStreamStub().apply({
       audit,
       resolvePrincipal: vi.fn().mockResolvedValue(Object.freeze({
-        user_id: 3, role: "student", status: "active", identity_type: "undergraduate", assistant_cert_status: "none",
+        user_id: 3, role: "student", status: "active", identity_type: "undergraduate", assistant_course_ids: [],
       })),
       fetchModerationTarget: vi.fn().mockResolvedValue({
         targetType: "answer", targetId: 12, authorId: 1, courseId: 2, body: "后端原文",
@@ -109,7 +109,7 @@ describe("治理任务运行控制接线（T-21C）", () => {
     const client: UserInternalClient = chatStreamStub().apply({
       audit: auditStub(),
       resolvePrincipal: vi.fn().mockResolvedValue(Object.freeze({
-        user_id: 3, role: "student", status: "active", identity_type: "undergraduate", assistant_cert_status: "none",
+        user_id: 3, role: "student", status: "active", identity_type: "undergraduate", assistant_course_ids: [],
       })),
       fetchModerationTarget: vi.fn().mockResolvedValue({
         targetType: "answer", targetId: 12, authorId: 1, courseId: 2, body: "后端原文",

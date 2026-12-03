@@ -69,6 +69,64 @@ def ensure_joined(is_joined: bool) -> None:
         raise CourseNotJoinedError()
 
 
+# ---------- 课程级助教（R-005，2026-12-03 定案） ----------
+
+ROLE_STUDENT = "student"
+IDENTITY_POSTGRADUATE = "postgraduate"
+
+ASSISTANT_PENDING = "pending"
+ASSISTANT_APPROVED = "approved"
+ASSISTANT_REJECTED = "rejected"
+ASSISTANT_STATUSES = (ASSISTANT_PENDING, ASSISTANT_APPROVED, ASSISTANT_REJECTED)
+
+REVIEW_APPROVE = "approve"
+REVIEW_REJECT = "reject"
+
+
+class AssistantApplyDeniedError(DomainError):
+    """仅学生角色可申请课程助教。"""
+
+    http_status = 403
+
+
+class AssistantApplyStateError(DomainError):
+    """该课程已有待审核或已通过的助教申请，不能重复提交。"""
+
+    http_status = 400
+
+
+class AssistantReviewStateError(DomainError):
+    """该课程助教申请不处于待审核状态，或申请人不是研究生身份。"""
+
+    http_status = 400
+
+
+class AssistantCourseDeniedError(DomainError):
+    """未获得该课程的助教认证，不能执行助教操作。"""
+
+    http_status = 403
+
+
+def ensure_can_apply_assistant(role: str, existing_status: str | None) -> None:
+    """不变量：仅学生可申请；pending/approved 不可重复申请，rejected 可重申。"""
+    if role != ROLE_STUDENT:
+        raise AssistantApplyDeniedError()
+    if existing_status in (ASSISTANT_PENDING, ASSISTANT_APPROVED):
+        raise AssistantApplyStateError()
+
+
+def ensure_can_review_assistant(identity_type: str, relation_status: str) -> None:
+    """不变量：只有研究生身份且处于待审核的课程助教申请可被审核。"""
+    if identity_type != IDENTITY_POSTGRADUATE or relation_status != ASSISTANT_PENDING:
+        raise AssistantReviewStateError()
+
+
+def ensure_course_assistant(approved: bool) -> None:
+    """不变量：认证与推荐回答要求该课程已有 approved 的助教关系。"""
+    if not approved:
+        raise AssistantCourseDeniedError()
+
+
 # ---------- 知识树与教学计划（KN-R01/R03，Q-09 定案） ----------
 
 KNOWLEDGE_NAME_MAX_LEN = 100

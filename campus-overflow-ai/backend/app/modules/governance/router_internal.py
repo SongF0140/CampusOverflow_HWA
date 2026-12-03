@@ -29,6 +29,7 @@ from app.core.permissions import (
 )
 from app.core.response import ok
 from app.db.session import get_db
+from app.modules.courses import service as courses_service
 from app.modules.governance import (
     service_approvals,
     service_control,
@@ -112,10 +113,11 @@ AgentAdmin = Annotated[UserPrincipal, Depends(get_agent_admin)]
 
 
 @router.get("/external/principal", response_model=AgentPrincipalResponse)
-def external_principal(admin: AgentAdmin) -> dict:
+def external_principal(admin: AgentAdmin, db: DbSession) -> dict:
     return ok(AgentPrincipalOut(user_id=admin.id, role=admin.role, status=admin.status,
                                identity_type=admin.identity_type,
-                               assistant_cert_status=admin.assistant_cert_status).model_dump())
+                               assistant_course_ids=courses_service.approved_assistant_course_ids(
+                                   db, admin.id)).model_dump())
 
 
 @router.get(
@@ -192,7 +194,7 @@ def resume_governance_wait(
     summary="解析当前身份（不授予数据访问权限）",
     dependencies=[Depends(require_service_token)],
 )
-def resolve_principal(current_user: CurrentUser) -> AgentPrincipalResponse:
+def resolve_principal(current_user: CurrentUser, db: DbSession) -> AgentPrincipalResponse:
     """同时校验服务和用户凭证，返回数据库当前身份；不授予数据访问权限。"""
     # 显式映射对外字段，避免身份对象扩展后意外暴露个人资料或凭证。
     principal = AgentPrincipalOut(
@@ -200,7 +202,7 @@ def resolve_principal(current_user: CurrentUser) -> AgentPrincipalResponse:
         role=current_user.role,
         status=current_user.status,
         identity_type=current_user.identity_type,
-        assistant_cert_status=current_user.assistant_cert_status,
+        assistant_course_ids=courses_service.approved_assistant_course_ids(db, current_user.id),
     )
     return AgentPrincipalResponse(data=principal, message="身份已验证")
 

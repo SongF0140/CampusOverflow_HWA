@@ -16,7 +16,7 @@ it("中台会话走后端来源认证，正文不进入MCP审计", async () => {
       calls.push(new URL(String(url)).pathname);
       expect(new Headers(init?.headers).get("x-external-agent-key")).toBe("external-a");
       return Response.json({ code: 200, message: "ok", data: String(url).endsWith("principal")
-        ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" }
+        ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_course_ids: [] }
         : { id: crypto.randomUUID(), title: "我的会话", messages: [{ role: "user", text: secret }], version: 1 } });
     } }));
   expect(registry.listTools().some(tool => /memory|approve|execute/.test(tool.name))).toBe(false);

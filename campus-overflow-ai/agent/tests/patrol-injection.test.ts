@@ -36,7 +36,7 @@ const setupApp = (role: "student" | "admin", client: UserInternalClient) => {
   app.use("*", async (c, next) => {
     c.set("principal", {
       user_id: 7, role, status: "active", identity_type: "graduate",
-      assistant_cert_status: "approved",
+      assistant_course_ids: [1],
     });
     c.set("internalClient", client);
     c.set("traceId", "trace-inject" as never);

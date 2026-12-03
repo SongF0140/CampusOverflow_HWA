@@ -4,7 +4,7 @@ import type { AgentPrincipal } from "../src/auth/principal.js";
 import type { UserInternalClient } from "../src/internal-client.js";
 
 const principal: AgentPrincipal = {
-  user_id: 1, role: "student", status: "active", identity_type: "undergraduate", assistant_cert_status: "none",
+  user_id: 1, role: "student", status: "active", identity_type: "undergraduate", assistant_course_ids: [],
 };
 
 afterEach(() => vi.unstubAllEnvs());

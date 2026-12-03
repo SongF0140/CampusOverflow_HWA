@@ -6,7 +6,7 @@ import { createToolRegistry } from "../src/tools/registry.js";
 import type { AgentPrincipal } from "../src/auth/principal.js";
 import type { AgentRunId, TraceId } from "../src/types/index.js";
 
-const principal: AgentPrincipal = { user_id: 1, role: "student", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" };
+const principal: AgentPrincipal = { user_id: 1, role: "student", status: "active", identity_type: "undergraduate", assistant_course_ids: [] };
 const context = { principal, agentRunId: "web-run" as AgentRunId, traceId: "web-trace" as TraceId };
 const config = { enabled: true, browserEnabled: true, apiKey: "test-only-key" };
 const source = { title: "参考资料", url: "https://example.com/article", content: "公开资料" };

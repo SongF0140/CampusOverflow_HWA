@@ -39,7 +39,7 @@ function fixture(overrides: { complete?: boolean; appendError?: boolean } = {}) 
   const model = new MockLanguageModelV4({ doGenerate: generate, doStream: stream });
   const base = chatStreamStub().apply({
     audit: auditStub(5), resolvePrincipal: vi.fn().mockResolvedValue({ user_id: 5, role: "student",
-      status: "active", identity_type: "undergraduate", assistant_cert_status: "none" }),
+      status: "active", identity_type: "undergraduate", assistant_course_ids: [] }),
   }) as unknown as UserInternalClient;
   const client = overrides.appendError
     ? Object.assign({}, base, { appendChatStreamEvent: async () => { throw new InternalApiError(503, 503, "写入失败"); } })

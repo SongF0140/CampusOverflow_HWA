@@ -2,6 +2,7 @@
 # 分层基线 D-1/D-2/D-3：规则在 domain.py，ORM 留在 repository，本层不碰 HTTP 协议。
 # 签名约定 D-7：入参只收基本类型（请求 schema 的拆字段留在 router）；
 # 事务约定 D-8：写用例末尾显式 db.commit()，repository 只 flush 不提交。
+import logging
 from datetime import date
 
 from sqlalchemy.exc import IntegrityError
@@ -11,6 +12,8 @@ from app.core.cache import TTLCache
 from app.core.config import settings
 from app.modules.courses import domain, repository
 from app.modules.courses.schemas import (
+    AssistantApplicationResponse,
+    AssistantInboxItemResponse,
     CourseAggregatesResponse,
     CourseDetailResponse,
     CourseListItemResponse,
@@ -24,6 +27,8 @@ from app.modules.courses.schemas import (
     WeeklyReportResponse,
 )
 from app.modules.identity import service as identity_service
+
+assistant_logger = logging.getLogger("app.assistant_cert")
 
 # 课程列表共享缓存：只存核心只读数据（课程/成员数/总数/教师名），joined 每次实时查询
 course_list_cache: TTLCache = TTLCache(
@@ -476,3 +481,129 @@ def list_knowledge_tree_courses(db: Session) -> list[KnowledgeTreeCourseItem]:
         KnowledgeTreeCourseItem(course_id=course_id, teacher_id=teacher_id)
         for course_id, teacher_id in repository.list_knowledge_tree_courses(db)
     ]
+
+
+# ---------- 课程级助教（R-005） ----------
+
+
+def apply_course_assistant(
+    db: Session, course_id: int, user_id: int
+) -> AssistantApplicationResponse:
+    """学生为某门课程申请助教：校验角色与状态，申请即声明研究生身份。"""
+    user = identity_service.get_by_id(db, user_id)
+    course = repository.get_by_id(db, course_id)
+    if course is None:
+        raise domain.CourseNotFoundError()
+    relation = repository.get_assistant_relation(db, course_id, user_id)
+    domain.ensure_can_apply_assistant(user.role, relation.status if relation else None)
+    identity_service.declare_postgraduate(db, user_id)
+    repository.upsert_assistant_application(db, course_id, user_id)
+    db.commit()
+    saved = repository.get_assistant_relation(db, course_id, user_id)
+    if saved is None:  # 理论不可达：upsert 后必然存在
+        raise domain.AssistantReviewStateError()
+    return AssistantApplicationResponse(
+        course_id=course_id,
+        course_name=course.name,
+        status=saved.status,
+        applied_at=saved.applied_at,
+        reviewed_at=saved.reviewed_at,
+    )
+
+
+def list_my_assistant_applications(
+    db: Session, user_id: int
+) -> list[AssistantApplicationResponse]:
+    """学生本人的课程助教申请列表（含已驳回，供重新申请）。"""
+    rows = repository.list_assistant_applications_by_user(db, user_id)
+    return [
+        AssistantApplicationResponse(
+            course_id=relation.course_id,
+            course_name=course_name,
+            status=relation.status,
+            applied_at=relation.applied_at,
+            reviewed_at=relation.reviewed_at,
+        )
+        for relation, course_name in rows
+    ]
+
+
+def list_assistant_inbox(
+    db: Session, role: str, user_id: int, status: str, page: int, page_size: int,
+) -> tuple[list[AssistantInboxItemResponse], int]:
+    """教师查看本人课程的申请；管理员查看全部课程。"""
+    teacher_id = None if role == domain.ROLE_ADMIN else user_id
+    rows, total = repository.list_assistant_inbox(
+        db, teacher_id, status, page, page_size
+    )
+    names = identity_service.get_usernames_by_ids(
+        db, [relation.user_id for relation, _ in rows]
+    )
+    items = [
+        AssistantInboxItemResponse(
+            course_id=relation.course_id,
+            course_name=course_name,
+            user_id=relation.user_id,
+            username=names.get(relation.user_id, ""),
+            status=relation.status,
+            applied_at=relation.applied_at,
+        )
+        for relation, course_name in rows
+    ]
+    return items, total
+
+
+def review_course_assistant(
+    db: Session, course_id: int, reviewer_id: int, reviewer_role: str,
+    target_user_id: int, action: str, comment: str | None,
+) -> AssistantApplicationResponse:
+    """课程负责教师或管理员审核申请；comment 只写审计日志。"""
+    course = repository.get_by_id(db, course_id)
+    if course is None:
+        raise domain.CourseNotFoundError()
+    domain.ensure_can_manage(reviewer_role, course.teacher_id, reviewer_id)
+    target = identity_service.get_by_id(db, target_user_id)
+    relation = repository.get_assistant_relation(db, course_id, target_user_id)
+    if relation is None:
+        raise domain.AssistantReviewStateError()
+    domain.ensure_can_review_assistant(target.identity_type, relation.status)
+    new_status = (
+        domain.ASSISTANT_APPROVED
+        if action == domain.REVIEW_APPROVE
+        else domain.ASSISTANT_REJECTED
+    )
+    repository.review_assistant_relation(
+        db, course_id, target_user_id, new_status, reviewer_id
+    )
+    db.commit()
+    assistant_logger.info(
+        "course_assistant_review course=%s reviewer=%s target=%s action=%s comment=%s",
+        course_id, reviewer_id, target_user_id, new_status, comment,
+    )
+    saved = repository.get_assistant_relation(db, course_id, target_user_id)
+    if saved is None:  # 理论不可达：review 前已确认存在
+        raise domain.AssistantReviewStateError()
+    return AssistantApplicationResponse(
+        course_id=course_id,
+        course_name=course.name,
+        status=saved.status,
+        applied_at=saved.applied_at,
+        reviewed_at=saved.reviewed_at,
+    )
+
+
+def is_course_assistant(db: Session, user_id: int, course_id: int) -> bool:
+    """助教能力判定：学生 + 研究生身份 + 账号正常 + 该课程 approved。"""
+    user = identity_service.get_by_id(db, user_id)
+    if (
+        user.status != "active"
+        or user.role != domain.ROLE_STUDENT
+        or user.identity_type != domain.IDENTITY_POSTGRADUATE
+    ):
+        return False
+    return repository.is_approved_assistant(db, course_id, user_id)
+
+
+def approved_assistant_course_ids(db: Session, user_id: int) -> list[int]:
+    """用户已获批的课程 ID 列表（内部身份接口与前端入口判定）。"""
+    return repository.approved_course_ids(db, user_id)

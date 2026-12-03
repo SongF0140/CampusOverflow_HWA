@@ -9,7 +9,7 @@ import { SlotYieldSignal, type SchedulerLease } from "../src/orchestrator/schedu
 
 const principal = {
   user_id: 7, role: "student", status: "active",
-  identity_type: "undergraduate", assistant_cert_status: "none",
+  identity_type: "undergraduate", assistant_course_ids: [],
 } as const;
 
 const leaseOf = (state: { draining: boolean }): SchedulerLease => ({

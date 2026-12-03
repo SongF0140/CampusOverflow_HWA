@@ -4,7 +4,7 @@ import { createApp } from "../src/app.js";
 describe("共享上下文生产路由", () => {
   const id = "00000000-0000-4000-8000-000000000001";
   const client = {
-    resolvePrincipal: vi.fn(async () => ({ user_id: 1, role: "student", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" })),
+    resolvePrincipal: vi.fn(async () => ({ user_id: 1, role: "student", status: "active", identity_type: "undergraduate", assistant_course_ids: [] })),
     fetchTrustedTags: vi.fn(async () => [{ id: 3, tag_id: 3, name: "课程标签", course_id: 2, source: "teacher", active: true }]),
     fetchPublishedExperiences: vi.fn(async () => [{ id, course_id: 2, status: "published", title: "分步解释", summary: "先定义后举例", steps: ["只在详情披露的具体步骤"] }]),
   };

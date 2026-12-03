@@ -25,7 +25,7 @@ const setupApp = (role: "student" | "admin") => {
   app.use("*", async (c, next) => {
     c.set("principal", {
       user_id: 7, role, status: "active", identity_type: "graduate",
-      assistant_cert_status: "approved",
+      assistant_course_ids: [1],
     });
     c.set("internalClient", clientOf());
     c.set("traceId", "trace-snapshot-admin" as never);

@@ -33,8 +33,7 @@ def resolve_external_admin(db: Session, key: str | None) -> UserPrincipal | None
             user = identity_service.get_by_id(db, user_id)
             if user.role != "admin" or user.status != "active":
                 raise domain.CaseActionForbiddenError("关联管理员当前不可用")
-            return UserPrincipal(user.id, user.role, user.status,
-                                 user.identity_type, user.assistant_cert_status)
+            return UserPrincipal(user.id, user.role, user.status, user.identity_type)
     except (ValueError, TypeError, UserNotFoundError):
         return None
     return None

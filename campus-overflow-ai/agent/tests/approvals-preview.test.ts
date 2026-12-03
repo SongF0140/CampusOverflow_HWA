@@ -36,7 +36,7 @@ const fetchImpl = vi.fn<typeof fetch>(async (url, init) => {
   if (method !== "GET") throw new Error("预览不得写入后端");
   if (path === "/internal/agent/principal") return Response.json({
     code: 200, message: "ok", data: {
-      user_id: 3, role, status: "active", identity_type: "undergraduate", assistant_cert_status: "none",
+      user_id: 3, role, status: "active", identity_type: "undergraduate", assistant_course_ids: [],
     },
   });
   if (!path.startsWith("/internal/agent/user/governance-targets/")) throw new Error("非白名单请求");

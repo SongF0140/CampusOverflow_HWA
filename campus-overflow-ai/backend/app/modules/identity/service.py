@@ -7,11 +7,9 @@ from datetime import datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.logging import action_logger
 from app.core.security import create_access_token, hash_password, verify_password
 from app.modules.identity import domain, repository
 from app.modules.identity.schemas import (
-    AssistantCertItemResponse,
     LoginResponse,
     ReputationRankItemInternal,
     UserPublicResponse,
@@ -59,9 +57,7 @@ def get_governance_snapshot(db: Session, user_id: int, *, for_update: bool = Fal
         )
     except domain.UserNotFoundError:
         return {"state": "missing"}
-    fields = {
-        "role", "status", "identity_type", "assistant_cert_status", "ban_reason", "banned_until",
-    }
+    fields = {"role", "status", "identity_type", "ban_reason", "banned_until"}
     return {"state": user.status, **user.model_dump(mode="json", include=fields)}
 
 
@@ -210,38 +206,6 @@ def list_users(
     return repository.list_users(db, page, page_size, keyword, role, status)
 
 
-def apply_assistant_certification(db: Session, user_id: int) -> UserResponse:
-    """申请助教认证：学生声明研究生身份进入待审核（US-20 / Q-07）。"""
-    user = get_by_id(db, user_id)
-    domain.ensure_can_apply(user.role, user.assistant_cert_status)
-    applied = repository.apply_assistant_certification(db, user_id)
-    db.commit()
-    return applied
-
-
-def review_assistant_certification(
-    db: Session, reviewer_id: int, target_user_id: int, action: str, comment: str | None
-) -> UserResponse:
-    """教师审核助教认证：approve 置位能力位，reject 维持拒绝（教师端接口文档 §3）。"""
-    target = get_by_id(db, target_user_id)
-    domain.ensure_can_review(target.identity_type, target.assistant_cert_status)
-    cert_status = (
-        domain.CERT_APPROVED if action == domain.REVIEW_APPROVE else domain.CERT_REJECTED
-    )
-    reviewed = repository.review_assistant_certification(
-        db, target_user_id, cert_status, reviewer_id
-    )
-    db.commit()
-    # 审计留痕：操作者 / 时间 / 对象 / 结果（comment 仅入日志不落库）
-    action_logger.info(
-        "assistant_cert_review reviewer=%s target=%s action=%s comment=%s",
-        reviewer_id, target_user_id, cert_status, comment,
-    )
-    return reviewed
-
-
-def list_assistant_certifications(
-    db: Session, cert_status: str, page: int, page_size: int
-) -> tuple[list[AssistantCertItemResponse], int]:
-    """教师按认证状态分页查看助教认证申请列表。"""
-    return repository.list_assistant_certifications(db, cert_status, page, page_size)
+def declare_postgraduate(db: Session, user_id: int) -> UserResponse:
+    """课程助教申请时声明研究生身份；事务边界由调用方（courses.service）提交。"""
+    return repository.declare_postgraduate(db, user_id)

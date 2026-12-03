@@ -14,7 +14,7 @@ describe("持久审批续接", () => {
         expect(new Headers(init?.headers).get("authorization")).toBe("Bearer user");
         expect(new Headers(init?.headers).get("x-service-token")).toBe("service");
         return Response.json({ code: 200, message: "ok", data: path.endsWith("principal")
-          ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" }
+          ? { user_id: 1, role: "admin", status: "active", identity_type: "undergraduate", assistant_course_ids: [] }
           : { request_id: id, case_id: 1, state: "completed", executed: true,
             case_status: "executed", result: { case_status: "executed", resolution: "hide", executed: true }, expires_at: null,
             agent_run_id: `approval-${id}`, trace_id: "wait" } });
@@ -36,7 +36,7 @@ describe("持久审批续接", () => {
         const path = new URL(String(url)).pathname;
         paths.push(path);
         if (path.endsWith("principal")) return Response.json({ code: 200, message: "ok", data: {
-          user_id: 1, role, status: "active", identity_type: "undergraduate", assistant_cert_status: "none",
+          user_id: 1, role, status: "active", identity_type: "undergraduate", assistant_course_ids: [],
         } });
         return Response.json({ code: status, message: "private-upstream-credential", data: status === 200 ? {
           request_id: id, case_id: 1, state: "completed", executed: true, case_status: "executed",

@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 from app.modules.identity import domain
 from app.modules.identity.models import User, UserStatusAudit
 from app.modules.identity.schemas import (
-    AssistantCertItemResponse,
     ReputationRankItemInternal,
     UserAuthInternal,
     UserResponse,
@@ -197,54 +196,12 @@ def list_users(
     return [_to_response(u) for u in users], total
 
 
-def apply_assistant_certification(db: Session, user_id: int) -> UserResponse:
-    """申请助教认证：声明研究生身份并置为待审核（申请即声明，教师审核把关）。"""
+def declare_postgraduate(db: Session, user_id: int) -> UserResponse:
+    """申请课程助教即声明研究生身份（幂等，不改变角色与账号状态）。"""
     user = db.get(User, user_id)
     if user is None:
         raise domain.UserNotFoundError()
-    user.identity_type = domain.IDENTITY_POSTGRADUATE
-    user.assistant_cert_status = domain.CERT_PENDING
-    user.assistant_cert_applied_at = datetime.now()
-    db.flush()
+    if user.identity_type != domain.IDENTITY_POSTGRADUATE:
+        user.identity_type = domain.IDENTITY_POSTGRADUATE
+        db.flush()
     return _to_response(user)
-
-
-def review_assistant_certification(
-    db: Session, user_id: int, cert_status: str, reviewer_id: int
-) -> UserResponse:
-    """审核助教认证：approve/reject 落状态并留操作者与时间。"""
-    user = db.get(User, user_id)
-    if user is None:
-        raise domain.UserNotFoundError()
-    user.assistant_cert_status = cert_status
-    user.assistant_cert_reviewed_by = reviewer_id
-    user.assistant_cert_reviewed_at = datetime.now()
-    db.flush()
-    return _to_response(user)
-
-
-def list_assistant_certifications(
-    db: Session, cert_status: str, page: int, page_size: int
-) -> tuple[list[AssistantCertItemResponse], int]:
-    """按认证状态分页列出研究生申请（不含证件等隐私原文）。"""
-    offset = (page - 1) * page_size
-    query = db.query(User).filter(
-        User.identity_type == domain.IDENTITY_POSTGRADUATE,
-        User.assistant_cert_status == cert_status,
-    )
-    total = query.count()
-    users = (
-        query.order_by(User.assistant_cert_applied_at.desc())
-        .offset(offset)
-        .limit(page_size)
-        .all()
-    )
-    return [
-        AssistantCertItemResponse(
-            user_id=u.id,
-            username=u.username,
-            certification_status=u.assistant_cert_status,
-            applied_at=u.assistant_cert_applied_at,
-        )
-        for u in users
-    ], total

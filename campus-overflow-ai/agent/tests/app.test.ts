@@ -17,7 +17,7 @@ const createClient = (): UserInternalClient => chatStreamStub().apply({
   audit: auditStub(1),
   resolvePrincipal: async () => Object.freeze({
     user_id: 1, role: "student", status: "active",
-    identity_type: "undergraduate", assistant_cert_status: "none",
+    identity_type: "undergraduate", assistant_course_ids: [],
   }),
   searchCourses: async () => [], searchQuestions: async () => [], fetchTags: async () => [],
   fetchModerationTarget: async () => { throw new Error("本用例不应读取正文"); },

@@ -9,7 +9,7 @@ afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 const principal = (id: number) => ({
   user_id: id, role: "student", status: "active",
-  identity_type: "undergraduate", assistant_cert_status: "none",
+  identity_type: "undergraduate", assistant_course_ids: [],
 });
 const envelope = (data: unknown) => Response.json({ code: 200, data, message: "ok" });
 const tagsPlan = { steps: [{ stepId: "s1", objective: "读取词表", toolName: "fetchTags", args: { limit: 100 } }] };

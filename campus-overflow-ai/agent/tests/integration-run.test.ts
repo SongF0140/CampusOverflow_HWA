@@ -90,7 +90,7 @@ const server = http.createServer((request, response) => {
       if (behavior.principal !== undefined) return json(behavior.principal, failEnvelope(behavior.principal));
       return json(200, okEnvelope({
         user_id: 3, role: "student", status: "active",
-        identity_type: "undergraduate", assistant_cert_status: "none",
+        identity_type: "undergraduate", assistant_course_ids: [],
       }));
     }
     if (request.method === "POST" && path === "/internal/agent/user/runs") {

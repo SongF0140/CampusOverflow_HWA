@@ -6,7 +6,7 @@ import { registerSessionRoutes } from "../src/routes/sessions.js";
 const setup = () => {
   const app = new Hono<AgentEnvironment>();
   app.use("*", async (c, next) => {
-    c.set("principal", { user_id: 7, role: "student", status: "active", identity_type: "undergraduate", assistant_cert_status: "none" });
+    c.set("principal", { user_id: 7, role: "student", status: "active", identity_type: "undergraduate", assistant_course_ids: [] });
     await next();
   });
   registerSessionRoutes(app);

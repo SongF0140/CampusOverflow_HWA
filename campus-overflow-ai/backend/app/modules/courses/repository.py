@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.modules.courses import domain
 from app.modules.courses.models import (
     Course,
+    CourseAssistant,
     CourseKnowledgeNode,
     CourseMember,
     TeacherWeeklyReport,
@@ -348,3 +349,117 @@ def list_knowledge_tree_courses(db: Session) -> list[tuple[int, int]]:
         .all()
     )
     return [(course_id, teacher_id) for course_id, teacher_id in rows]
+
+
+# ---------- 课程级助教（R-005） ----------
+
+
+def get_assistant_relation(
+    db: Session, course_id: int, user_id: int
+) -> CourseAssistant | None:
+    """按课程与用户取助教关系，不存在返回 None。"""
+    return (
+        db.query(CourseAssistant)
+        .filter(
+            CourseAssistant.course_id == course_id,
+            CourseAssistant.user_id == user_id,
+        )
+        .first()
+    )
+
+
+def upsert_assistant_application(db: Session, course_id: int, user_id: int) -> None:
+    """创建或重申申请：已有记录（大概率 rejected）回到 pending 并刷新申请时间。"""
+    relation = get_assistant_relation(db, course_id, user_id)
+    if relation is None:
+        db.add(
+            CourseAssistant(
+                course_id=course_id,
+                user_id=user_id,
+                status=domain.ASSISTANT_PENDING,
+                applied_at=datetime.now(),
+            )
+        )
+    else:
+        relation.status = domain.ASSISTANT_PENDING
+        relation.applied_at = datetime.now()
+        relation.reviewed_by = None
+        relation.reviewed_at = None
+    db.flush()
+
+
+def review_assistant_relation(
+    db: Session, course_id: int, user_id: int, status: str, reviewer_id: int
+) -> None:
+    """写入审核结果与操作者、时间；关系不存在视为状态异常。"""
+    relation = get_assistant_relation(db, course_id, user_id)
+    if relation is None:
+        raise domain.AssistantReviewStateError()
+    relation.status = status
+    relation.reviewed_by = reviewer_id
+    relation.reviewed_at = datetime.now()
+    db.flush()
+
+
+def list_assistant_applications_by_user(
+    db: Session, user_id: int
+) -> list[tuple[CourseAssistant, str]]:
+    """学生本人的全部课程助教申请，附课程名，按课程 ID 升序。"""
+    rows = (
+        db.query(CourseAssistant, Course.name)
+        .join(Course, Course.id == CourseAssistant.course_id)
+        .filter(CourseAssistant.user_id == user_id)
+        .order_by(CourseAssistant.course_id.asc())
+        .all()
+    )
+    return [(relation, name) for relation, name in rows]
+
+
+def list_assistant_inbox(
+    db: Session, teacher_id: int | None, status: str, page: int, page_size: int,
+) -> tuple[list[tuple[CourseAssistant, str]], int]:
+    """教师收件箱：teacher_id 为空表示管理员查看全部课程。"""
+    query = (
+        db.query(CourseAssistant, Course.name)
+        .join(Course, Course.id == CourseAssistant.course_id)
+        .filter(CourseAssistant.status == status)
+    )
+    if teacher_id is not None:
+        query = query.filter(Course.teacher_id == teacher_id)
+    total = query.count()
+    offset = (page - 1) * page_size
+    rows = (
+        query.order_by(CourseAssistant.applied_at.desc(), CourseAssistant.id.desc())
+        .offset(offset)
+        .limit(page_size)
+        .all()
+    )
+    return [(relation, name) for relation, name in rows], total
+
+
+def approved_course_ids(db: Session, user_id: int) -> list[int]:
+    """用户已获批的课程 ID 列表（助教能力范围与前端入口判定）。"""
+    rows = (
+        db.query(CourseAssistant.course_id)
+        .filter(
+            CourseAssistant.user_id == user_id,
+            CourseAssistant.status == domain.ASSISTANT_APPROVED,
+        )
+        .order_by(CourseAssistant.course_id.asc())
+        .all()
+    )
+    return [course_id for (course_id,) in rows]
+
+
+def is_approved_assistant(db: Session, course_id: int, user_id: int) -> bool:
+    """该用户在该课程是否已有 approved 助教关系。"""
+    return (
+        db.query(CourseAssistant.id)
+        .filter(
+            CourseAssistant.course_id == course_id,
+            CourseAssistant.user_id == user_id,
+            CourseAssistant.status == domain.ASSISTANT_APPROVED,
+        )
+        .first()
+        is not None
+    )

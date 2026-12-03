@@ -4,10 +4,7 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.core.permissions import (
-    get_current_user,
-    require_graduate_assistant,
-)
+from app.core.permissions import get_current_user
 from app.core.response import ok
 from app.db.session import get_db
 from app.modules.qa import domain, service
@@ -133,11 +130,14 @@ def delete_answer(
 def recommend_answer(
     answer_id: int,
     req: RecommendRequest,
-    current_user=Depends(require_graduate_assistant),
+    current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> dict:
-    """助教推荐标记（US-20/E-13）：仅展示标记，不改问题状态与采纳权。"""
-    return ok(service.recommend_answer(db, answer_id, req.recommended), "已更新")
+    """助教推荐标记（US-20/E-13）：按回答所属课程的 approved 助教关系校验（R-005）。"""
+    return ok(
+        service.recommend_answer(db, current_user.id, answer_id, req.recommended),
+        "已更新",
+    )
 
 
 @answers_router.post("/answers/{answer_id}/certify")

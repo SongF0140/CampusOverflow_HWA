@@ -16,6 +16,16 @@ def test_case_updated_default_migration(tmp_path, monkeypatch):
             )
         )
         connection.execute(text("INSERT INTO moderation_cases VALUES (1, CURRENT_TIMESTAMP, NULL)"))
+        # t25_course_assistant 会批量重建 users 并引用 courses；给出最小基线供 upgrade head
+        connection.execute(text(
+            "CREATE TABLE users ("
+            "id INTEGER PRIMARY KEY, "
+            "assistant_cert_status VARCHAR(20) NOT NULL DEFAULT 'none', "
+            "assistant_cert_applied_at DATETIME, "
+            "assistant_cert_reviewed_by INTEGER, "
+            "assistant_cert_reviewed_at DATETIME)"
+        ))
+        connection.execute(text("CREATE TABLE courses (id INTEGER PRIMARY KEY)"))
     monkeypatch.setattr(settings, "database_url", url)
     config = Config("alembic.ini")
     command.stamp(config, "wf03b_system_approvals")

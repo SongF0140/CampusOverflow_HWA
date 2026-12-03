@@ -35,7 +35,7 @@ function fixture(first: unknown, output: unknown = suggestions) {
   const client: UserInternalClient = {
     audit: auditStub(),
     resolvePrincipal: vi.fn().mockResolvedValue(Object.freeze({ user_id: 3, role: "teacher", status: "active",
-      identity_type: "postgraduate", assistant_cert_status: "none" })),
+      identity_type: "postgraduate", assistant_course_ids: [] })),
     searchCourses: vi.fn().mockResolvedValue([]),
     searchQuestions: vi.fn().mockResolvedValue([]),
     fetchTags: vi.fn().mockResolvedValue([]),

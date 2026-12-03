@@ -6,6 +6,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     String,
     Text,
@@ -57,6 +58,39 @@ class CourseMember(Base):
     joined_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), nullable=False
     )
+
+
+class CourseAssistant(Base):
+    """课程级助教关系（R-005）：学生为某门课程申请，课程负责教师审核。
+
+    助教能力只对 approved 的课程生效；同一用户同一课程仅一条记录，
+    驳回后重新申请复用该行并回到 pending。
+    """
+
+    __tablename__ = "course_assistants"
+    __table_args__ = (
+        UniqueConstraint("course_id", "user_id", name="uq_course_assistant_user"),
+        Index("ix_course_assistants_course_status", "course_id", "status"),
+        Index("ix_course_assistants_user_status", "user_id", "status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    course_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("courses.id"), nullable=False
+    )
+    user_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("users.id"), nullable=False
+    )
+    # 状态：pending 待审核 / approved 通过 / rejected 驳回（courses/domain 常量）
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    applied_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), nullable=False
+    )
+    # 审核留痕：操作者与时间；未审核时为 NULL
+    reviewed_by: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("users.id"), nullable=True
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class CourseKnowledgeNode(Base):

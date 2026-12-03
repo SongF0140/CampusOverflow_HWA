@@ -427,12 +427,14 @@ def prepare_answer_acceptance(
     )
 
 
-def recommend_answer(db: Session, answer_id: int, recommended: bool) -> dict:
-    """助教推荐标记（US-20/E-13）：能力位由 require_graduate_assistant 在路由层把关。"""
+def recommend_answer(db: Session, user_id: int, answer_id: int, recommended: bool) -> dict:
+    """助教推荐标记（US-20/E-13）：需回答所属课程存在 approved 助教关系（R-005）。"""
     answer = repository.get_answer_by_id(db, answer_id)
     if answer is None or not domain.is_visible(answer.deleted_at, answer.is_hidden):
         raise domain.AnswerNotFoundError()
-    _ensure_question_visible(db, answer.question_id)
+    question = _ensure_question_visible(db, answer.question_id)
+    if not courses_service.is_course_assistant(db, user_id, question.course_id):
+        raise courses_domain.AssistantCourseDeniedError()
     repository.set_recommend_flag(db, answer_id, recommended)
     db.commit()
     return {"answer_id": answer.id, "recommended_by_assistant": recommended}
@@ -454,8 +456,8 @@ def get_certified_answer_link(db: Session, answer_id: int) -> dict:
 def certify_answer(db: Session, user_id: int, answer_id: int, certified: bool) -> dict:
     """学生优质回答认证：负责教师或有效助教；两种来源互不覆盖。"""
     actor = identity_service.get_by_id(db, user_id)
-    is_assistant = identity_domain.is_graduate_assistant(
-        actor.role, actor.identity_type, actor.assistant_cert_status,
+    is_assistant = identity_domain.is_postgraduate_student(
+        actor.role, actor.identity_type,
     )
     if actor.status != "active" or (actor.role not in {"teacher", "admin"} and not is_assistant):
         raise domain.CertifyDeniedError("仅负责教师或有效助教可认证")
@@ -468,6 +470,8 @@ def certify_answer(db: Session, user_id: int, answer_id: int, certified: bool) -
     course = courses_service.get_course(db, question.course_id)
     if course is None:
         raise courses_domain.CourseNotFoundError()
+    if is_assistant and not courses_service.is_course_assistant(db, user_id, question.course_id):
+        raise domain.CertifyDeniedError("未获得该课程的助教认证")
     if not is_assistant and actor.role != "admin":
         domain.ensure_can_certify(course.teacher_id, user_id)
     if certified and identity_service.get_by_id(db, answer.author_id).role != "student":

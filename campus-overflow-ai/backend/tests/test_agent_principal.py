@@ -11,6 +11,7 @@ from app.core.config import settings
 from app.core.permissions import get_current_user
 from app.core.security import create_access_token
 from app.main import app
+from app.modules.courses.models import Course, CourseAssistant
 from app.modules.identity.models import User
 
 ENDPOINT = "/internal/agent/principal"
@@ -53,7 +54,7 @@ def test_returns_only_current_principal_fields(
     assert response.json()["code"] == 200
     assert response.json()["data"] == {
         "user_id": user.id, "role": role, "status": "active",
-        "identity_type": "undergraduate", "assistant_cert_status": "none",
+        "identity_type": "undergraduate", "assistant_course_ids": [],
     }
     assert response.headers["X-Trace-Id"] == "trace-principal-001"
     assert "private" not in response.text
@@ -108,14 +109,17 @@ def test_invalid_user_credential_never_falls_back_to_service_identity(
     assert response.json()["data"] is None
 
 
-def test_role_and_assistant_fields_come_from_database(
+def test_role_and_assistant_courses_come_from_database(
     client: TestClient, db_session: Session,
 ) -> None:
     user = create_user(db_session, "admin")
     headers = credentials(user)
+    course = Course(name="身份契约课程", code="PRINCIPAL", teacher_id=user.id)
+    db_session.add(course)
+    db_session.flush()
+    db_session.add(CourseAssistant(course_id=course.id, user_id=user.id, status="approved"))
     user.role = "student"
     user.identity_type = "postgraduate"
-    user.assistant_cert_status = "approved"
     db_session.commit()
 
     response = client.get(ENDPOINT, headers=headers)
@@ -123,7 +127,7 @@ def test_role_and_assistant_fields_come_from_database(
     assert response.status_code == 200
     assert response.json()["data"] == {
         "user_id": user.id, "role": "student", "status": "active",
-        "identity_type": "postgraduate", "assistant_cert_status": "approved",
+        "identity_type": "postgraduate", "assistant_course_ids": [course.id],
     }
 
 
@@ -192,7 +196,7 @@ def test_openapi_declares_success_envelope_and_minimal_principal(client: TestCli
     assert envelope["properties"]["code"]["const"] == 200
     principal_ref = envelope["properties"]["data"]["$ref"]
     principal = schemas[principal_ref.rsplit("/", 1)[-1]]
-    fields = {"user_id", "role", "status", "identity_type", "assistant_cert_status"}
+    fields = {"user_id", "role", "status", "identity_type", "assistant_course_ids"}
     assert set(principal["properties"]) == fields
     assert set(principal["required"]) == fields
 

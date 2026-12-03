@@ -222,3 +222,34 @@ class KnowledgeTreeCourseItem(BaseModel):
 
     course_id: int
     teacher_id: int
+
+
+# ---------- 课程级助教（R-005） ----------
+
+
+class AssistantApplicationResponse(BaseModel):
+    """学生本人的课程助教申请（按课程展示状态）。"""
+
+    course_id: int
+    course_name: str
+    status: str
+    applied_at: datetime
+    reviewed_at: datetime | None = None
+
+
+class AssistantInboxItemResponse(BaseModel):
+    """教师收件箱中的课程助教申请。"""
+
+    course_id: int
+    course_name: str
+    user_id: int
+    username: str
+    status: str
+    applied_at: datetime
+
+
+class AssistantReviewRequest(BaseModel):
+    """教师审核课程助教申请；comment 仅写审计日志。"""
+
+    action: str = Field(..., pattern="^(approve|reject)$", description="approve/reject")
+    comment: str | None = Field(None, max_length=200, description="审核意见（仅审计）")

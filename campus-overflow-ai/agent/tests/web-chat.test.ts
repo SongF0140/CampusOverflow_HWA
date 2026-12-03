@@ -26,7 +26,7 @@ const fixture = (text: string) => {
   });
   const model = new MockLanguageModelV4({ doGenerate: generate, doStream: stream });
   const client = chatStreamStub().apply({ audit: auditStub(1), resolvePrincipal: vi.fn().mockResolvedValue({ user_id: 1, role: "student", status: "active",
-    identity_type: "undergraduate", assistant_cert_status: "none" }) }) as unknown as UserInternalClient;
+    identity_type: "undergraduate", assistant_course_ids: [] }) }) as unknown as UserInternalClient;
   const app = createApp({ getModel: () => model, createClient: () => client, webTools: {
     config: { enabled: true, browserEnabled: true, apiKey: "CANARY_SERVICE_KEY_NOT_MODEL_DATA" },
     search: async () => { order.push("search"); return [source]; },
