@@ -1,6 +1,7 @@
 // BFF 业务转发：/api/backend/api/** → FastAPI :8000（T-01 起提供，二阶段注入登录态与 trace id）
 import type { BackendLoginResult } from "@/shared/types/auth";
 import { gatewayError } from "@/shared/utils/bff-gateway";
+import { invalidateServerMe } from "@/shared/utils/server-me-cache";
 import { tokenCookieName } from "@/shared/utils/token-cookie";
 
 export const dynamic = "force-dynamic";
@@ -103,6 +104,9 @@ async function proxy(
 
   // 退出登录：后端 JWT 无状态，无对应接口，由 BFF 清 Cookie 即可（幂等）
   if (route === "api/auth/logout") {
+    // 同时按当前 Token 失效服务端身份缓存，避免登出后仍用旧身份渲染外壳
+    const { token } = readToken(request);
+    if (token) invalidateServerMe(token);
     return Response.json(
       { code: 200, data: null, message: "已退出登录" },
       { headers: { "set-cookie": clearCookie(tokenCookieName(request.url)) } },

@@ -46,6 +46,13 @@ RED 证据：实现前先跑测试，3 项失败——伪造 `student` Token 访
 - 失效策略：重新登录会换新 Token（新 key）；登出清 Cookie 后旧 key 不可达且随 TTL 淘汰；角色/封禁变更最迟 10s 反映到页面外壳，真实数据请求仍由 FastAPI 逐次鉴权。
 - 验证：`npm test -- src/shared/utils/server-auth.test.ts` 9 passed（新增 5 项：缓存命中、不同 Token 隔离、TTL 过期重验、失败不缓存、并发去重）；`npm run lint` / `npx tsc --noEmit` 通过。
 
+### 审查修复
+
+- #1 端口兜底收紧：`pickToken` 改为仅在「同前缀候选恰好 1 个」时兜底，多端并行出现多个候选时按未登录处理，避免 `/auth/login` 按另一端身份跳转。
+- #2 登出显式失效：缓存抽到无框架依赖的 `server-me-cache.ts`；新增 `invalidateServerMe(token)`，BFF `api/auth/logout` 按当前 Token 删除单条，不影响同进程其他用户。
+- #3 未改：TTL 仍固定 10s，与后端 `principal_cache_ttl_seconds` 同口径；如需环境调优再引入 `SERVER_ME_CACHE_TTL_MS`。
+- 验证：`npm test -- server-auth route.test guard access-policy proxy admin/layout teacher/layout` 7 files / 59 passed；`npm run lint` / `npx tsc --noEmit` 通过。
+
 ## 决策说明
 
 - 角色判定放在服务端 layout，而不是边缘 `fetch` 后端：layout 在服务端运行时天然可读 HttpOnly Cookie 并复用后端真值，避免给每个静态/公开请求增加边缘往返；边缘只保留「有无 Cookie」的廉价前置判断。

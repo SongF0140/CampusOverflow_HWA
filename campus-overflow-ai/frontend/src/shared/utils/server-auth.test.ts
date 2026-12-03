@@ -15,7 +15,8 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
-import { clearServerMeCache, getServerMe } from "./server-auth";
+import { getServerMe } from "./server-auth";
+import { clearServerMeCache, invalidateServerMe } from "./server-me-cache";
 
 const fetchMock = vi.fn();
 
@@ -135,5 +136,41 @@ describe("getServerMe 短 TTL 缓存", () => {
 
     expect(first).toEqual(second);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("端口兜底与显式失效", () => {
+  it("当前端口 Cookie 缺失且存在多个端口的 Token 时不兜底，按未登录处理", async () => {
+    mocks.cookieList = [
+      { name: "co_token_3010", value: "teacher-token" },
+      { name: "co_token_3020", value: "admin-token" },
+    ];
+
+    await expect(getServerMe()).resolves.toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("仅有唯一 Token 候选时允许兜底（生产单端）", async () => {
+    mocks.cookieList = [{ name: "co_token_8443", value: "only-token" }];
+    fetchMock.mockResolvedValue(okUser({ id: 1, role: "admin" }));
+
+    await expect(getServerMe()).resolves.toEqual({ id: 1, role: "admin" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "http://localhost:8000/api/users/me",
+      expect.objectContaining({
+        headers: expect.objectContaining({ authorization: "Bearer only-token" }),
+      }),
+    );
+  });
+
+  it("invalidateServerMe 按 Token 失效，下次重新校验", async () => {
+    mocks.cookieList = [{ name: "co_token_3000", value: "token" }];
+    fetchMock.mockResolvedValue(okUser({ id: 7, role: "student" }));
+
+    await getServerMe();
+    invalidateServerMe("token");
+    await getServerMe();
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

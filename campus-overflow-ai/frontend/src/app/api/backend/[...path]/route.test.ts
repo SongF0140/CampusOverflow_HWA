@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+const cacheMocks = vi.hoisted(() => ({ invalidateServerMe: vi.fn() }));
+
+vi.mock("@/shared/utils/server-me-cache", () => ({
+  invalidateServerMe: cacheMocks.invalidateServerMe,
+}));
+
 import { POST } from "./route";
 
 // 测试密码：运行时生成（避免源码硬编码凭据）
@@ -8,6 +14,7 @@ const TEST_PASSWORD = `Aa1!${crypto.randomUUID().slice(0, 8)}`;
 const context = (path: string[]) => ({ params: Promise.resolve({ path }) });
 
 afterEach(() => {
+  cacheMocks.invalidateServerMe.mockClear();
   vi.unstubAllGlobals();
 });
 
@@ -54,6 +61,22 @@ describe("BFF /api/backend/**", () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(response.headers.get("set-cookie") ?? "").toContain("Max-Age=0");
     expect((await response.json()).code).toBe(200);
+  });
+
+  it("退出登录按当前 Token 失效服务端身份缓存", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await POST(
+      new Request("http://localhost:3000/api/backend/api/auth/logout", {
+        method: "POST",
+        headers: { cookie: "co_token_3000=logout-token" },
+      }),
+      context(["api", "auth", "logout"]),
+    );
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(cacheMocks.invalidateServerMe).toHaveBeenCalledWith("logout-token");
   });
 
   it("已登录请求自动注入 Authorization，并透传 x-trace-id", async () => {
