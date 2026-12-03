@@ -116,7 +116,7 @@ describe("BFF /api/agent/**", () => {
     }
   });
 
-  it.each([400, 401, 403, 500])("保留 JSON 错误响应及状态 %s", async (status) => {
+  it.each([400, 401, 403])("保留 4xx JSON 错误响应及状态 %s", async (status) => {
     const payload = { code: status, data: null, message: "请求失败" };
     const upstream = Response.json(payload, { status });
     vi.stubGlobal("fetch", vi.fn(async () => upstream));
@@ -131,6 +131,52 @@ describe("BFF /api/agent/**", () => {
     expect(response.headers.get("cache-control")).toBeNull();
     expect(response.headers.get("x-accel-buffering")).toBeNull();
     expect(await response.json()).toEqual(payload);
+  });
+
+  it("上游 500 不透传堆栈与内部字段，转为统一网关错误", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      Response.json(
+        { code: 500, message: "TypeError at /app/src/private.ts", stack: "private-host", secret: "hidden" },
+        { status: 500 },
+      ),
+    ));
+
+    const response = await GET(
+      new Request("http://localhost:3000/api/agent/agent/runs/1"),
+      context(["agent", "runs", "1"]),
+    );
+
+    expect(response.status).toBe(502);
+    const body = await response.json();
+    expect(body).toEqual({ code: 502, data: null, message: "上游服务暂不可用，请稍后重试" });
+    expect(JSON.stringify(body)).not.toContain("private.ts");
+    expect(JSON.stringify(body)).not.toContain("private-host");
+    expect(response.headers.get("x-trace-id")).toBeTruthy();
+    expect(response.headers.get("retry-after")).toBe("5");
+    expect(errorSpy).toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("上游 503 保留状态码但正文脱敏", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.stubGlobal("fetch", vi.fn(async () =>
+      new Response("<html>upstream http://private:9000 secret=hidden</html>", {
+        status: 503,
+        headers: { "content-type": "text/html" },
+      }),
+    ));
+
+    const response = await GET(
+      new Request("http://localhost:3000/api/agent/agent/health"),
+      context(["agent", "health"]),
+    );
+
+    expect(response.status).toBe(503);
+    const body = await response.json();
+    expect(body).toEqual({ code: 503, data: null, message: "上游服务暂不可用，请稍后重试" });
+    expect(JSON.stringify(body)).not.toContain("private:9000");
+    errorSpy.mockRestore();
   });
 
   it("保留 204 空响应体并沿用缺省 content-type", async () => {

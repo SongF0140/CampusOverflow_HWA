@@ -1,5 +1,6 @@
 // BFF 业务转发：/api/backend/api/** → FastAPI :8000（T-01 起提供，二阶段注入登录态与 trace id）
 import type { BackendLoginResult } from "@/shared/types/auth";
+import { gatewayError } from "@/shared/utils/bff-gateway";
 import { tokenCookieName } from "@/shared/utils/token-cookie";
 
 export const dynamic = "force-dynamic";
@@ -40,17 +41,7 @@ function isAllowedPath(path: string[]): boolean {
   });
 }
 
-/** 网关错误：统一结构、带 trace 与重试提示，不暴露上游地址或异常细节。 */
-function gatewayError(status: 502 | 503 | 504, traceId: string): Response {
-  return Response.json(
-    {
-      code: status,
-      data: null,
-      message: status === 504 ? "上游服务响应超时，请稍后重试" : "上游服务暂不可用，请稍后重试",
-    },
-    { status, headers: { "x-trace-id": traceId, "retry-after": "5" } },
-  );
-}
+/** 网关错误统一由 shared 提供，Agent BFF 复用同一脱敏响应。 */
 
 interface TokenReadResult {
   token: string | null;

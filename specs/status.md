@@ -42,6 +42,7 @@
 - 2026-12-02 合并后回归修复：教师指标卡在渲染组件内过滤；管理菜单测试不再锁精确数量；`agent_audit_failed` 的 `detail` 统一经 `buildSummary` 脱敏。前端 607 项、Agent 855 项测试通过。决策见 ADR-018。
 - 2026-12-03 助教能力按课程收口（R-005 / ADR-019）：新增 `course_assistants` 与课程申请/收件箱/审核接口；认证与推荐按回答所属课程校验；删除 users 账号级助教字段（MySQL 已迁移）；前端入口按获批课程；内部 principal 改 `assistant_course_ids`。合并远端后复验：后端全量 939 passed / 34 skipped、前端 637 项、Agent 867 项通过，迁移单头 `t25_course_assistant`；见 `docs/审查记录/助教能力按课程收口/README.md`。
 - 2026-12-03 生产服务 token 门禁 + BFF 前缀白名单：生产态拒绝默认/过短 `agent_service_token`，治理开启时要求独立执行器凭证；BFF 仅放行 `api` 首段并拦截路径穿越；部署示例补强凭证说明。证据见 `docs/审查记录/生产门禁与BFF前缀白名单/README.md`。
+- 2026-12-03 Agent BFF 上游 5xx 脱敏：`gatewayError` 抽到 `src/shared/utils/bff-gateway.ts` 供业务 BFF 与 Agent BFF 共用；Agent 上游 5xx 取消响应流并返回统一错误，503 保留状态，其余归 502。证据见 `docs/审查记录/AgentBFF-5xx脱敏/README.md`。
 
 ## 未完成
 
