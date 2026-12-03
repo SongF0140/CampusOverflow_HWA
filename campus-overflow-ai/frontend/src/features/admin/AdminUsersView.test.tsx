@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -118,6 +118,40 @@ describe("AdminUsersView", () => {
     // 未命中：空态提示
     fireEvent.change(screen.getByLabelText("搜索用户"), { target: { value: "不存在的人" } });
     expect(await screen.findByText("未找到匹配用户")).toBeTruthy();
+  });
+
+  it("搜索输入 300ms 防抖：连续输入只在停止后请求一次", async () => {
+    vi.useFakeTimers();
+    try {
+      render(<AdminUsersView />);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      const before = mocks.listUsers.mock.calls.length;
+      const input = screen.getByLabelText("搜索用户");
+
+      fireEvent.change(input, { target: { value: "小" } });
+      fireEvent.change(input, { target: { value: "小明" } });
+      fireEvent.change(input, { target: { value: "小明明" } });
+      expect(mocks.listUsers.mock.calls.length).toBe(before);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(299);
+      });
+      expect(mocks.listUsers.mock.calls.length).toBe(before);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(mocks.listUsers).toHaveBeenLastCalledWith({
+        page: 1,
+        page_size: 10,
+        keyword: "小明明",
+      });
+      expect(mocks.listUsers.mock.calls.length).toBe(before + 1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("角色与状态传服务端并取交集", async () => {

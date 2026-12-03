@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { banUser, listUsers, unbanUser } from "@/api/users";
 import {
@@ -49,6 +49,8 @@ export function AdminUsersView() {
   const [page, setPage] = useState(1);
   const [reloadToken, setReloadToken] = useState(0);
   const [keyword, setKeyword] = useState("");
+  // 搜索防抖：连续输入只在停止 300ms 后请求一次，避免逐键打服务端
+  const [debouncedKeyword, setDebouncedKeyword] = useState("");
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [banTarget, setBanTarget] = useState<AdminUserRow | null>(null);
@@ -57,13 +59,18 @@ export function AdminUsersView() {
   const [isUnbanning, setIsUnbanning] = useState(false);
   const [toast, setToast] = useState<{ tone: ToastTone; message: string } | null>(null);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedKeyword(keyword), 300);
+    return () => window.clearTimeout(timer);
+  }, [keyword]);
+
   const listState = useAsyncData(
     () => listUsers({ page, page_size: PAGE_SIZE,
-      ...(keyword.trim() ? { keyword: keyword.trim() } : {}),
+      ...(debouncedKeyword.trim() ? { keyword: debouncedKeyword.trim() } : {}),
       ...(roleFilter !== "all" ? { role: roleFilter } : {}),
       ...(statusFilter !== "all" ? { status: statusFilter } : {}),
     }),
-    [page, reloadToken, keyword, roleFilter, statusFilter],
+    [page, reloadToken, debouncedKeyword, roleFilter, statusFilter],
   );
   const rawItems = listState.data?.items;
   const users: AdminUserRow[] = rawItems ?? [];
@@ -142,11 +149,11 @@ export function AdminUsersView() {
         <ErrorState message={listState.error} onRetry={listState.reload} />
       ) : null}
 
-      {isReady && users.length === 0 && !keyword.trim() && roleFilter === "all" && statusFilter === "all" ? (
+      {isReady && users.length === 0 && !debouncedKeyword.trim() && roleFilter === "all" && statusFilter === "all" ? (
         <EmptyState title="暂无用户" description="平台上还没有注册用户。" />
       ) : null}
 
-      {isReady && users.length === 0 && (keyword.trim() || roleFilter !== "all" || statusFilter !== "all") ? (
+      {isReady && users.length === 0 && (debouncedKeyword.trim() || roleFilter !== "all" || statusFilter !== "all") ? (
         <EmptyState
           title="未找到匹配用户"
           description="换个关键词，或放宽角色/状态筛选条件试试。"
