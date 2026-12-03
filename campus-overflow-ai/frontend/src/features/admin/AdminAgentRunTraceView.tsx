@@ -33,7 +33,7 @@ export function AdminAgentRunTraceView({ agentRunId }: { agentRunId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <nav className="text-[12px] text-ink-subtle" aria-label="面包屑">
-        <Link href="/admin/agent/runs" className="co-focusable hover:text-brand">
+        <Link href="/admin?panel=runs" className="co-focusable hover:text-brand">
           运行记录
         </Link>
         <span className="mx-1.5" aria-hidden="true">/</span>

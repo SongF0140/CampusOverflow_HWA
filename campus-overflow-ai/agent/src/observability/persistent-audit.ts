@@ -34,6 +34,7 @@ export class PersistentRunAudit implements PlanAudit {
   private terminalAttempted = false;
   private revision = 0;
   private sequence = 0;
+  private readonly plans: PlanList[] = [];
   /** 审计事件必须按 sequence 严格递增写入；并行工具调用共享同一串行队列（ADR-010）。 */
   private queue: Promise<unknown> = Promise.resolve();
   constructor(
@@ -88,6 +89,18 @@ export class PersistentRunAudit implements PlanAudit {
     await this.serial(() => this.event({ event_type: "plan", plan_revision: this.revision + 1,
       steps: plan.steps.map((step) => ({ step_id: step.stepId, tool_name: step.toolName })) }));
     this.revision += 1;
+    // 提案只保留结构字段，不保留模型 objective/args，避免用户原文进入共享 Skill。
+    this.plans.push({
+      steps: plan.steps.map(step => ({
+        stepId: step.stepId,
+        objective: "",
+        toolName: step.toolName,
+        args: {},
+      })),
+    });
+  }
+  recordedPlans(): readonly PlanList[] {
+    return this.plans;
   }
   /** 控制事件只记录发生与当时计划版本；引导正文不进入事件表。 */
   async controlEvent(eventType: Extract<AuditEventType,

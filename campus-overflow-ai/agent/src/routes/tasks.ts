@@ -4,15 +4,22 @@ import type { LanguageModel } from "ai";
 import { dispatchTask } from "../tasks/index.js";
 import { runReviewed } from "../loop/reviewed-run.js";
 import { createRunControlGateIfSupported, isRunControlEnabled } from "../loop/run-control-gate.js";
-import { RunStoppedError } from "../loop/abort.js";
+import { RunStoppedError, withUpstreamDeadline } from "../loop/abort.js";
 import { PersistentRunAudit } from "../observability/persistent-audit.js";
 import type { RunContext } from "../observability/run-context.js";
 import { PoolBusyError } from "../orchestrator/scheduler.js";
 import { slotKindForTask } from "../runtime/agent-pool.js";
+import { buildSkillProposal } from "../skills/proposals.js";
 import { TaskTypeSchema } from "../types/index.js";
 import { resolveModel, toErrorResponse, type AgentApp, type AppDependencies } from "./support.js";
 
 const BUSY_MESSAGE = "Agent 服务繁忙，请稍后重试";
+
+const courseIdOf = (input: unknown): number | undefined => {
+  if (!input || typeof input !== "object" || !("courseId" in input)) return undefined;
+  const value = (input as { courseId?: unknown }).courseId;
+  return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : undefined;
+};
 
 type TaskOutcome =
   | { data: unknown }
@@ -78,6 +85,28 @@ export const registerTaskRoutes = (app: AgentApp, deps: AppDependencies): void =
                   toolRegistry: context.tools, audit, feedback, runControl,
                 }) });
               await audit.finish("succeeded");
+              const proposal = buildSkillProposal({
+                taskType: typeParse.data,
+                courseId: courseIdOf(rawBody),
+                sourceRunId: context.run.agentRunId,
+                plans: audit.recordedPlans(),
+              });
+              if (proposal && context.client.createSkillProposal) {
+                try {
+                  await withUpstreamDeadline(
+                    undefined,
+                    signal => context.client.createSkillProposal!(proposal, context.run.traceId, signal),
+                    5_000,
+                  );
+                } catch {
+                  // Skill 沉淀是任务后副作用；失败不回滚或伪装已完成任务失败。
+                  console.error(JSON.stringify({
+                    event: "skill_proposal_failed",
+                    agent_run_id: context.run.agentRunId,
+                    trace_id: context.run.traceId,
+                  }));
+                }
+              }
               return { data };
             } catch (error) {
               return { failure: toErrorResponse(await audit.onFailure(error)), run: context.run };

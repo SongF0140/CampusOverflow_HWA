@@ -128,6 +128,14 @@ def submit_appeal(
 # ---------- 观测与审计（T-16-A，US-18/C-08：管理员查看运行与失败原因） ----------
 
 
+@router.get("/agent/sandboxes")
+def list_agent_sandboxes(
+    admin: UserPrincipal = Depends(require_roles("admin")),
+) -> dict:
+    """管理员：读取隔离沙箱说明，普通用户不能获得具体边界。"""
+    return ok(service_admin.list_agent_sandboxes())
+
+
 @router.get("/agent-runs")
 def list_agent_runs(
     admin: UserPrincipal = Depends(require_roles("admin")),

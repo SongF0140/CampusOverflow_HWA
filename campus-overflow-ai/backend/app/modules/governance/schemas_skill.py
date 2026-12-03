@@ -29,6 +29,12 @@ class SkillCreateRequest(BaseModel):
     content: SkillContent
 
 
+class SkillProposalCreateRequest(SkillCreateRequest):
+    """成功运行生成的待发布提案；source_run_id 用于幂等与运行溯源。"""
+
+    source_run_id: str = Field(..., min_length=1, max_length=64)
+
+
 class SkillUpdateRequest(BaseModel):
     """编辑 skill 与草稿：已发布的版本内容不变，改动写入草稿版本。"""
 

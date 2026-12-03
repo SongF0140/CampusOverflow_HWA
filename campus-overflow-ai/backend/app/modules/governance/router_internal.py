@@ -75,6 +75,7 @@ from app.modules.governance.schemas_scan import (
     PatrolScanHeartbeatRequest,
     PatrolScanProgressRequest,
 )
+from app.modules.governance.schemas_skill import SkillProposalCreateRequest
 from app.modules.qa import service as qa_service
 
 router = APIRouter(prefix="/internal/agent", tags=["Agent 内部接口"])
@@ -267,6 +268,15 @@ def list_workflow_skills(
         db, task_type=task_type, course_id=course_id
     )
     return ok({"items": items})
+
+
+@router.post("/skills/proposals")
+def create_skill_proposal(
+    req: SkillProposalCreateRequest, db: DbSession, trace_id: ServiceAuth,
+) -> dict:
+    """成功运行生成待发布 skill 草稿；服务级入口，AI 不能发布。"""
+    skill = service_skill.create_skill_proposal(db, req, trace_id)
+    return ok(skill.model_dump(mode="json"), "skill 草稿提案已创建")
 
 
 @router.get("/skills/{skill_id}/versions/{version}")
