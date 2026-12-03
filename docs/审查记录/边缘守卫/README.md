@@ -40,10 +40,16 @@
 
 RED 证据：实现前先跑测试，3 项失败——伪造 `student` Token 访问 `/admin` 仍被边缘判 `403`；带任意 Cookie 访问 `/me` 被判未登录；登录页仍按 JWT 跳首页。`access-policy` / `server-auth` 模块不存在导致 2 个测试文件无法解析。
 
+## 后续（模块 7）：服务端身份短 TTL 缓存
+
+- `server-auth.ts` 对成功身份按 Token 缓存 10s（与后端 `principal_cache_ttl_seconds` 同口径），容量上限 2048、LRU 淘汰；同一 Token 并发未命中复用同一次后端请求；401/超时等失败不写缓存。
+- 失效策略：重新登录会换新 Token（新 key）；登出清 Cookie 后旧 key 不可达且随 TTL 淘汰；角色/封禁变更最迟 10s 反映到页面外壳，真实数据请求仍由 FastAPI 逐次鉴权。
+- 验证：`npm test -- src/shared/utils/server-auth.test.ts` 9 passed（新增 5 项：缓存命中、不同 Token 隔离、TTL 过期重验、失败不缓存、并发去重）；`npm run lint` / `npx tsc --noEmit` 通过。
+
 ## 决策说明
 
 - 角色判定放在服务端 layout，而不是边缘 `fetch` 后端：layout 在服务端运行时天然可读 HttpOnly Cookie 并复用后端真值，避免给每个静态/公开请求增加边缘往返；边缘只保留「有无 Cookie」的廉价前置判断。
 - 服务端验签失败统一按未登录处理（跳登录页），不返回 `403`：过期/损坏 Cookie 与伪造 Cookie 在服务端表现一致，跳登录不会泄露「该账号存在但角色不符」。
 - 管理员在教师域仍由服务端直接 `/403`，助教范围继续由 `TeacherGuard` 依据 `assistant_course_ids` 与路径细分——避免 layout 读取无法获得的 pathname。
 - 登录/注册页的已登录跳转保留原有 UX，但改用 `/api/users/me` 验签身份，不再信任 Cookie 里的 payload。
-- 遗留：服务端 layout 每次渲染会额外请求一次后端 `/api/users/me`，未加短 TTL 缓存；若后续页面往返成为瓶颈，可在服务端按 Cookie 值做短 TTL 缓存（需先补缓存失效策略）。
+- 已闭环（模块 7）：服务端身份查询加入 10s 短 TTL 缓存与并发合并，见上节；其余无遗留。

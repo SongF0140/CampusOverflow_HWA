@@ -15,7 +15,7 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
-import { getServerMe } from "./server-auth";
+import { clearServerMeCache, getServerMe } from "./server-auth";
 
 const fetchMock = vi.fn();
 
@@ -24,9 +24,11 @@ beforeEach(() => {
   mocks.requestHeaders = new Map([["host", "localhost:3000"]]);
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
+  clearServerMeCache();
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -73,5 +75,65 @@ describe("getServerMe", () => {
     fetchMock.mockRejectedValue(new DOMException("timeout", "TimeoutError"));
 
     await expect(getServerMe()).resolves.toBeNull();
+  });
+});
+
+describe("getServerMe 短 TTL 缓存", () => {
+  it("同一 Token 在 TTL 内只请求一次后端", async () => {
+    mocks.cookieList = [{ name: "co_token_3000", value: "same-token" }];
+    fetchMock.mockResolvedValue(okUser({ id: 7, role: "student" }));
+
+    const first = await getServerMe();
+    const second = await getServerMe();
+
+    expect(second).toEqual(first);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("不同 Token 分别校验，不会串号", async () => {
+    fetchMock.mockResolvedValue(okUser({ id: 7, role: "student" }));
+    mocks.cookieList = [{ name: "co_token_3000", value: "token-a" }];
+    await getServerMe();
+
+    fetchMock.mockResolvedValue(okUser({ id: 9, role: "teacher" }));
+    mocks.cookieList = [{ name: "co_token_3000", value: "token-b" }];
+    const second = await getServerMe();
+
+    expect(second).toEqual({ id: 9, role: "teacher" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("TTL 到期后重新向后端校验", async () => {
+    vi.useFakeTimers();
+    mocks.cookieList = [{ name: "co_token_3000", value: "token" }];
+    fetchMock.mockResolvedValue(okUser({ id: 7, role: "student" }));
+
+    await getServerMe();
+    await getServerMe();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    vi.advanceTimersByTime(10_001);
+    await getServerMe();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("后端拒绝的凭证不写缓存，下次仍重新校验", async () => {
+    mocks.cookieList = [{ name: "co_token_3000", value: "token" }];
+    fetchMock.mockResolvedValueOnce(new Response("{}", { status: 401 }));
+    await expect(getServerMe()).resolves.toBeNull();
+
+    fetchMock.mockResolvedValueOnce(okUser({ id: 7, role: "student" }));
+    await expect(getServerMe()).resolves.toEqual({ id: 7, role: "student" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("并发未命中只发一次请求", async () => {
+    mocks.cookieList = [{ name: "co_token_3000", value: "token" }];
+    fetchMock.mockResolvedValue(okUser({ id: 7, role: "student" }));
+
+    const [first, second] = await Promise.all([getServerMe(), getServerMe()]);
+
+    expect(first).toEqual(second);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
