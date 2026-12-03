@@ -123,6 +123,17 @@ def proposal(task_id: UUID, request_id: UUID, _trace: WorkflowAuth, db: DbSessio
     )
 
 
+@router.post("/{task_id}/proposals/{request_id}/cancel")
+def cancel(
+    task_id: UUID, request_id: UUID, _trace: WorkflowAuth, db: DbSession
+):
+    return ok(
+        service_workflow_proposals.cancel_proposal(
+            db, str(task_id), str(request_id)
+        ).model_dump(mode="json")
+    )
+
+
 @router.post("/{task_id}/proposals/{request_id}/claim")
 def claim(
     task_id: UUID, request_id: UUID, _trace: WorkflowAuth, _executor: ExecutorAuth, db: DbSession

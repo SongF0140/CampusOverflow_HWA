@@ -1,5 +1,6 @@
 """R-005：课程级助教关系的申请、审核、范围与能力校验。"""
 
+import logging
 import secrets
 
 from fastapi.testclient import TestClient
@@ -57,10 +58,16 @@ def _apply(client: TestClient, student: User, course: Course):
     )
 
 
-def _review(client: TestClient, reviewer: User, course: Course, target: User, action: str):
+def _review(
+    client: TestClient, reviewer: User, course: Course, target: User, action: str,
+    comment: str | None = None,
+):
+    payload: dict[str, str] = {"action": action}
+    if comment is not None:
+        payload["comment"] = comment
     return client.post(
         f"/api/courses/{course.id}/assistant-applications/{target.id}/review",
-        json={"action": action},
+        json=payload,
         headers=_auth(reviewer),
     )
 
@@ -108,6 +115,22 @@ def test_reject_allows_reapply(client: TestClient, db_session: Session) -> None:
     reapplied = _apply(client, student, course)
     assert reapplied.status_code == 200
     assert reapplied.json()["data"]["status"] == "pending"
+
+
+def test_review_comment_is_not_logged_verbatim(
+    client: TestClient, db_session: Session, caplog,
+) -> None:
+    teacher = _user(db_session, "ca_t_log", role="teacher")
+    student = _user(db_session, "ca_s_log")
+    course = _course(db_session, "CA_LOG", teacher.id)
+    _apply(client, student, course)
+    caplog.set_level(logging.INFO)
+    comment = "联系电话 13800138000，请线下处理"
+    response = _review(client, teacher, course, student, "reject", comment)
+    assert response.status_code == 200
+    assert comment not in caplog.text
+    assert "13800138000" not in caplog.text
+    assert "comment_present=True" in caplog.text
 
 
 def test_teacher_can_only_review_own_course(

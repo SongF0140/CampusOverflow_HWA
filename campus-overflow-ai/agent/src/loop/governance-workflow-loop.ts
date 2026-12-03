@@ -14,6 +14,7 @@ export interface GovernanceRoundDeps {
   plan(observation: GovernanceObservation, round: number, feedback?: GovernanceFailureFeedback): Promise<{ actions: GovernanceAction[] }>;
   propose(round: number, index: number, action: GovernanceAction, observation: GovernanceObservation): Promise<string>;
   approval(requestId: string): Promise<string>;
+  cancelApproval?(requestId: string): Promise<void>;
   execute(requestId: string): Promise<"executed" | "unknown" | "target_changed" | "authorization_failed">;
   evaluate(observation: GovernanceObservation, round: number): Promise<GovernanceAssessment>;
   wait(): Promise<void>; finish(status: "completed" | "needs_human", reason: string): Promise<void>;
@@ -64,6 +65,16 @@ export const runGovernanceRounds = async (task: { task_id: string; trace_id: str
         unresolved = unresolved.filter(index => approvals[index] === "pending");
         if (unresolved.length === 0 || approvals.some(status => status === "invalidated")) break;
         checkBudget(); await deps.wait();
+      }
+      // 任一申请 invalidated 表示目标已变：先取消仍在 pending 的兄弟申请，
+      // 再立即进入 target_changed 重规划，避免把 pending 误判为 cancelled 后结束任务。
+      if (approvals.some(status => status === "invalidated")) {
+        await Promise.all(requestIds.map((requestId, index) =>
+          approvals[index] === "pending" && deps.cancelApproval
+            ? deps.cancelApproval(requestId).catch(() => undefined)
+            : Promise.resolve(),
+        ));
+        throw new GovernanceRetryError("target_changed");
       }
       for (const [index, action] of plan.actions.entries()) {
         attemptedAction = action.action;

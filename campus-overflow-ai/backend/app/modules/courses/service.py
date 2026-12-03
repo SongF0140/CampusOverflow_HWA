@@ -590,8 +590,10 @@ def review_course_assistant(
     )
     db.commit()
     assistant_logger.info(
-        "course_assistant_review course=%s reviewer=%s target=%s action=%s comment=%s",
-        course_id, reviewer_id, target_user_id, new_status, comment,
+        "course_assistant_review course=%s reviewer=%s target=%s action=%s "
+        "comment_present=%s comment_len=%s",
+        course_id, reviewer_id, target_user_id, new_status,
+        bool(comment), len(comment or ""),
     )
     saved = repository.get_assistant_relation(db, course_id, target_user_id)
     if saved is None:  # 理论不可达：review 前已确认存在

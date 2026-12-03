@@ -5,7 +5,7 @@ import { z } from "zod";
 import { runGovernanceRounds, GovernanceRetryError, type GovernanceAssessment, type GovernanceAction } from "../loop/governance-workflow-loop.js";
 import { GovernanceWorkflowModel } from "./governance-model.js";
 import { bindGovernanceTask, observeGovernanceTask, proposeGovernanceAction,
-  readGovernanceApproval, executeGovernanceAction, finishGovernanceTask } from "./governance-steps.js";
+  readGovernanceApproval, cancelGovernanceApproval, executeGovernanceAction, finishGovernanceTask } from "./governance-steps.js";
 
 export const GovernancePlanSchema = z.object({ actions: z.array(z.object({
   action: z.enum(["hide", "delete", "edit", "warn", "ban", "ban_temp"]), reason: z.string().min(1).max(500),
@@ -38,6 +38,7 @@ export async function governanceWorkflow(taskId: string) {
       return r.value.request_id;
     },
     approval: async requestId => { const r = await readGovernanceApproval(taskId, requestId, task.trace_id); return r.value; },
+    cancelApproval: async requestId => { await cancelGovernanceApproval(taskId, requestId, task.trace_id); },
     execute: async requestId => { const r = await executeGovernanceAction(taskId, requestId, task.trace_id); activeMs += r.active_ms; return r.value; },
     evaluate: async (observation, round) => {
       const agent = new WorkflowAgent({ model: new GovernanceWorkflowModel(), instructions,

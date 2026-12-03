@@ -1071,8 +1071,9 @@ def test_execute_ban_user_blocks_login_and_writes_audit(
 ) -> None:
     """user 工单 ban 执行：当事人立即无法登录（403），封禁审计留管理员痕。"""
     victim = _create_user(db_session, "ban_victim_1")
-    # 处置前可正常登录
-    assert _login(client, "ban_victim_1")
+    # 处置前可正常登录，并通过一次普通业务请求把 principal 写入缓存
+    token = _login(client, "ban_victim_1")
+    assert client.get("/api/users/me", headers=_auth(token)).status_code == 200
     case = _create_moderation_case(
         db_session, status="agent_proposed", decision_source="agent_proposed",
         target_type="user", target_id=victim.id,
@@ -1093,6 +1094,8 @@ def test_execute_ban_user_blocks_login_and_writes_audit(
         "/api/auth/login", json={"account": "ban_victim_1", "password": TEST_PASSWORD}
     )
     assert login_resp.status_code == 403
+    # 已缓存的旧 token 也必须立即 403，不能等 principal TTL 过期
+    assert client.get("/api/users/me", headers=_auth(token)).status_code == 403
     # 封禁审计：操作者为确认管理员，动作 ban
     audit = (
         db_session.query(UserStatusAudit)

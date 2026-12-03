@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.domain_error import DomainError
+from app.core.principal_cache import invalidate_principal
 from app.modules.governance import (
     domain,
     repository,
@@ -254,6 +255,11 @@ def execute(
     try:
         receipt = _apply_and_receipt(db, approval, job, case)
         db.commit()
+        if approval.frozen_call.action in (
+            domain.CASE_DECISION_BAN, domain.CASE_DECISION_BAN_TEMP,
+        ):
+            # 封禁提交后立即失效，避免旧 principal 在 TTL 内继续通过普通业务鉴权
+            invalidate_principal(approval.frozen_call.target_id)
         return receipt
     except Exception:
         db.rollback()

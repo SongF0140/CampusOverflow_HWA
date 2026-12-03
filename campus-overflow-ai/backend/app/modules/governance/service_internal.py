@@ -9,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.logging import action_logger
+from app.core.principal_cache import invalidate_principal
 from app.modules.courses import domain as courses_domain
 from app.modules.courses import service as courses_service
 from app.modules.courses.schemas import (
@@ -494,6 +495,11 @@ def update_case_agent_decision(
         resolved_at=resolved_at,
     )
     db.commit()
+    if target_status == domain.CASE_STATUS_EXECUTED and decision in (
+        domain.CASE_DECISION_BAN, domain.CASE_DECISION_BAN_TEMP,
+    ):
+        # 封禁提交后立即失效，避免旧 principal 在 TTL 内继续通过普通业务鉴权
+        invalidate_principal(case.target_id)
 
     action_logger.info(
         "case_decided case_id=%s from=%s to=%s decision=%s is_execution=%s "

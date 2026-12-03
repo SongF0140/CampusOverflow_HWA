@@ -277,7 +277,7 @@ ready 内容可建议 hide/delete，hidden 仅可建议 delete，deleted/missing
 
 对应 AG-R01～06，用户已确认 `docs/Agent层设计与实施分期.md`。执行拆解见 `docs/Agent层首批实施计划.md`，G-01～G-06 按序推进，每块完成后人工审查。既有 T-14～T-17 勾选不提前变更。
 
-1. **G-01 可信身份解析**：新增只读 `GET /internal/agent/principal`，必须同时具有 `X-Service-Token` 和 `Authorization: Bearer <用户 JWT>`。复用 `require_service_token` 和 `get_current_user`，以数据库当前角色和状态为准。成功信封内仅含 `user_id`、`role`、`status`、`identity_type`、`assistant_cert_status`；不返回邮箱、密码哈希、JWT 或密钥。无/错/过期凭证、用户不存在为 401，封禁为 403。trace_id 透传或生成并回显；本接口不提供课程列表或课程授权快照。
+1. **G-01 可信身份解析**：新增只读 `GET /internal/agent/principal`，必须同时具有 `X-Service-Token` 和 `Authorization: Bearer <用户 JWT>`。复用 `require_service_token` 和 `get_current_user`，以数据库当前角色和状态为准。成功信封内仅含 `user_id`、`role`、`status`、`identity_type`、`assistant_course_ids`（R-005 起的 approved 课程 id 列表）；不返回邮箱、密码哈希、JWT 或密钥。无/错/过期凭证、用户不存在为 401，封禁为 403。trace_id 透传或生成并回显；本接口不提供课程列表或课程授权快照。
 2. **G-02 身份链路与权限上下文**：BFF 从 co_token Cookie 提取登录凭证，屏蔽浏览器自报授权头；Agent 通过上述内部接口获得只读可信身份，并在运行上下文中传递。除健康探针外的用户任务执行前完成校验；不能把依赖注入测试入口作为生产鉴权绕过开关。工具数据范围在后端逐次复核，身份解析不是数据访问授权。新增 `/internal/agent/user/courses/search`、`/internal/agent/user/questions/search`、`/internal/agent/user/tags` 双凭证入口，保留旧服务级接口；用户客户端只走 user 路径，不降级回服务身份。读取范围复用现行登录后共享课程/公开问题/标签规则，不擅自改成仅选课成员可读，隐藏/删除过滤继续生效。每请求独立客户端和工具注册表，避免模块单例闭包串用凭证；principal 不含凭证，网络请求有超时和取消信号。
 3. **G-03 受控计划执行**：模型结构化 PlanList + Zod，最多 8 个初始步骤、顺序执行、累计 12 次工具调用、最多 1 次返工，所有预算跨返工累计。白名单按当前用户能力裁剪，执行前复核；内部工具禁止接受模型生成的操作者身份。先接现有只读工具，修正默认任务客户端注入，保留已有输出结构和真实候选映射。
    **G-03 只读上下文补充（2026-10-22）**：承接现有未提交改动，doc_draft 经 searchQuestions 计划获取历史问题参考；moderation_scan 经 fetchModerationTarget 计划读取可见原文。新增 GET /internal/agent/user/moderation-targets/{target_type}/{target_id}，同时校验服务与用户凭证；对应服务级路径沿用内部调用边界。仅返回 target_type/target_id/author_id/course_id/title/body；在数据查询中统一排除目标及父问题、父回答、父评论的隐藏/删除状态，不引入浏览量等写副作用。接口明确成功响应模型；不可见一律 404。普通读取故障可按无参考/摘录降级，401/403 终止。此补充不把确定性任务计划、旧聊天工具循环误称为已全部模型规划，完整统一编排与持久审计仍须按后续任务收口。
@@ -421,7 +421,7 @@ graph TD
 完整字段见 docs/后端架构说明.md 的数据模型章节；本节保留关键实体关系，作为实现入口。
 
 > 2026-09-20：agent_memory / approvals / observability 为第二阶段模块；第一阶段仅建 governance 表（ModerationCase/Appeal），并在 users 增加研究生身份类型与助教认证状态字段。
-> 2026-09-30 T-02a 字段定案：`users.identity_type`（undergraduate/postgraduate，默认 undergraduate）、`users.assistant_cert_status`（none/pending/approved/rejected，默认 none）、`assistant_cert_applied_at`、`assistant_cert_reviewed_by`、`assistant_cert_reviewed_at`；能力位判定 = student 角色 + postgraduate + approved（`identity/domain.is_graduate_assistant`）。
+> 2026-11 R-005 修订：删除 `users.assistant_cert_status`、`assistant_cert_applied_at`、`assistant_cert_reviewed_by`、`assistant_cert_reviewed_at`；助教能力真值改为课程级 `courses.course_assistants`（pending/approved/rejected），`principal` 返回 `assistant_course_ids`（approved 课程 id 列表），不再提供账号级全局能力位。
 
 ```typescript
 interface Question {
@@ -474,9 +474,10 @@ interface ApprovalRequest {
 
 | 接口 | 权限 | 说明 |
 | ---- | ---- | ---- |
-| POST /api/users/me/assistant-certification/apply | 登录学生 | 申请助教认证：声明研究生身份并置 pending；非学生 / pending / approved → 400 |
-| GET /api/users/assistant-certifications | 教师 | 按 status（pending/approved/rejected）分页查看申请列表，不含隐私字段 |
-| POST /api/users/{id}/assistant-certification/review | 教师 | `{action: approve\|reject, comment?}`；approve 置位能力位；目标非研究生或非 pending → 400；写审计日志 |
+| POST /api/courses/{course_id}/assistant-applications | 登录学生 | 申请某课程助教：研究生身份且无重复申请，状态置 pending |
+| GET /api/courses/assistant-applications/mine | 登录学生 | 本人课程助教申请列表 |
+| GET /api/courses/assistant-applications/inbox | 教师/管理员 | 按 status 分页查看待审申请；教师限本人课程，管理员全部 |
+| POST /api/courses/{course_id}/assistant-applications/{user_id}/review | 教师/管理员 | `{action: approve\|reject, comment?}`；comment 仅审计且不落原文；目标非研究生或非 pending → 400 |
 
 | 名称 | 签名 | 说明 | 对应 spec |
 | ---- | ---- | ---- | --------- |

@@ -59,6 +59,25 @@ it("一轮动作先全部建单，再并行等待各自审批", async () => {
   expect(d.execute).toHaveBeenCalledTimes(3);
   expect(maxInFlight).toBe(3);
 });
+it("后序 invalidated 立即进入 target_changed，并取消仍在 pending 的兄弟申请", async () => {
+  const d = deps();
+  const statuses = new Map([
+    ["request-0", "pending"], ["request-1", "invalidated"], ["request-2", "pending"],
+  ]);
+  d.approval = vi.fn(async id => statuses.get(id)!);
+  d.cancelApproval = vi.fn(async () => undefined);
+  d.plan = vi.fn(async (_observation, round) => round === 1
+    ? { actions: Array.from({ length: 3 }, () => ({ action: "hide", reason: "复核", duration_days: null })) }
+    : { actions: [] });
+  d.evaluate = async o => ({ decision: "goal_reached", progress: true, evidence_refs: [o.observation_ref] });
+  const result = await runGovernanceRounds(task, d);
+  expect(result.reason).toBe("goal_reached");
+  expect(d.cancelApproval).toHaveBeenCalledTimes(2);
+  expect(vi.mocked(d.cancelApproval).mock.calls.map(call => call[0]))
+    .toEqual(["request-0", "request-2"]);
+  expect(vi.mocked(d.plan).mock.calls[1]?.[2]?.code).toBe("target_changed");
+  expect(d.execute).not.toHaveBeenCalled();
+});
 it("多个待审动作共享同一轮询节拍，而不是各自每秒轮询", async () => {
   const d = deps();
   let calls = 0;

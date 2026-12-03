@@ -106,6 +106,24 @@ def read_proposal(db: Session, task_id: str, request_id: str):
     return service_executions._public(item)
 
 
+def cancel_proposal(db: Session, task_id: str, request_id: str):
+    """目标变更时取消仍待审的兄弟申请；已进入终态的申请保持原状。"""
+    item = repository.get_governance_approval(db, request_id, for_update=True)
+    if (
+        item is None
+        or item.source_kind != "system_patrol"
+        or item.frozen_call.workflow_task_id != task_id
+    ):
+        raise domain.DecisionNotFoundError()
+    if item.status != "pending":
+        return service_executions._public(item)
+    item = repository.close_governance_approval(
+        db, request_id, "cancelled", None, "兄弟申请随目标变更取消"
+    )
+    db.commit()
+    return service_executions._public(item)
+
+
 def read_receipt(db: Session, task_id: str, request_id: str):
     item = read_proposal(db, task_id, request_id)
     job = repository.get_governance_job(db, item.execution_id) if item.execution_id else None

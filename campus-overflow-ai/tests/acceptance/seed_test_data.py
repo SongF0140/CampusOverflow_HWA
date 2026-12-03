@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parents[2] / "backend"))
 from app.core.security import hash_password
 from app.modules.courses.models import (
     Course,
+    CourseAssistant,
     CourseKnowledgeNode,
     CourseMember,
     TeacherWeeklyReport,
@@ -56,7 +57,6 @@ def get_or_create_user(
     username: str,
     role: str,
     identity_type: str = "undergraduate",
-    cert_status: str = "none",
     status: str = "active",
     password_hash: str,
 ) -> User:
@@ -71,10 +71,6 @@ def get_or_create_user(
             status=status,
             ban_reason="验收用例：测试封禁账号" if status == "banned" else None,
             identity_type=identity_type,
-            assistant_cert_status=cert_status,
-            assistant_cert_applied_at=(
-                datetime.now(UTC).replace(tzinfo=None) if cert_status != "none" else None
-            ),
             reputation_score=0,
             bio=f"{MARKER} 自动化验收账号",
         )
@@ -99,6 +95,28 @@ def get_or_create_course(db: Session, teacher: User, ordinal: int) -> Course:
     return course
 
 
+def ensure_course_assistant(
+    db: Session, course_id: int, user_id: int, status: str,
+    reviewed_by: int | None = None,
+) -> None:
+    """按 R-005 写入课程级助教关系；重复执行保持幂等。"""
+    relation = db.scalar(
+        select(CourseAssistant).where(
+            CourseAssistant.course_id == course_id,
+            CourseAssistant.user_id == user_id,
+        )
+    )
+    if relation is None:
+        relation = CourseAssistant(course_id=course_id, user_id=user_id, status=status)
+        db.add(relation)
+    else:
+        relation.status = status
+    relation.reviewed_by = reviewed_by
+    relation.reviewed_at = (
+        datetime.now(UTC).replace(tzinfo=None) if reviewed_by is not None else None
+    )
+
+
 def ensure_member(db: Session, course_id: int, user_id: int) -> None:
     exists = db.scalar(
         select(CourseMember.id).where(
@@ -114,33 +132,30 @@ def seed(db: Session) -> dict[str, object]:
     password_hash = hash_password(PASSWORD)
     users: dict[str, User] = {}
     user_specs = [
-        ("admin", "admin", "undergraduate", "none", "active"),
-        ("teacher_a", "teacher", "undergraduate", "none", "active"),
-        ("teacher_b", "teacher", "undergraduate", "none", "active"),
-        ("student_a", "student", "undergraduate", "none", "active"),
-        ("student_b", "student", "undergraduate", "none", "active"),
-        ("student_c", "student", "undergraduate", "none", "active"),
-        ("student_d", "student", "undergraduate", "none", "active"),
-        ("student_e", "student", "undergraduate", "none", "active"),
-        ("student_f", "student", "undergraduate", "none", "active"),
-        ("student_g", "student", "undergraduate", "none", "active"),
-        ("student_h", "student", "undergraduate", "none", "active"),
-        ("assistant_pending", "student", "postgraduate", "pending", "active"),
-        ("assistant_approved", "student", "postgraduate", "approved", "active"),
-        ("student_banned", "student", "undergraduate", "none", "banned"),
+        ("admin", "admin", "undergraduate", "active"),
+        ("teacher_a", "teacher", "undergraduate", "active"),
+        ("teacher_b", "teacher", "undergraduate", "active"),
+        ("student_a", "student", "undergraduate", "active"),
+        ("student_b", "student", "undergraduate", "active"),
+        ("student_c", "student", "undergraduate", "active"),
+        ("student_d", "student", "undergraduate", "active"),
+        ("student_e", "student", "undergraduate", "active"),
+        ("student_f", "student", "undergraduate", "active"),
+        ("student_g", "student", "undergraduate", "active"),
+        ("student_h", "student", "undergraduate", "active"),
+        ("assistant_pending", "student", "postgraduate", "active"),
+        ("assistant_approved", "student", "postgraduate", "active"),
+        ("student_banned", "student", "undergraduate", "banned"),
     ]
-    for name, role, identity, cert, status in user_specs:
+    for name, role, identity, status in user_specs:
         users[name] = get_or_create_user(
             db,
             username=f"acceptance_{name}",
             role=role,
             identity_type=identity,
-            cert_status=cert,
             status=status,
             password_hash=password_hash,
         )
-    users["assistant_approved"].assistant_cert_reviewed_by = users["teacher_a"].id
-    users["assistant_approved"].assistant_cert_reviewed_at = datetime.now(UTC).replace(tzinfo=None)
     db.flush()
 
     courses = [
@@ -151,6 +166,13 @@ def seed(db: Session) -> dict[str, object]:
     for course in courses:
         for name in ("student_a", "student_b", "student_c", "student_d", "assistant_pending", "assistant_approved"):
             ensure_member(db, course.id, users[name].id)
+        ensure_course_assistant(
+            db, course.id, users["assistant_approved"].id, "approved",
+            reviewed_by=course.teacher_id,
+        )
+    ensure_course_assistant(
+        db, courses[1].id, users["assistant_pending"].id, "pending"
+    )
     db.flush()
 
     tag_names = ["算法", "数据结构", "数据库", "网络", "操作系统", "[ACCEPTANCE-SEED] 自定义标签"]
@@ -401,7 +423,10 @@ def seed(db: Session) -> dict[str, object]:
                 "email": user.email,
                 "role": user.role,
                 "status": user.status,
-                "assistant_cert_status": user.assistant_cert_status,
+                "assistant_course_ids": (
+                    [course.id for course in courses]
+                    if name == "assistant_approved" else []
+                ),
                 "user_id": user.id,
             }
             for name, user in users.items()

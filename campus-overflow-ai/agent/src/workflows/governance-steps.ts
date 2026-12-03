@@ -60,6 +60,13 @@ export async function readGovernanceApproval(taskId: string, requestId: string, 
       .parse(await createWorkflowClient(traceId).request(`/${taskId}/proposals/${requestId}`)).status, active_ms: 0 };
   } finally { logStep("approval_poll", taskId, traceId, started); }
 }
+export async function cancelGovernanceApproval(taskId: string, requestId: string, traceId?: string) {
+  "use step";
+  const started = Date.now();
+  try {
+    await createWorkflowClient(traceId).request(`/${taskId}/proposals/${requestId}/cancel`, {});
+  } finally { logStep("approval_cancel", taskId, traceId, started); }
+}
 export async function executeGovernanceAction(taskId: string, requestId: string, traceId?: string) {
   "use step";
   return timed("execute", taskId, traceId, () => createWorkflowClient(traceId).execute(taskId, requestId));

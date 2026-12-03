@@ -63,6 +63,16 @@ def execute(client, item, *, headers=None, **extra):
     )
 
 
+@pytest.mark.parametrize("action", ["ban", "ban_temp"])
+def test_ban_execution_invalidates_cached_principal(client, db_session, setup, action):
+    """封禁提交后旧 principal 立即失效，已登录会话不能继续访问普通业务。"""
+    student_headers = auth(setup["student"], service=False)
+    assert client.get("/api/users/me", headers=student_headers).status_code == 200
+    item = approved_job(client, db_session, setup, action=action, kind="user")
+    assert execute(client, item).status_code == 200
+    assert client.get("/api/users/me", headers=student_headers).status_code == 403
+
+
 def test_service_or_human_credentials_cannot_execute(client, db_session, setup):
     item = approved_job(client, db_session, setup)
     for headers in ({"X-Service-Token": settings.agent_service_token}, auth(setup["admin"])):

@@ -92,6 +92,19 @@ def test_author_proposal_cannot_refresh_context_version_silently(client, db_sess
     assert response.status_code == 409
 
 
+def test_cancel_pending_proposal_is_idempotent(client, setup, ctx):
+    """目标变更时兄弟申请可取消；重复取消保持终态。"""
+    root, headers, _ = ctx
+    item = propose(client, ctx).json()["data"]
+    url = f"{BASE}/{root['task_id']}/proposals/{item['request_id']}/cancel"
+    first = client.post(url, headers=headers)
+    assert first.status_code == 200
+    assert first.json()["data"]["status"] == "cancelled"
+    again = client.post(url, headers=headers)
+    assert again.status_code == 200
+    assert again.json()["data"]["status"] == "cancelled"
+
+
 def test_approved_author_action_rechecks_content_context(client, db_session, setup, ctx):
     root, headers, executor = ctx
     observed = client.get(f"{BASE}/{root['task_id']}/observe", headers=headers).json()["data"]
