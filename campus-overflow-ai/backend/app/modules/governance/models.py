@@ -42,7 +42,7 @@ class ModerationCase(Base):
     # 风险分级：low（仅打标）/ mid / high（建工单）
     risk_level: Mapped[str] = mapped_column(String(20), nullable=False, default="low")
     # 创建来源：agent / admin
-    source: Mapped[str] = mapped_column(String(20), nullable=False, default="admin")
+    source: Mapped[str] = mapped_column(String(20), nullable=False, default="admin", index=True)
     reason: Mapped[str] = mapped_column(String(500), nullable=False)
     # 目标内容快照（JSON 文本），保证处置时内容可追溯（E-10）
     snapshot: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -106,7 +106,7 @@ class Appeal(Base):
     )
     reason: Mapped[str] = mapped_column(String(500), nullable=False)
     # 状态：pending / accepted（撤销处置）/ rejected（维持处置）
-    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending", index=True)
     resolution_note: Mapped[str | None] = mapped_column(String(500), nullable=True)
     resolved_by: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id"), nullable=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

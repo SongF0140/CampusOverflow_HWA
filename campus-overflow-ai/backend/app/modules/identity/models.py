@@ -15,6 +15,11 @@ class User(Base):
     """
 
     __tablename__ = "users"
+    __table_args__ = (
+        # 管理端按角色/状态筛选；status 单列索引覆盖只筛状态的场景
+        Index("ix_users_role_status", "role", "status"),
+        Index("ix_users_status", "status"),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     username: Mapped[str] = mapped_column(

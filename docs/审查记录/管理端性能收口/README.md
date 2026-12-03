@@ -1,0 +1,47 @@
+# 管理端性能收口（模块 4）
+
+> 日期：2026-12-03
+> 子块：4a 索引 → 4b 用户搜索防抖 → 4c 工单列表瘦身 → 4d 总览聚合缓存 → 4e principal 短 TTL 缓存
+
+## 设计依据
+
+- `.trae/rules/coding-style.md`：开发期按改动范围跑冒烟 + 所属服务 lint；表结构变更必须走 Alembic。
+- 越权与性能审计结论：管理端列表存在无索引筛选、逐键请求、列表携带大字段、重复请求与每请求查库等问题。
+- 既有缓存口径：课程/标签/榜单使用 30s 进程内只读缓存（ADR-012），个人 principal 与助教能力使用短 TTL 进程内缓存。
+
+## 4a 补索引
+
+### 变更
+
+- 迁移 `t26_admin_perf_indexes`（`down_revision = t25_course_assistant`），按存在性幂等创建：
+  - `appeals.ix_appeals_status`
+  - `questions.ix_questions_created_at`
+  - `users.ix_users_role_status(role, status)` 与 `users.ix_users_status(status)`
+  - `moderation_cases.ix_moderation_cases_source`
+- 同步模型索引声明：`Question.created_at`、`User.__table_args__`、`Appeal.status`、`ModerationCase.source`。
+
+### 验证记录
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 迁移往返测试 | `uv run pytest tests/test_admin_perf_indexes_migration.py -q` | 1 passed（先 RED：revision 不存在） |
+| 单头检查 | `uv run alembic heads` | `t26_admin_perf_indexes (head)` |
+| 本地库升级 | `uv run alembic upgrade head` | t25 → t26 成功 |
+| ruff / lint-imports | `uv run ruff check ...` / `uv run lint-imports` | 通过 / 5 contracts kept |
+
+EXPLAIN 前后对比（临时库克隆 schema，合成数据：questions 8000、users 3000、moderation_cases 5000、appeals 3000）：
+
+| 查询 | 前 | 后 |
+| --- | --- | --- |
+| 问题列表按 `created_at DESC` | `ALL`，`Using filesort` | `index`，`ix_questions_created_at`，无 filesort |
+| 用户 `role + status` | `PRIMARY` 扫描 + `Using where` | `ref`，`ix_users_role_status`，`Using index` |
+| 用户仅 `status` | `PRIMARY` 扫描 + `Using where` | `ref`，`ix_users_status`，`Using index` |
+| 申诉 `status=pending` | `PRIMARY` Backward scan + `Using where` | `ref`，`ix_appeals_status`，`Using index` |
+| 工单 `source=agent` | `PRIMARY` Backward scan + `Using where` | `ref`，`ix_moderation_cases_source`，`Using index` |
+
+### 决策说明
+
+- 用户索引采用 `(role, status)` 复合 + `status` 单列：复合覆盖双条件筛选，单列覆盖只按状态查封禁列表。
+- 申诉与工单仅加单列索引：InnoDB 二级索引隐含主键，`ORDER BY id` 可直接走索引顺序，无需显式 `(status, id)`。
+- 迁移对表/索引已存在保持幂等，便于测试预建 schema 后 stamp 升级。
+- 临时对比库验证后已删除，未改动业务库数据。
