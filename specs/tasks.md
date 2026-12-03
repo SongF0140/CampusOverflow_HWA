@@ -50,6 +50,14 @@
 - [x] T-24I 认证/投票 MySQL 持久化复验：独立库 `campus_overflow_test`，认证 3 项（认证/重复/撤销，新连接查库）、投票 10 项（首次/重复/改票/并发及分数），共 13 passed、ruff 通过；确认 toggle 契约。验收侧仍需按其环境再跑一次。见 `docs/审查记录/验收整改/R-004-MySQL持久化复验.md`。
 - [x] T-24J 申诉页恢复能力：资格预检失败提供“重新加载/返回首页”，提交入口增加 `isSubmitting` 二次防重；组件 11 项、tsc/eslint 通过。浏览器全局走查仍待做。
 
+## 2026-12-03 越权与性能审计整改（R-005 起）
+
+依据：`docs/审查记录/越权与性能审计/README.md`、`specs/requirements/R-005-course-scoped-assistant.md`、ADR-019。按安全 → 性能顺序实施；未验证不得勾选。
+
+- [x] T-25A 课程级助教关系（P0）：新增 `course_assistants` 迁移与 courses 模块申请/收件箱/审核/本人列表接口；删除 users 四个全局认证字段；教师限本人课程，管理员全部。验收：`test_course_assistant.py` 10 项覆盖申请/重复/驳回重申/越权审核/收件箱范围；迁移 SQLite 与 MySQL 升级通过；ruff、lint-imports 通过。见 `docs/审查记录/助教能力按课程收口/README.md`。
+- [x] T-25B 能力校验与身份契约（P0）：`certify_answer`/`recommend_answer` 按课程 approved 关系校验；删除 `require_graduate_assistant` 与 `UserPrincipal.assistant_cert_status`；内部 principal 改返回 `assistant_course_ids`。验收：跨课程 403/本课程 200、Agent principal 契约测试；Agent 全量 855 项通过。
+- [x] T-25C 前端按课程入口（P0）：助教认证卡片按课程申请；审核板显示课程；问题详情推荐按钮按课程；教师工作台/课程列表/返回链接仅在至少一门 approved 课程时出现。验收：前端全量 92 文件 / 610 项通过，tsc/eslint 通过。
+
 ## 2026-11-24 计划内无依赖步骤并行（SA-07，R-001 已确认）
 
 依据：spec SA-R07、plan AX-R10、ADR-010、requirements/R-001。默认关闭，开启后仅并发行内无依赖的只读步骤；一个 job 仍占一个槽。未完成不得勾选。

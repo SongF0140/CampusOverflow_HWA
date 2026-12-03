@@ -37,6 +37,7 @@
 - 2026-12-02 助手路由身份解耦：`AssistantChatView` 增加 `mode`，教师路由固定“教学助手”、管理路由固定“治理助手”；管理端非 admin 显示 403。证据见 `docs/审查记录/助手路由身份/README.md`，决策见 ADR-016。
 - 2026-12-02 教师域准入收紧：`/teacher/**` 仅教师 + 认证助教（助教限工作台、只读课程列表、教学助手）；管理员 302 `/403`；返回学生端仅认证助教显示；管理端新增 `/admin/assistant-certifications`，移除指向教师端的教学管理入口。证据见 `docs/审查记录/教师域准入收紧/README.md`，决策见 ADR-017。
 - 2026-12-02 合并后回归修复：教师指标卡在渲染组件内过滤；管理菜单测试不再锁精确数量；`agent_audit_failed` 的 `detail` 统一经 `buildSummary` 脱敏。前端 607 项、Agent 855 项测试通过。决策见 ADR-018。
+- 2026-12-03 助教能力按课程收口（R-005 / ADR-019）：新增 `course_assistants` 与课程申请/收件箱/审核接口；认证与推荐按回答所属课程校验；删除 users 账号级助教字段（MySQL 已迁移）；前端入口按获批课程；内部 principal 改 `assistant_course_ids`。后端全量 931 passed / 33 skipped（2 项迁移测试已修复并复跑）、前端 610 项、Agent 855 项通过；见 `docs/审查记录/助教能力按课程收口/README.md`。
 
 ## 未完成
 

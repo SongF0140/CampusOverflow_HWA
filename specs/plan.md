@@ -1,5 +1,37 @@
 # 技术方案（Plan）
 
+## 2026-12-03 助教能力按课程收口（AX-R12，R-005 用户确认）
+
+对应 spec TW-R02 修订、US-20、E-12/E-13、Q-07 修订；安全项来自越权审计第 1 项。
+
+### 数据模型
+
+- 新增 `course_assistants`（courses 模块）：`id`、`course_id`、`user_id`、`status`（pending/approved/rejected）、`applied_at`、`reviewed_by`、`reviewed_at`；唯一约束 `(course_id, user_id)`，索引 `(course_id, status)` 与 `(user_id, status)`。
+- 删除 `users` 的 `assistant_cert_status`、`assistant_cert_applied_at`、`assistant_cert_reviewed_by`、`assistant_cert_reviewed_at`；能力真值只保留 `course_assistants`。
+- 申请时仍把 `users.identity_type` 声明为 postgraduate（idempotent），保留"申请即声明"语义。
+- 迁移 `t25_course_assistant`：建表 → 删除四个字段及外键；downgrade 反向执行，不回填旧全局状态。
+
+### 接口
+
+- 学生：`POST /api/courses/{course_id}/assistant-applications`（申请）、`GET /api/courses/assistant-applications/mine`（本人申请）。
+- 教师/管理员：`GET /api/courses/assistant-applications/inbox?status=&page=&page_size=`（收件箱；教师限本人课程，管理员全部；两段静态路径避开 discovery 的 `/api/courses/{course_id}`）、`POST /api/courses/{course_id}/assistant-applications/{user_id}/review`。
+- 原 `/api/users/me/assistant-certification/apply`、`GET /api/users/assistant-certifications`、`POST /api/users/{id}/assistant-certification/review` 删除。
+- 内部身份接口 `principal` 的 `assistant_cert_status` 改为 `assistant_course_ids`（approved 课程 id 列表）；保留派生说明，不再提供全局能力位。
+
+### 能力校验
+
+- `qa.certify_answer`：教师仍按 `ensure_can_certify`；助教分支要求 `identity_type=postgraduate` 且该回答所属课程存在 approved 关系，仍禁止自我认证。
+- `qa.recommend_answer`：读取回答所属课程，按同一关系校验；路由层改为只要求登录，课程范围在 service 判定。
+- `core.permissions.require_graduate_assistant` 删除；`UserPrincipal` 去掉 `assistant_cert_status`。
+- 前端入口：会话加载时拉取本人申请，派生 `assistantCourseIds`；无 approved 课程时不渲染教师工作台/助教入口，问题详情"推荐"按钮只在问题所属课程获批时出现。
+
+### 边界与风险
+
+- 管理员可审核全部课程，但不获得助教能力位。
+- 不要求助教加入课程；退出课程不影响已获批关系。
+- 删除全局字段会让旧助教数据失效，开发环境接受；生产升级前需评估是否先导出。
+- Agent 侧 principal schema 与测试 fixture 需同步，用契约测试兜底。
+
 ## 2026-11-25 运行中人工控制与工作流 skill 沉淀（AX-R11，R-002 用户确认）
 
 对应 spec RC-R01～R05 / SK-R01～R05 与 ADR-011。控制面覆盖治理任务与管理员聊天；skill 为团队共享知识，不构成授权。两个功能均默认关闭。
