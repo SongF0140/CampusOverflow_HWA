@@ -32,12 +32,14 @@ jobs:
         run: |
           uv venv
           uv pip install --index-url https://pypi.org/simple -e ".[dev]"
+      # uv run 默认会按 uv.lock 再同步一次，而锁文件记录的是清华源地址；
+      # CI 已用官方 PyPI 装好依赖，这里用 --no-sync 复用现有环境，避免回源 403。
       - name: 全量测试
-        run: uv run pytest
+        run: uv run --no-sync pytest
       - name: Lint
-        run: uv run ruff check .
+        run: uv run --no-sync ruff check .
       - name: 架构依赖契约检查
-        run: uv run lint-imports
+        run: uv run --no-sync lint-imports
 
   frontend:
     name: 前端全量（vitest + eslint）
