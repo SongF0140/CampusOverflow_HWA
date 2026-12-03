@@ -48,11 +48,8 @@ def _load_principal(db: Session, user_id: int) -> UserPrincipal:
     )
 
 
-def get_current_user(
-    token: str | None = Depends(oauth2_scheme),
-    db: Session = Depends(get_db),
-) -> UserPrincipal:
-    """从 Authorization Bearer Token 解析当前登录用户；未登录或 token 无效返回 401。"""
+def _user_id_from_token(token: str | None) -> int:
+    """解析 Bearer token 的 sub；未登录/签名无效/sub 非数字统一 401。"""
     if not token:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="未登录或登录已过期")
     payload = decode_access_token(token)
@@ -60,10 +57,32 @@ def get_current_user(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="登录凭证无效")
     try:
         # sub 非数字的合法签名 token（伪造或历史错误签发）按无效凭证处理，不 500
-        user_id = int(payload["sub"])
+        return int(payload["sub"])
     except (TypeError, ValueError):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="登录凭证无效")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="登录凭证无效"
+        ) from None
+
+
+def get_current_user(
+    token: str | None = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> UserPrincipal:
+    """从 Authorization Bearer Token 解析当前登录用户；未登录或 token 无效返回 401。"""
+    user_id = _user_id_from_token(token)
     return principal_cache.get_or_set(user_id, lambda: _load_principal(db, user_id))
+
+
+def get_current_user_fresh(
+    token: str | None = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> UserPrincipal:
+    """敏感内部接口专用：跳过 principal 缓存，按数据库当前角色/状态复核。
+
+    Agent 内部接口（运行记录、审批等待、用户检索）需要在身份解析后再次确认
+    当前账号仍有效；封禁或角色撤销必须立刻生效，不能等 10s TTL。
+    """
+    return _load_principal(db, _user_id_from_token(token))
 
 
 def get_current_user_allow_banned(
@@ -97,6 +116,8 @@ def get_current_user_allow_banned(
 
 # 常用类型别名：路由中以 current_user: CurrentUser 注入当前用户
 CurrentUser = Annotated[UserPrincipal, Depends(get_current_user)]
+# 敏感内部接口：每次请求按数据库复核，不复用缓存
+FreshCurrentUser = Annotated[UserPrincipal, Depends(get_current_user_fresh)]
 
 
 def get_optional_current_user(

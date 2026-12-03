@@ -12,14 +12,20 @@ def test_case_updated_default_migration(tmp_path, monkeypatch):
         connection.execute(
             text(
                 "CREATE TABLE moderation_cases (id INTEGER PRIMARY KEY, "
+                "source VARCHAR(20) NOT NULL DEFAULT 'admin', "
                 "created_at DATETIME NOT NULL, updated_at DATETIME NULL)"
             )
         )
-        connection.execute(text("INSERT INTO moderation_cases VALUES (1, CURRENT_TIMESTAMP, NULL)"))
+        connection.execute(text(
+            "INSERT INTO moderation_cases (id, source, created_at, updated_at) "
+            "VALUES (1, 'admin', CURRENT_TIMESTAMP, NULL)"
+        ))
         # t25_course_assistant 会批量重建 users 并引用 courses；给出最小基线供 upgrade head
         connection.execute(text(
             "CREATE TABLE users ("
             "id INTEGER PRIMARY KEY, "
+            "role VARCHAR(20) NOT NULL DEFAULT 'student', "
+            "status VARCHAR(20) NOT NULL DEFAULT 'active', "
             "assistant_cert_status VARCHAR(20) NOT NULL DEFAULT 'none', "
             "assistant_cert_applied_at DATETIME, "
             "assistant_cert_reviewed_by INTEGER, "

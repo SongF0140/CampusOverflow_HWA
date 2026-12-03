@@ -24,8 +24,10 @@ def _patch(monkeypatch, courses: list[CourseResponse], list_calls: list[tuple],
            member_calls: list[int | None], joined_for: dict[int, set[int]] | None = None):
     """安装 repository / identity 假实现，并记录调用入参。"""
 
-    def fake_list_courses(db, page, page_size, keyword, semester, mine=False, viewer_id=None):
-        list_calls.append((page, page_size, keyword, semester, mine, viewer_id))
+    def fake_list_courses(
+        db, page, page_size, keyword, semester, mine=False, viewer_id=None, assistant_scope=None,
+    ):
+        list_calls.append((page, page_size, keyword, semester, mine, viewer_id, assistant_scope))
         if mine and viewer_id is not None:
             return [c for c in courses if c.teacher_id == viewer_id], {}, 1
         return courses, {c.id: c.id + 10 for c in courses}, len(courses)

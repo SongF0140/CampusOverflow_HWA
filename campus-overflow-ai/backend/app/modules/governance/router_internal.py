@@ -22,9 +22,9 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.logging import action_logger
 from app.core.permissions import (
-    CurrentUser,
+    FreshCurrentUser,
     UserPrincipal,
-    get_current_user,
+    get_current_user_fresh,
     get_optional_current_user,
 )
 from app.core.response import ok
@@ -97,7 +97,7 @@ def get_agent_actor(request: Request, _service: ServiceAuth, db: DbSession) -> U
     else:
         auth = request.headers.get("authorization", "")
         token = auth[7:] if auth.lower().startswith("bearer ") else None
-        principal = get_current_user(token, db)
+        principal = get_current_user_fresh(token, db)
     return principal
 
 
@@ -195,7 +195,7 @@ def resume_governance_wait(
     summary="解析当前身份（不授予数据访问权限）",
     dependencies=[Depends(require_service_token)],
 )
-def resolve_principal(current_user: CurrentUser, db: DbSession) -> AgentPrincipalResponse:
+def resolve_principal(current_user: FreshCurrentUser, db: DbSession) -> AgentPrincipalResponse:
     """同时校验服务和用户凭证，返回数据库当前身份；不授予数据访问权限。"""
     # 显式映射对外字段，避免身份对象扩展后意外暴露个人资料或凭证。
     principal = AgentPrincipalOut(
@@ -333,7 +333,7 @@ def create_approval(req: ApprovalCreateRequest, db: DbSession, trace_id: Service
 
 @router.get(
     "/user/courses/search",
-    dependencies=[Depends(require_service_token), Depends(get_current_user)],
+    dependencies=[Depends(require_service_token), Depends(get_current_user_fresh)],
 )
 @router.get("/courses/search")
 def search_courses(
@@ -349,7 +349,7 @@ def search_courses(
 
 @router.get(
     "/user/questions/search",
-    dependencies=[Depends(require_service_token), Depends(get_current_user)],
+    dependencies=[Depends(require_service_token), Depends(get_current_user_fresh)],
 )
 @router.get("/questions/search")
 def search_questions(
@@ -367,7 +367,7 @@ def search_questions(
 
 @router.get(
     "/user/tags",
-    dependencies=[Depends(require_service_token), Depends(get_current_user)],
+    dependencies=[Depends(require_service_token), Depends(get_current_user_fresh)],
 )
 @router.get("/tags")
 def list_tags(
@@ -382,7 +382,7 @@ def list_tags(
 
 @router.get(
     "/user/moderation-targets/{target_type}/{target_id}",
-    dependencies=[Depends(require_service_token), Depends(get_current_user)],
+    dependencies=[Depends(require_service_token), Depends(get_current_user_fresh)],
     response_model=ModerationTargetResponse,
 )
 @router.get(
@@ -444,7 +444,7 @@ def save_weekly_report(
 
 @router.get(
     "/user/courses/{course_id}/knowledge-tree",
-    dependencies=[Depends(require_service_token), Depends(get_current_user)],
+    dependencies=[Depends(require_service_token), Depends(get_current_user_fresh)],
 )
 def get_user_course_knowledge_tree(
     db: DbSession,
@@ -712,7 +712,7 @@ def record_tool_call(req: ToolCallCreateRequest, db: DbSession, trace_id: Servic
 
 @router.post("/user/runs", response_model=AgentRunResponse)
 def create_user_run(
-    req: RunCreateRequest, db: DbSession, trace_id: ServiceAuth, current_user: CurrentUser,
+    req: RunCreateRequest, db: DbSession, trace_id: ServiceAuth, current_user: FreshCurrentUser,
 ) -> AgentRunResponse:
     """创建当前用户的运行；用户与 trace 不接受请求体自报。"""
     run = service_internal.create_run(
@@ -727,7 +727,7 @@ def create_user_run(
 @router.patch("/user/runs/{agent_run_id}", response_model=AgentRunResponse)
 def update_user_run(
     agent_run_id: str, req: RunUpdateRequest, db: DbSession,
-    _service: ServiceAuth, current_user: CurrentUser,
+    _service: ServiceAuth, current_user: FreshCurrentUser,
 ) -> AgentRunResponse:
     """仅更新当前用户的运行，终态不可再次迁移。"""
     run = service_internal.update_run(
@@ -739,7 +739,8 @@ def update_user_run(
 
 @router.post("/user/tool-calls", response_model=ToolCallResponse)
 def record_user_tool_call(
-    req: ToolCallCreateRequest, db: DbSession, trace_id: ServiceAuth, current_user: CurrentUser,
+    req: ToolCallCreateRequest, db: DbSession, trace_id: ServiceAuth,
+    current_user: FreshCurrentUser,
 ) -> ToolCallResponse:
     """仅向当前用户仍运行中的记录追加工具摘要。"""
     log = service_internal.record_tool_call(
@@ -752,7 +753,7 @@ def record_user_tool_call(
 @router.post("/user/runs/{agent_run_id}/events", response_model=RunEventResponse)
 def record_user_run_event(
     agent_run_id: str, req: RunEventCreateRequest, db: DbSession,
-    _service: ServiceAuth, current_user: CurrentUser,
+    _service: ServiceAuth, current_user: FreshCurrentUser,
 ) -> RunEventResponse:
     event = service_internal.record_run_event(
         db, agent_run_id, current_user.id, req.event_type, req.plan_revision,
@@ -771,7 +772,7 @@ def ensure_user_chat_stream(
     req: ChatStreamCreateRequest,
     db: DbSession,
     trace_id: ServiceAuth,
-    current_user: CurrentUser,
+    current_user: FreshCurrentUser,
 ) -> dict:
     """幂等登记当前用户的聊天流；已存在时原样返回，不覆盖原运行标识。"""
     stream = service_internal.ensure_chat_stream(
@@ -786,7 +787,7 @@ def append_user_chat_stream_event(
     req: ChatStreamEventCreateRequest,
     db: DbSession,
     _service: ServiceAuth,
-    current_user: CurrentUser,
+    current_user: FreshCurrentUser,
 ) -> dict:
     """按序追加事件；done/error 置终态，重复序号同内容幂等。"""
     ack = service_internal.append_chat_stream_event(
@@ -800,7 +801,7 @@ def read_user_chat_stream(
     request_id: uuid.UUID,
     db: DbSession,
     _service: ServiceAuth,
-    current_user: CurrentUser,
+    current_user: FreshCurrentUser,
     after: Annotated[int, Query(ge=0)] = 0,
 ) -> dict:
     """续接读取：返回快照与 after 之后的事件；他人的或过期的流一律 404。"""
@@ -815,7 +816,7 @@ def cancel_user_chat_stream(
     request_id: uuid.UUID,
     db: DbSession,
     _service: ServiceAuth,
-    current_user: CurrentUser,
+    current_user: FreshCurrentUser,
 ) -> dict:
     """仅 owner 可请求取消；已终止的流保持终态，重复调用幂等。"""
     stream = service_internal.cancel_chat_stream(db, current_user.id, str(request_id))
