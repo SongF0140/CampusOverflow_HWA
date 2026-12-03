@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { runGovernanceRounds, GovernanceRetryError, type GovernanceRoundDeps } from "../src/loop/governance-workflow-loop.js";
+import { runGovernanceRounds, GovernanceRetryError, type GovernanceObservation, type GovernanceRoundDeps } from "../src/loop/governance-workflow-loop.js";
 
 const task = { task_id: "00000000-0000-4000-8000-000000000001", trace_id: "trace" };
 const deps = (): GovernanceRoundDeps => {
@@ -7,8 +7,10 @@ const deps = (): GovernanceRoundDeps => {
   return { observe: vi.fn(async () => ({ observation_ref: `obs-${++obs}`, content_complete: true })),
     plan: vi.fn(async () => ({ actions: Array.from({ length: 3 }, () => ({ action: "hide", reason: "复核", duration_days: null })) })),
     propose: vi.fn(async (_r, index) => `request-${index}`),
-    approval: vi.fn(async () => "approved"), execute: vi.fn(async () => "executed"),
-    evaluate: vi.fn(async observation => ({ decision: "continue", progress: true, evidence_refs: [observation.observation_ref] })),
+    approval: vi.fn(async () => "approved"), execute: vi.fn(async () => "executed" as const),
+    evaluate: vi.fn(async (observation: GovernanceObservation) => ({
+      decision: "continue" as const, progress: true, evidence_refs: [observation.observation_ref],
+    })),
     wait: vi.fn(async () => undefined), finish: vi.fn(async () => undefined), activeMs: () => 0 };
 };
 it("5轮每轮3动作只增加5轮，预算跨轮累计", async () => {
