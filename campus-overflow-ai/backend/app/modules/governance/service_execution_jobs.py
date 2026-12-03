@@ -17,9 +17,11 @@ def claim(db: Session, *, workflow_task_id: str | None = None,
         return None
     candidates = [execution_id] if execution_id else repository.claim_candidates(db)
     for execution_id in candidates:
-        job = repository.get_governance_job(db, execution_id)
-        approval = repository.get_governance_approval(db, job.request_id, for_update=True)
-        job = repository.get_governance_job(db, execution_id, for_update=True)
+        pair = repository.get_claim_candidate(db, execution_id)
+        if pair is None:
+            db.rollback()
+            continue
+        job, approval = pair
         if (approval.source_kind == "system_patrol") != (workflow_task_id is not None) or (
             workflow_task_id and approval.frozen_call.workflow_task_id != workflow_task_id
         ):

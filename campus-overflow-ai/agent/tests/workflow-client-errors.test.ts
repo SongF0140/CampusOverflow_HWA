@@ -15,3 +15,14 @@ it.each([
   expect(error.reasonCode).toBe(expected);
   expect(error.message).toBe("workflow_http_409");
 });
+
+it("工作流请求透传 x-trace-id", async () => {
+  vi.stubEnv("AGENT_SERVICE_TOKEN", "test-only-service-token");
+  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ code: 200, data: {} }), { status: 200 }));
+  vi.stubGlobal("fetch", fetchMock);
+
+  await createWorkflowClient("trace-9").request("/task/observe");
+
+  const headers = fetchMock.mock.calls[0]?.[1]?.headers as Record<string, string>;
+  expect(headers["x-trace-id"]).toBe("trace-9");
+});

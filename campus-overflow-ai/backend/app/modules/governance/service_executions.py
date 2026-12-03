@@ -138,14 +138,25 @@ def create_request(
 
 def read_request(db: Session, admin_id: int, request_id: str) -> GovernanceApprovalOut:
     _admin(db, admin_id)
-    item = repository.get_governance_approval(db, request_id, for_update=True)
+    # 读路径不加行锁，避免轮询读阻塞审批写；仅过期关闭时重新加锁
+    item = repository.get_governance_approval(db, request_id)
     if item is None:
         raise domain.DecisionNotFoundError()
     if item.status in {"pending", "approved"} and item.expires_at.replace(
         tzinfo=UTC
     ) <= datetime.now(UTC):
-        item = repository.close_governance_approval(db, request_id, "expired", None, "等待已过期")
-        db.commit()
+        locked = repository.get_governance_approval(db, request_id, for_update=True)
+        if locked is None:
+            raise domain.DecisionNotFoundError()
+        if locked.status in {"pending", "approved"} and locked.expires_at.replace(
+            tzinfo=UTC
+        ) <= datetime.now(UTC):
+            item = repository.close_governance_approval(
+                db, request_id, "expired", None, "等待已过期"
+            )
+            db.commit()
+        else:
+            item = locked
     return _public(item)
 
 

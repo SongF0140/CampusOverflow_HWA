@@ -40,8 +40,22 @@ it("失败反馈保留本轮已经执行的动作，避免模型盲目重复", a
   });
   await runGovernanceRounds(task, d);
   expect(vi.mocked(d.plan).mock.calls[1]?.[2]).toMatchObject({
-    code: "target_changed", previous_round: 1, completed_actions: ["hide"], attempted_action: "hide",
+    code: "target_changed", previous_round: 1, completed_actions: [], attempted_action: "hide",
   });
+});
+it("一轮动作先全部建单，再并行等待各自审批", async () => {
+  const d = deps();
+  let inFlight = 0; let maxInFlight = 0;
+  d.approval = vi.fn(async () => {
+    inFlight += 1; maxInFlight = Math.max(maxInFlight, inFlight);
+    await new Promise(resolve => setTimeout(resolve, 0));
+    inFlight -= 1; return "approved";
+  });
+  d.evaluate = async o => ({ decision: "goal_reached", progress: true, evidence_refs: [o.observation_ref] });
+  await runGovernanceRounds(task, d);
+  expect(d.propose).toHaveBeenCalledTimes(3);
+  expect(d.execute).toHaveBeenCalledTimes(3);
+  expect(maxInFlight).toBe(3);
 });
 it("后端根任务元数据不能混入严格检查点", async () => {
   const root = { ...task, status: "active", workflow_run_id: "wrun_test" };

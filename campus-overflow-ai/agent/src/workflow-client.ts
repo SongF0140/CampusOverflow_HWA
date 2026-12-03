@@ -18,7 +18,7 @@ export class WorkflowApiError extends Error {
 }
 
 /** 仅服务端step/调度器使用；不注册模型工具或外部MCP。 */
-export const createWorkflowClient = () => {
+export const createWorkflowClient = (traceId?: string) => {
   const config = resolveInternalConfig();
   const executorToken = process.env.GOVERNANCE_EXECUTOR_TOKEN ?? "";
   const request = async (path: string, body?: unknown, executor = false): Promise<unknown> => {
@@ -26,6 +26,7 @@ export const createWorkflowClient = () => {
     const response = await fetch(new URL(ROOT_PATH + path, config.baseUrl), {
       method: body === undefined ? "GET" : "POST", redirect: "error", signal: AbortSignal.timeout(30_000),
       headers: { "content-type": "application/json", "x-service-token": config.token,
+        ...(traceId ? { "x-trace-id": traceId } : {}),
         ...(executor ? { "x-executor-token": executorToken } : {}) },
       body: body === undefined ? undefined : JSON.stringify(body),
     });

@@ -84,6 +84,36 @@ def get_governance_approval(
                                      "executed": row.status == "executed"})
 
 
+def get_claim_candidate(
+    db: Session, execution_id: str
+) -> tuple[GovernanceJobRecord, GovernanceApprovalRecord] | None:
+    """一次联表并锁定 job 与审批单，替代认领循环里的三条查询。"""
+    row = (
+        db.query(GovernanceExecutionJob, GovernanceApprovalRequest)
+        .join(
+            GovernanceApprovalRequest,
+            GovernanceExecutionJob.request_id == GovernanceApprovalRequest.request_id,
+        )
+        .filter(GovernanceExecutionJob.execution_id == execution_id)
+        .with_for_update()
+        .populate_existing()
+        .first()
+    )
+    if row is None:
+        return None
+    job_row, approval_row = row
+    job = GovernanceJobRecord.model_validate(job_row)
+    approval = GovernanceApprovalRecord.model_validate(approval_row).model_copy(
+        update={
+            "execution_id": job.execution_id,
+            "execution_state": job.state,
+            "continuation": job.continuation,
+            "executed": approval_row.status == "executed",
+        }
+    )
+    return job, approval
+
+
 def create_governance_approval(db: Session, **values) -> GovernanceApprovalRecord:
     db.add(GovernanceApprovalRequest(**values))
     db.flush()

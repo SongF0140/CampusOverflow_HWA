@@ -47,14 +47,24 @@ export const runGovernanceRounds = async (task: { task_id: string; trace_id: str
       if (before.content_complete !== true) return finish("observation_incomplete");
       const plan = await deps.plan(before, state.round, feedback);
       if (plan.actions.length > 3) throw new Error("invalid_plan");
+      // 先全部建单，再并行等待各自审批；状态机仍是单待审动作，结果按顺序落账
+      const requestIds: string[] = [];
       for (const [index, action] of plan.actions.entries()) {
         attemptedAction = action.action;
-        const requestId = await tool(() => deps.propose(state.round, index, action, before));
-        event({ type: "wait_approval", action_ref: requestId });
+        requestIds.push(await tool(() => deps.propose(state.round, index, action, before)));
+      }
+      const approvals = await Promise.all(requestIds.map(async requestId => {
         let approval = await deps.approval(requestId);
         while (approval === "pending") {
           checkBudget(); await deps.wait(); approval = await deps.approval(requestId);
         }
+        return approval;
+      }));
+      for (const [index, action] of plan.actions.entries()) {
+        attemptedAction = action.action;
+        const requestId = requestIds[index]!;
+        const approval = approvals[index]!;
+        event({ type: "wait_approval", action_ref: requestId });
         const outcome = approval === "invalidated" ? "invalidated" : ["approved", "executed"].includes(approval) ? "approved"
           : approval === "rejected" ? "denied" : approval === "expired" ? "expired" : "cancelled";
         event({ type: "approval_resolved", action_ref: requestId, outcome });

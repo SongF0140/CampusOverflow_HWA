@@ -12,9 +12,9 @@ export interface ExecutionWorkerClient<C extends { execution_id: string }> {
 /** 仅恢复确定性的核对/反馈；不恢复模型栈，也不继承下一动作的批准。 */
 export const runGovernanceJob = async <C extends { execution_id: string }>(
   client: ExecutionWorkerClient<C>, options: { hooks?: SecurityHooks; signal?: AbortSignal; wait?: typeof waitForCheck } = {},
-): Promise<void> => {
+): Promise<boolean> => {
   const job = await client.claim();
-  if (!job) return;
+  if (!job) return false;
   await checkHook(options.hooks, { stage: "beforeResume", source: "approved_worker", toolName: "verify_result",
     input: { execution_id: job.execution_id }, traceId: job.execution_id });
   let outcome: ContinuationOutcome = "result_unknown";
@@ -33,6 +33,7 @@ export const runGovernanceJob = async <C extends { execution_id: string }>(
     }
   } catch { /* 首次读取失败不启动处置，留给人工核对。 */ }
   await client.report(job, outcome);
+  return true;
 };
 
 export const startGovernanceExecutor = (
@@ -47,8 +48,13 @@ export const startGovernanceExecutor = (
     if (stopped) return;
     controller = new AbortController();
     const deadline = setTimeout(() => controller?.abort(), 180_000);
-    try { await runGovernanceJob(createClient(controller.signal), { signal: controller.signal }); }
-    catch { console.error(JSON.stringify({ event: "governance_worker_pending_verification" })); }
+    try {
+      // 成功处理一单后立即继续认领，队列排空才进入下一次轮询等待
+      let claimed = false;
+      do {
+        claimed = await runGovernanceJob(createClient(controller.signal), { signal: controller.signal });
+      } while (claimed && !stopped);
+    } catch { console.error(JSON.stringify({ event: "governance_worker_pending_verification" })); }
     finally { clearTimeout(deadline); if (!stopped) timer = setTimeout(() => void tick(), 5_000); }
   };
   void tick();
