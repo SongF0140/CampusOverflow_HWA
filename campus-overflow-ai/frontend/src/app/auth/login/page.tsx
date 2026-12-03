@@ -1,4 +1,8 @@
+import { redirect } from "next/navigation";
+
 import { LoginForm } from "@/features/auth/LoginForm";
+import { homePathForRole } from "@/shared/utils/access-policy";
+import { getServerMe } from "@/shared/utils/server-auth";
 
 export const metadata = { title: "登录 · CampusOverflow" };
 
@@ -7,6 +11,10 @@ export default async function LoginPage({
 }: {
   searchParams: Promise<{ returnTo?: string; registered?: string }>;
 }) {
+  // 已登录不再停留在登录页：用后端验签后的身份按角色送回对应端首页
+  const me = await getServerMe();
+  if (me) redirect(homePathForRole(me.role));
+
   const { returnTo, registered } = await searchParams;
 
   return (

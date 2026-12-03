@@ -45,6 +45,7 @@
 - 2026-12-03 Agent BFF 上游 5xx 脱敏：`gatewayError` 抽到 `src/shared/utils/bff-gateway.ts` 供业务 BFF 与 Agent BFF 共用；Agent 上游 5xx 取消响应流并返回统一错误，503 保留状态，其余归 502。证据见 `docs/审查记录/AgentBFF-5xx脱敏/README.md`。
 - 2026-12-03 管理端性能收口：迁移 `t26_admin_perf_indexes` 补筛选/排序索引（EXPLAIN 前后对比见证据）；用户搜索 300ms 防抖；工单列表去大字段并新增详情接口；总览合并为 `GET /api/governance/overview` 加 30s 缓存；principal 增加 10s 进程内缓存与封禁/解禁显式失效。证据见 `docs/审查记录/管理端性能收口/README.md`。
 - 2026-12-03 治理速度收口：执行器成功一单后继续连抽，队列空才轮询；一轮先全部建单，再按共享节拍并行读取审批（任一失效即停止等待），轮询 5s→1s，状态机仍单 `pending_ref`；阶段耗时埋点并透传 `x-trace-id`；后端审批读取去行锁（过期关闭才加锁），认领按 approval→job 顺序加锁避免 ABBA 死锁。证据见 `docs/审查记录/治理速度收口/README.md`。
+- 2026-12-03 边缘守卫角色判定收口：`proxy`/`guard` 只判断是否携带登录 Cookie，不再解码 JWT；`/admin`、`/teacher` 改为服务端 layout 读 HttpOnly Cookie 调后端 `/api/users/me` 验签后决定准入，登录/注册页已登录跳转同样改用验签身份。伪造 Cookie 中的 role 不再影响路由可见性。证据见 `docs/审查记录/边缘守卫/README.md`。
 
 ## 未完成
 

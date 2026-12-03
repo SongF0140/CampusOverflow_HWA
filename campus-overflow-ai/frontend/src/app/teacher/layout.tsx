@@ -1,8 +1,18 @@
+import { redirect } from "next/navigation";
+
 import { TeacherGuard } from "@/features/layout/TeacherGuard";
 import { TeacherShell } from "@/features/layout/TeacherShell";
+import { decideTeacherAccess } from "@/shared/utils/access-policy";
+import { getServerMe } from "@/shared/utils/server-auth";
 
-// 教师端外壳（页面控件级设计说明 §1.2）：顶栏 + 内容区，无左侧栏；页内用 Tab 承载导航
-export default function TeacherLayout({ children }: { children: React.ReactNode }) {
+// 服务端先判定登录态并拦下管理员；教师 / 认证助教的具体可访问范围
+// 仍由页面级 TeacherGuard 依据本人助教能力位与当前路径细分。
+export default async function TeacherLayout({ children }: { children: React.ReactNode }) {
+  const decision = decideTeacherAccess(await getServerMe());
+
+  if (decision === "login") redirect("/auth/login?returnTo=%2Fteacher");
+  if (decision === "forbidden") redirect("/403");
+
   return (
     <TeacherShell>
       <TeacherGuard>{children}</TeacherGuard>

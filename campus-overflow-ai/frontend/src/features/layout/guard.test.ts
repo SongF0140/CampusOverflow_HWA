@@ -1,34 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  decodeJwtPayload,
-  decideGuard,
-  homePathForRole,
-  isProtectedPath,
-  roleFromToken,
-} from "./guard";
+import { decideGuard, isProtectedPath } from "./guard";
 
-// 造一个结构合法（三段式 base64url）但签名任意的 JWT：守卫只解 payload，不验签
-function makeToken(role: string, sub = "1"): string {
+// 伪造一个结构合法但没有签名的 JWT：修复后边缘层不得再读取 payload 里的 role。
+function makeForgedToken(role: string): string {
   const encode = (value: object) =>
     btoa(JSON.stringify(value)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-  return `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub, role })}.not-verified`;
+  return `${encode({ alg: "HS256", typ: "JWT" })}.${encode({ sub: "1", role })}.forged`;
 }
-
-describe("decodeJwtPayload / roleFromToken", () => {
-  it("解出 payload 中的 sub 与 role", () => {
-    expect(decodeJwtPayload(makeToken("teacher", "7"))).toEqual({ sub: "7", role: "teacher" });
-    expect(roleFromToken(makeToken("admin"))).toBe("admin");
-  });
-
-  it("无 Cookie / 缺段 / 乱码 / 未知角色一律返回 null", () => {
-    expect(roleFromToken(null)).toBeNull();
-    expect(roleFromToken(undefined)).toBeNull();
-    expect(decodeJwtPayload("abc.def")).toBeNull();
-    expect(decodeJwtPayload("header.!!!not-base64!!!.sig")).toBeNull();
-    expect(roleFromToken(makeToken("root"))).toBeNull();
-  });
-});
 
 describe("isProtectedPath", () => {
   it("受保护前缀与 /questions/[id]/edit 命中", () => {
@@ -94,54 +73,27 @@ describe("decideGuard：未登录（无 Cookie）", () => {
   });
 });
 
-describe("decideGuard：已登录（按 JWT role 判定，不验签）", () => {
-  it("/admin/** 仅 admin 放行，其余角色 → /403", () => {
-    expect(decideGuard("/admin", makeToken("admin"))).toEqual({ action: "allow" });
-    expect(decideGuard("/admin/users", makeToken("admin"))).toEqual({ action: "allow" });
-    expect(decideGuard("/admin", makeToken("student"))).toEqual({
-      action: "redirect",
-      destination: "/403",
-    });
-    expect(decideGuard("/admin/users", makeToken("teacher"))).toEqual({
-      action: "redirect",
-      destination: "/403",
-    });
-  });
-
-  it("/teacher/** 管理员 → /403；教师与学生放行（助教由页面层判定）", () => {
-    expect(decideGuard("/teacher/courses", makeToken("admin"))).toEqual({
-      action: "redirect",
-      destination: "/403",
-    });
-    for (const role of ["teacher", "student"]) {
-      expect(decideGuard("/teacher/courses", makeToken(role))).toEqual({ action: "allow" });
+describe("decideGuard：边缘层不再信任 JWT 内容", () => {
+  // 回归：修复前 /admin 仅 admin 放行、/teacher 拦 admin，均来自未验签 payload。
+  // 修复后边缘只判断“是否携带登录 Cookie”，角色由服务端 layout 调后端验签后判定。
+  it("任意角色的伪造 Token 都不会在边缘被放行或拦下，只按登录态处理", () => {
+    for (const role of ["student", "teacher", "admin", "root"]) {
+      for (const path of ["/admin", "/admin/users", "/teacher", "/teacher/courses"]) {
+        expect(decideGuard(path, makeForgedToken(role)), `${role} ${path}`).toEqual({
+          action: "allow",
+        });
+      }
     }
   });
 
-  it("已登录访问登录/注册页按角色送回对应端首页", () => {
-    expect(decideGuard("/auth/login", makeToken("admin"))).toEqual({
-      action: "redirect",
-      destination: "/admin",
-    });
-    expect(decideGuard("/auth/login", makeToken("teacher"))).toEqual({
-      action: "redirect",
-      destination: "/teacher",
-    });
-    expect(decideGuard("/auth/register", makeToken("student"))).toEqual({
-      action: "redirect",
-      destination: "/",
-    });
+  it("受保护页只要带 Cookie 就交给服务端 layout 判定", () => {
+    expect(decideGuard("/me", "any-cookie-value")).toEqual({ action: "allow" });
   });
 
-  it("公开页已登录直接放行", () => {
-    expect(decideGuard("/", makeToken("student"))).toEqual({ action: "allow" });
-  });
-});
-
-describe("homePathForRole", () => {
-  it("按角色落到对应端首页（与 session-store.homePathFor 同口径）", () => {
-    expect(homePathForRole("admin")).toBe("/admin");
-    expect(homePathForRole("teacher")).toBe("/teacher");
-    expect(homePathForRole("student")).toBe("/");
+  it("登录/注册页不再按 JWT 角色跳首页，交给服务端判定", () => {
+    for (const role of ["student", "teacher", "admin"]) {
+      expect(decideGuard("/auth/login", makeForgedToken(role))).toEqual({ action: "allow" });
+      expect(decideGuard("/auth/register", makeForgedToken(role))).toEqual({ action: "allow" });
+    }
   });
 });
