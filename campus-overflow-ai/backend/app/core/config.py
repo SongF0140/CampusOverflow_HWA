@@ -5,6 +5,7 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DEFAULT_JWT_SECRET = "dev-jwt-secret-change-in-production"
+DEFAULT_AGENT_SERVICE_TOKEN = "dev-agent-token"
 
 
 def _database_password(url: str) -> str:
@@ -42,7 +43,7 @@ class Settings(BaseSettings):
     threadpool_tokens: int = 200
 
     # 服务间调用凭证（Agent 调用 /internal/agent/* 时校验，T-12 启用）
-    agent_service_token: str = "dev-agent-token"
+    agent_service_token: str = DEFAULT_AGENT_SERVICE_TOKEN
     # JSON：[{key_hash: SHA256, user_id: 管理员ID, enabled: true}]；无默认授权。
     external_agent_keys: str = "[]"
     # GL：只有显式启用才接收v2申请，不影响旧工单。
@@ -84,6 +85,21 @@ class Settings(BaseSettings):
         password = _database_password(self.database_url)
         if password in {"", "root"} or len(password) < 12:
             problems.append("BACKEND_DATABASE_URL 必须使用非默认且至少 12 字符的数据库密码")
+        if (
+            self.agent_service_token == DEFAULT_AGENT_SERVICE_TOKEN
+            or len(self.agent_service_token.encode("utf-8")) < 32
+        ):
+            problems.append("BACKEND_AGENT_SERVICE_TOKEN 必须是非默认值且至少 32 字节")
+        if self.governance_executor_enabled or self.governance_workflow_enabled:
+            # 执行器凭证用于受控执行，必须独立于普通服务凭证，避免服务 token 越权执行
+            if (
+                len(self.governance_executor_token.encode("utf-8")) < 32
+                or self.governance_executor_token == self.agent_service_token
+            ):
+                problems.append(
+                    "启用治理执行器或工作流时 BACKEND_GOVERNANCE_EXECUTOR_TOKEN 必须是"
+                    "非空、至少 32 字节且不同于 BACKEND_AGENT_SERVICE_TOKEN 的独立凭证"
+                )
         if problems:
             raise ValueError("；".join(problems))
         return self

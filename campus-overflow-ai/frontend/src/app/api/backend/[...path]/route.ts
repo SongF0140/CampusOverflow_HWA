@@ -18,6 +18,28 @@ function fetchTimeout(route: string): number {
   return route.endsWith("/export") ? EXPORT_TIMEOUT_MS : FETCH_TIMEOUT_MS;
 }
 
+// 只允许转发后端业务前缀：避免 /api/backend 退化为任意代理（含内部接口与路径穿越）
+const ALLOWED_PATH_PREFIXES = new Set(["api"]);
+
+/** 首段白名单 + 拒绝 . / .. 与解码后含路径分隔符的分段。 */
+function isAllowedPath(path: string[]): boolean {
+  if (path.length === 0 || !ALLOWED_PATH_PREFIXES.has(path[0])) return false;
+  return path.every((segment) => {
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(segment);
+    } catch {
+      return false;
+    }
+    return (
+      decoded !== "." &&
+      decoded !== ".." &&
+      !decoded.includes("/") &&
+      !decoded.includes("\\")
+    );
+  });
+}
+
 /** 网关错误：统一结构、带 trace 与重试提示，不暴露上游地址或异常细节。 */
 function gatewayError(status: 502 | 503 | 504, traceId: string): Response {
   return Response.json(
@@ -76,6 +98,13 @@ async function proxy(
   ctx: { params: Promise<{ path: string[] }> },
 ): Promise<Response> {
   const { path } = await ctx.params;
+  if (!isAllowedPath(path)) {
+    console.warn(JSON.stringify({ event: "bff_path_rejected", route: path.join("/") }));
+    return Response.json(
+      { code: 400, data: null, message: "请求路径不合法" },
+      { status: 400 },
+    );
+  }
   const incoming = new URL(request.url);
   // 浏览器统一调 /api/backend/api/**，转发时去掉 /api/backend 前缀
   const target = `${BACKEND_ORIGIN}/${path.join("/")}${incoming.search}`;

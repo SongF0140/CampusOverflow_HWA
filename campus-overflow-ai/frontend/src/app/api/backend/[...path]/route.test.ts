@@ -163,6 +163,54 @@ describe("BFF /api/backend/**", () => {
     expect(response.headers.get("set-cookie") ?? "").toContain("Max-Age=0");
   });
 
+  it("非白名单首段路径直接拒绝，不请求后端", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await POST(
+      new Request("http://localhost:3000/api/backend/internal/agent/runs"),
+      context(["internal", "agent", "runs"]),
+    );
+
+    expect(response.status).toBe(400);
+    expect((await response.json()).code).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("目录穿越路径直接拒绝，不请求后端", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    for (const path of [
+      ["..", "admin"],
+      ["api", "..", "users"],
+      ["api", "%2e%2e", "users"],
+      ["api", "users%2F..%2Fadmin"],
+    ]) {
+      const response = await POST(
+        new Request(`http://localhost:3000/api/backend/${path.join("/")}`),
+        context(path),
+      );
+      expect(response.status).toBe(400);
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("白名单首段正常路径不受影响", async () => {
+    const fetchMock = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) =>
+      Response.json({ code: 200, data: null, message: "ok" }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const response = await POST(
+      new Request("http://localhost:3000/api/backend/api/health"),
+      context(["api", "health"]),
+    );
+
+    expect(response.status).toBe(200);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("上游连接失败返回 502，消息脱敏并带 trace 与重试提示", async () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => undefined);
     vi.stubGlobal("fetch", vi.fn(async () => {
