@@ -62,6 +62,11 @@ class TTLCache:
         with self._lock:
             self._entries.clear()
 
+    def delete(self, key: Hashable) -> None:
+        """删除单个条目（写路径显式失效）。"""
+        with self._lock:
+            self._entries.pop(key, None)
+
     def stats(self) -> dict[str, int]:
         """返回 hits/misses/entries；entries 只统计未过期条目。"""
         now = self._clock()

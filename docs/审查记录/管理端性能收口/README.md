@@ -115,5 +115,40 @@ EXPLAIN 前后对比（临时库克隆 schema，合成数据：questions 8000、
 - 单指标失败降级能力随之取消：聚合接口失败时全部显示 "-"，避免用旧数据拼出误导性部分结果。
 - “今日”按后端本地零点计算，避免前端时区换算把边界日期算错。
 
+## 4e principal 短 TTL 缓存
+
+### 变更
+
+- 新增 `app/core/principal_cache.py`：`TTLCache`（默认 10s，`BACKEND_PRINCIPAL_CACHE_TTL_SECONDS` 可调）+ `invalidate_principal(user_id)`。
+- `get_current_user` 先解析 token，再按用户 id 取缓存；`_load_principal` 负责查库与 401/403 校验，异常不入缓存。
+- 直接封禁/解禁在提交后显式失效；治理封禁走调用方事务（repository 只 flush），依赖 10s TTL 兜底。
+- 申诉用 `get_current_user_allow_banned` 仍每次查库，避免封禁用户被缓存误判。
+- `TTLCache` 增加单键 `delete`，测试夹具逐用例清空 principal 缓存。
+
+### 验证记录
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| principal 缓存测试 | `uv run pytest tests/test_principal_cache.py tests/test_cache.py -q` | 7 passed（先 RED：`invalidate_principal` 不存在） |
+| 身份/治理回归 | `uv run pytest tests/test_identity.py tests/test_moderation_center.py tests/test_governance_internal.py tests/test_governance_approvals_v2.py -q` | 116 passed |
+| 后端 ruff / lint-imports | `uv run ruff check ...` / `uv run lint-imports` | 通过 / 5 contracts kept |
+
+### 决策说明
+
+- 缓存放在 framework-free 的 `core/principal_cache.py`：`identity.service` 需要调用失效，若直接依赖 `core.permissions` 会把 FastAPI 传递到 service 层并破坏分层契约（首次实现已触发 lint-imports 报错，随即拆分）。
+- 缓存只存有效 principal；封禁用户每次都会重新查库并 403，不会把封禁态缓存成可放行。
+- 角色变更没有独立写入入口，当前靠 TTL 生效；直接封禁/解禁属于高频治理动作，额外做显式失效。
+
+## 模块 4 收口
+
+| 子块 | 提交 |
+| --- | --- |
+| 4a 索引 | `perf: 补管理端筛选与排序索引` |
+| 4b 防抖 | `perf: 用户搜索改为 300ms 防抖` |
+| 4c 工单瘦身 | `perf: 工单列表瘦身并新增详情接口` |
+| 4d 总览聚合 | `perf: 管理端总览合并为聚合接口并加短 TTL 缓存` |
+| 4e principal 缓存 | `perf: 登录主体加短 TTL 缓存` |
+
+
 
 

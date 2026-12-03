@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.principal_cache import invalidate_principal
 from app.core.security import create_access_token, hash_password, verify_password
 from app.modules.identity import domain, repository
 from app.modules.identity.schemas import (
@@ -128,6 +129,7 @@ def ban_user(
     except Exception:
         db.rollback()
         raise
+    invalidate_principal(user_id)
     return banned
 
 
@@ -141,6 +143,7 @@ def unban_user(db: Session, user_id: int, actor_id: int) -> UserResponse:
     except Exception:
         db.rollback()
         raise
+    invalidate_principal(user_id)
     return user
 
 

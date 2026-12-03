@@ -41,6 +41,8 @@ class Settings(BaseSettings):
     rank_cache_ttl_seconds: int = 30
     # 管理端总览聚合计数
     overview_cache_ttl_seconds: int = 30
+    # 登录主体短 TTL 缓存：状态/角色变更最迟 10s 后生效
+    principal_cache_ttl_seconds: int = 10
     # anyio 同步依赖线程配额：默认 40 在多 worker 高并发下易饱和
     threadpool_tokens: int = 200
 

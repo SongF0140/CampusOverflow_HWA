@@ -9,6 +9,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
+from app.core.principal_cache import principal_cache
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.modules.identity.domain import has_role
@@ -29,19 +30,10 @@ class UserPrincipal:
     identity_type: str = "undergraduate"
 
 
-def get_current_user(
-    token: str | None = Depends(oauth2_scheme),
-    db: Session = Depends(get_db),
-) -> UserPrincipal:
-    """从 Authorization Bearer Token 解析当前登录用户；未登录或 token 无效返回 401。"""
-    if not token:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="未登录或登录已过期")
-    payload = decode_access_token(token)
-    if not payload or "sub" not in payload:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="登录凭证无效")
+def _load_principal(db: Session, user_id: int) -> UserPrincipal:
+    """按 id 读取用户并校验状态；缺失/封禁照常抛 401/403，不进缓存。"""
     try:
-        # sub 非数字的合法签名 token（伪造或历史错误签发）按无效凭证处理，不 500
-        user = db.get(User, int(payload["sub"]))
+        user = db.get(User, user_id)
     except (TypeError, ValueError):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="登录凭证无效")
     if not user:
@@ -54,6 +46,24 @@ def get_current_user(
         status=user.status,
         identity_type=user.identity_type,
     )
+
+
+def get_current_user(
+    token: str | None = Depends(oauth2_scheme),
+    db: Session = Depends(get_db),
+) -> UserPrincipal:
+    """从 Authorization Bearer Token 解析当前登录用户；未登录或 token 无效返回 401。"""
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="未登录或登录已过期")
+    payload = decode_access_token(token)
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="登录凭证无效")
+    try:
+        # sub 非数字的合法签名 token（伪造或历史错误签发）按无效凭证处理，不 500
+        user_id = int(payload["sub"])
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="登录凭证无效")
+    return principal_cache.get_or_set(user_id, lambda: _load_principal(db, user_id))
 
 
 def get_current_user_allow_banned(
