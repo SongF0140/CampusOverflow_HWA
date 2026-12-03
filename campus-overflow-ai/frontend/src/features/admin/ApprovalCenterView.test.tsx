@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   fetchModerationCases: vi.fn(),
+  fetchModerationCase: vi.fn(),
   resolveModerationCase: vi.fn(),
   searchParams: new URLSearchParams(),
 }));
@@ -16,6 +17,7 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@/api/governance", () => ({
   fetchModerationCases: mocks.fetchModerationCases,
+  fetchModerationCase: mocks.fetchModerationCase,
   resolveModerationCase: mocks.resolveModerationCase,
   fetchAppeals: vi.fn(),
   resolveAppeal: vi.fn(),
@@ -46,6 +48,10 @@ const MCP_CASE = {
 beforeEach(() => {
   mocks.fetchModerationCases.mockReset().mockResolvedValue({
     items: [USER_CASE, CONTENT_CASE], total: 2, page: 1, page_size: 50,
+  });
+  mocks.fetchModerationCase.mockReset().mockImplementation(async (caseId: number) => {
+    const found = [USER_CASE, CONTENT_CASE, MCP_CASE].find((item) => item.id === caseId);
+    return found ?? USER_CASE;
   });
   mocks.resolveModerationCase.mockReset().mockResolvedValue({
     data: { ...USER_CASE, status: "executed" }, message: "工单处置完成",
@@ -79,6 +85,8 @@ it("v2工单不展示旧处置表单，也不调用resolve", async () => {
   useSessionStore.setState({ me: { id: 1, role: "admin" } as UserMe });
   mocks.fetchModerationCases.mockResolvedValue({ items: [{ ...CONTENT_CASE,
     snapshot: JSON.stringify({ contract: "approval-v2", request_id: id }) }], total: 1 });
+  mocks.fetchModerationCase.mockResolvedValue({ ...CONTENT_CASE,
+    snapshot: JSON.stringify({ contract: "approval-v2", request_id: id }) });
   vi.stubGlobal("fetch", async () => Response.json({ code: 200, data: { contract_version: 2, request_id: id,
     case_id: 10, status: "pending", executed: false, expires_at: "2099-11-05T00:00:00Z", args_hash: "a".repeat(64),
     frozen_call: { target_type: "question", target_id: 3, action: "hide", reason: "冻结原因", expected_version: "v", tool_name: "executeApprovedGovernance" } } }));

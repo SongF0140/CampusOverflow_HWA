@@ -66,3 +66,28 @@ EXPLAIN 前后对比（临时库克隆 schema，合成数据：questions 8000、
 - 防抖放在视图内而非新建通用 hook：当前只有用户搜索一个消费点，避免一次性抽象。
 - 角色/状态筛选不走防抖：下拉是离散选择，立即请求符合预期；输入变化仍会重置到第一页。
 
+## 4c 工单列表瘦身
+
+### 变更
+
+- 后端新增 `ModerationCaseListItem`：列表只返回队列字段，不含 `snapshot`、`manager_feedback`、`agent_decision`、`decision_trace`。
+- `repository.list_moderation_cases` 用 `load_only` 限定查询列，避免把正文/证据从数据库读出后再丢弃。
+- 新增 `GET /api/governance/moderation/cases/{case_id}` 详情接口（仅管理员），继续返回完整 `ModerationCaseOut`；不存在返回 404。
+- 前端列表类型改为 `ModerationCaseListItem`；审批中心选中工单后按 id 拉详情，处置成功同时刷新列表与详情。
+
+### 验证记录
+
+| 检查 | 命令 | 结果 |
+| --- | --- | --- |
+| 工单接口测试 | `uv run pytest tests/test_moderation_center.py -q` | 11 passed（先 RED：列表仍含 snapshot、详情路由 404） |
+| 前端审批相关测试 | `npm test -- ApprovalCenterView ModerationCasesView AdminReviewPanel` | 15 passed |
+| 后端 ruff / lint-imports | `uv run ruff check ...` / `uv run lint-imports` | 通过 / 5 contracts kept |
+| 前端 lint / tsc | `npm run lint` / `npx tsc --noEmit` | 通过 |
+
+### 决策说明
+
+- 详情单独取一次而非在列表保留快照：队列页多选浏览时总传输量下降，且快照只在真正查看时加载。
+- 处置接口响应保持完整字段，前端处置后直接用返回值提示，不额外依赖列表。
+- `related_cases`（运行详情内关联工单）仍用完整 schema：属于单次详情场景，不受列表瘦身影响。
+
+

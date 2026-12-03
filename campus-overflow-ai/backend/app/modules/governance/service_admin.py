@@ -10,6 +10,7 @@ from app.core.logging import action_logger
 from app.modules.governance import domain, repository, service_notify
 from app.modules.governance.schemas import (
     AppealOut,
+    ModerationCaseListItem,
     ModerationCaseOut,
     RunTraceDetail,
 )
@@ -32,13 +33,21 @@ CASE_STATUS_VALUES = (
 
 def list_moderation_cases(
     db: Session, page: int, page_size: int, status: str | None, source: str | None,
-) -> tuple[list[ModerationCaseOut], int]:
+) -> tuple[list[ModerationCaseListItem], int]:
     """工单队列（管理员）：状态/来源筛选 + 分页。"""
     if status is not None and status not in CASE_STATUS_VALUES:
         raise domain.CaseDecisionError(f"非法工单状态筛选 {status}")
     if source is not None and source not in ("agent", "admin"):
         raise domain.CaseDecisionError(f"非法来源筛选 {source}")
     return repository.list_moderation_cases(db, page, page_size, status, source)
+
+
+def get_moderation_case(db: Session, case_id: int) -> ModerationCaseOut:
+    """工单详情（管理员）：保留快照与决策正文，供审批中心按需加载。"""
+    case = repository.get_case_by_id(db, case_id)
+    if case is None:
+        raise domain.DecisionNotFoundError()
+    return case
 
 
 def resolve_moderation_case(

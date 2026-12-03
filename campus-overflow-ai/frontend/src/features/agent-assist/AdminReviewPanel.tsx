@@ -3,7 +3,7 @@
 import { fetchModerationCases } from "@/api/governance";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/shared/components";
 import { useAsyncData } from "@/shared/hooks/useAsyncData";
-import type { ModerationCaseItem } from "@/shared/types/governance";
+import type { ModerationCaseListItem } from "@/shared/types/governance";
 
 const TARGET_LABELS: Record<string, string> = {
   question: "问题",
@@ -13,7 +13,7 @@ const TARGET_LABELS: Record<string, string> = {
   mcp_tool: "外部 MCP 工具",
 };
 
-export function reviewCasePrompt(item: ModerationCaseItem): string {
+export function reviewCasePrompt(item: ModerationCaseListItem): string {
   const target = TARGET_LABELS[item.target_type] ?? item.target_type;
   return `请分析审核工单 #${item.id}（${target} #${item.target_id}，风险 ${item.risk_level}）：${item.reason}。请给出处置建议、依据和风险；不要直接执行。`;
 }

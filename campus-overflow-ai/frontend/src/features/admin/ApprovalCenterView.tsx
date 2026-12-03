@@ -7,7 +7,11 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-import { fetchModerationCases, resolveModerationCase } from "@/api/governance";
+import {
+  fetchModerationCase,
+  fetchModerationCases,
+  resolveModerationCase,
+} from "@/api/governance";
 import {
   Button,
   Card,
@@ -76,9 +80,14 @@ export function ApprovalCenterView() {
   );
   const cases = state.data?.items ?? [];
   const total = state.data?.total ?? 0;
-  // URL 定位的工单可能不在当前 Tab 列表内：此时提示回队列选择
-  const selected: ModerationCaseItem | null =
-    cases.find((item) => item.id === selectedId) ?? null;
+  // 列表已瘦身：选中后再按 id 拉详情，快照与决策正文只在详情接口返回
+  const detailState = useAsyncData(
+    () => (selectedId === null
+      ? Promise.resolve(null)
+      : fetchModerationCase(selectedId)),
+    [selectedId],
+  );
+  const selected: ModerationCaseItem | null = detailState.data;
 
   async function executeResolve() {
     if (!selected || !decision || v2RequestId(selected.snapshot) !== undefined) return;
@@ -98,6 +107,7 @@ export function ApprovalCenterView() {
       setDecision("");
       setFeedback("");
       state.reload();
+      detailState.reload();
     } catch (caught) {
       setToast({ tone: "error", message: toErrorMessage(caught) });
       setConfirming(false);
@@ -172,10 +182,19 @@ export function ApprovalCenterView() {
 
         <section aria-label="工单详情" className="lg:col-span-7">
           <Card className="flex h-full flex-col gap-4 p-5">
-            {selected === null ? (
+            {selectedId === null ? (
               <EmptyState
                 title="选择一个工单"
                 description="从左侧队列选择工单查看快照与处置；高风险动作需二次确认。"
+              />
+            ) : detailState.isLoading ? (
+              <LoadingSkeleton variant="detail" count={3} />
+            ) : detailState.error !== null ? (
+              <ErrorState message={detailState.error} onRetry={detailState.reload} />
+            ) : selected === null ? (
+              <EmptyState
+                title="工单不可见"
+                description="该工单可能已被删除或无权查看。"
               />
             ) : (
               <>

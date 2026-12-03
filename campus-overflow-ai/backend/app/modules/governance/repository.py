@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy import and_, case, delete, func, or_, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from app.modules.governance import domain
 from app.modules.governance.models import (
@@ -42,6 +42,7 @@ from app.modules.governance.schemas import (
     ChatStreamEventItem,
     ChatStreamOut,
     McpCallOut,
+    ModerationCaseListItem,
     ModerationCaseOut,
     PatrolMarkOut,
     PatrolNoteOut,
@@ -537,21 +538,32 @@ def save_case_decision(
 
 def list_moderation_cases(
     db: Session, page: int, page_size: int, status: str | None, source: str | None,
-) -> tuple[list[ModerationCaseOut], int]:
-    """分页列出审核工单（最新在前；status/source 可选筛选）。"""
+) -> tuple[list[ModerationCaseListItem], int]:
+    """分页列出审核工单（最新在前；status/source 可选筛选）。
+
+    列表只读取队列展示所需列，快照与决策正文由详情接口按需加载。
+    """
     query = db.query(ModerationCase)
     if status is not None:
         query = query.filter(ModerationCase.status == status)
     if source is not None:
         query = query.filter(ModerationCase.source == source)
     total = query.count()
+    list_columns = (
+        ModerationCase.id, ModerationCase.target_type, ModerationCase.target_id,
+        ModerationCase.risk_level, ModerationCase.source, ModerationCase.reason,
+        ModerationCase.status, ModerationCase.decision_source, ModerationCase.resolution,
+        ModerationCase.resolved_by, ModerationCase.resolved_at, ModerationCase.trace_id,
+        ModerationCase.agent_run_id, ModerationCase.created_at, ModerationCase.updated_at,
+    )
     cases = (
-        query.order_by(ModerationCase.id.desc())
+        query.options(load_only(*list_columns))
+        .order_by(ModerationCase.id.desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
         .all()
     )
-    return [ModerationCaseOut.model_validate(case) for case in cases], total
+    return [ModerationCaseListItem.model_validate(case) for case in cases], total
 
 
 def list_executed_cases_by_recency(db: Session, limit: int = 50) -> list[ModerationCase]:

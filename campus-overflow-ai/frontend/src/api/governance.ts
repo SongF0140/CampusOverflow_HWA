@@ -29,6 +29,11 @@ export function fetchModerationCases(
   return apiFetch<ModerationCaseList>(`/governance/moderation/cases${suffix}`);
 }
 
+/** 工单详情：列表不返回的快照与决策正文在此按需加载 */
+export function fetchModerationCase(caseId: number) {
+  return apiFetch<ModerationCaseItem>(`/governance/moderation/cases/${caseId}`);
+}
+
 /** 管理员处置工单：hide/delete/ban/ban_temp/warn/skip；ban_temp 可带期限 */
 export function resolveModerationCase(
   caseId: number,

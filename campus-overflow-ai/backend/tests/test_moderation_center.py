@@ -121,6 +121,56 @@ def test_list_cases_filters_and_requires_admin(
     )
 
 
+def test_list_cases_omits_heavy_fields(
+    client: TestClient, db_session: Session, actors: dict[str, User]
+) -> None:
+    """列表只返回队列所需字段，快照与决策正文改由详情接口提供。"""
+    case = _create_case(db_session, "question", 1, "违规摘要", source="agent")
+    case.snapshot = '{"body": "' + "正文" * 500 + '"}'
+    case.manager_feedback = "管理员说明"
+    case.decision_trace = "[建单] 轨迹"
+    db_session.commit()
+
+    resp = client.get(
+        "/api/governance/moderation/cases?status=pending",
+        headers=_auth(actors["admin"]),
+    )
+
+    assert resp.status_code == 200
+    item = resp.json()["data"]["items"][0]
+    assert item["id"] == case.id
+    assert item["reason"] == "违规摘要"
+    for field in ("snapshot", "manager_feedback", "agent_decision", "decision_trace"):
+        assert field not in item
+
+
+def test_case_detail_keeps_heavy_fields_and_requires_admin(
+    client: TestClient, db_session: Session, actors: dict[str, User]
+) -> None:
+    """详情接口保留快照与决策轨迹；非管理员 403、未登录 401、不存在 404。"""
+    case = _create_case(db_session, "question", 1, "违规摘要", source="agent")
+    case.snapshot = '{"body": "完整正文"}'
+    case.manager_feedback = "管理员说明"
+    case.decision_trace = "[建单] 轨迹"
+    db_session.commit()
+
+    url = f"/api/governance/moderation/cases/{case.id}"
+    assert client.get(url).status_code == 401
+    assert client.get(url, headers=_auth(actors["student"])).status_code == 403
+
+    resp = client.get(url, headers=_auth(actors["admin"]))
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert data["snapshot"] == '{"body": "完整正文"}'
+    assert data["manager_feedback"] == "管理员说明"
+    assert data["decision_trace"] == "[建单] 轨迹"
+
+    missing = client.get(
+        "/api/governance/moderation/cases/999999", headers=_auth(actors["admin"])
+    )
+    assert missing.status_code == 404
+
+
 def test_admin_direct_resolve_executes_hide(
     client: TestClient, db_session: Session, actors: dict[str, User]
 ) -> None:

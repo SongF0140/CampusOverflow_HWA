@@ -479,6 +479,28 @@ class ModerationCaseOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class ModerationCaseListItem(BaseModel):
+    """工单队列条目：不含快照与决策正文，详情走 GET /moderation/cases/{id}。"""
+
+    id: int
+    target_type: str
+    target_id: int
+    risk_level: str
+    source: str
+    reason: str
+    status: str
+    decision_source: str | None = None
+    resolution: str | None = None
+    resolved_by: int | None = None
+    resolved_at: datetime | None = None
+    trace_id: str | None = None
+    agent_run_id: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 # ---------- 决策更新（T-16 扩展） ----------
 
 class DecisionUpdateRequest(BaseModel):
