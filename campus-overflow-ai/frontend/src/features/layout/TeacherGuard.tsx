@@ -27,6 +27,7 @@ export function TeacherGuard({ children }: { children: React.ReactNode }) {
   const me = useSessionStore((state) => state.me);
   const status = useSessionStore((state) => state.status);
   const loadMe = useSessionStore((state) => state.loadMe);
+  const assistantCourseIds = useSessionStore((state) => state.assistantCourseIds);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export function TeacherGuard({ children }: { children: React.ReactNode }) {
   const allowed =
     !!me &&
     (me.role === USER_ROLE.teacher ||
-      (isGraduateAssistant(me) && assistantCanAccess(pathname)));
+      (isGraduateAssistant(me, assistantCourseIds) && assistantCanAccess(pathname)));
 
   if (!allowed) return <ForbiddenNotice />;
 

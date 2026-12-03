@@ -8,8 +8,9 @@ import { isGraduateAssistant } from "@/shared/utils/assistant";
 // 只有认证研究生助教是“学生身份进入教师壳”，才提供返回学生端；教师不是学生，不显示该入口。
 export function TeacherBackLink() {
   const me = useSessionStore((state) => state.me);
+  const assistantCourseIds = useSessionStore((state) => state.assistantCourseIds);
 
-  if (!me || !isGraduateAssistant(me)) return null;
+  if (!me || !isGraduateAssistant(me, assistantCourseIds)) return null;
 
   return (
     <>

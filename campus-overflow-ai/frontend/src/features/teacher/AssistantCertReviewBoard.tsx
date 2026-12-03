@@ -2,11 +2,8 @@
 
 import { useState } from "react";
 
-import {
-  listAssistantCertifications,
-  reviewAssistantCertification,
-  type AssistantCertItem,
-} from "@/api/users";
+import { listAssistantApplications, reviewCourseAssistant } from "@/api/courses";
+import type { AssistantInboxItem } from "@/shared/types/course";
 import {
   Button,
   EmptyState,
@@ -61,14 +58,14 @@ export function AssistantCertReviewBoard() {
   const [page, setPage] = useState(1);
   const [toast, setToast] = useState<{ tone: ToastTone; message: string } | null>(null);
   const [confirm, setConfirm] = useState<{
-    item: AssistantCertItem;
+    item: AssistantInboxItem;
     action: "approve" | "reject";
   } | null>(null);
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const state = useAsyncData(
-    () => listAssistantCertifications({ status: tab, page, page_size: PAGE_SIZE }),
+    () => listAssistantApplications({ status: tab, page, page_size: PAGE_SIZE }),
     [tab, page],
   );
 
@@ -84,7 +81,8 @@ export function AssistantCertReviewBoard() {
     setIsSubmitting(true);
     try {
       // 审核意见可选：空串按"未填写"提交（后端 comment 仅入审计日志）
-      await reviewAssistantCertification(
+      await reviewCourseAssistant(
+        confirm.item.course_id,
         confirm.item.user_id,
         confirm.action,
         comment.trim() || null,
@@ -111,8 +109,8 @@ export function AssistantCertReviewBoard() {
         <h2 className="text-[16px] font-semibold text-ink">助教板块 · 认证审核</h2>
         <p className="mt-1 text-[13px] leading-relaxed text-ink-muted">
           研究生提交助教认证申请后在此审核；
-          <span className="text-ink">通过后立即赋予助教能力位</span>
-          （学生端出现助教板块），驳回后该用户可重新申请。
+          <span className="text-ink">通过后仅授予该课程的助教能力</span>
+          （学生端按课程出现入口），驳回后该用户可重新申请。
         </p>
       </div>
 
@@ -141,12 +139,15 @@ export function AssistantCertReviewBoard() {
             <ul className="flex flex-col">
               {state.data.items.map((item) => (
                 <li
-                  key={item.user_id}
+                  key={`${item.course_id}-${item.user_id}`}
                   className="flex min-h-[64px] flex-wrap items-center justify-between gap-3 border-b border-line py-3 last:border-b-0"
                 >
                   <div className="flex min-w-0 flex-col gap-1">
-                    {/* 申请列表接口不含角色字段；能进入本表的人必为学生（后端 ensure_can_apply 限定） */}
+                    {/* 申请列表接口不含角色字段；能进入本表的人必为学生（后端限学生申请） */}
                     <UserLine userId={item.user_id} nickname={item.username} role="student" />
+                    <span className="text-[12px] text-ink-muted">
+                      申请课程：{item.course_name}
+                    </span>
                     <span className="text-[12px] text-ink-subtle">
                       {item.applied_at ? `申请于 ${formatRelativeTime(item.applied_at)}` : "申请时间未知"}
                     </span>
@@ -196,8 +197,8 @@ export function AssistantCertReviewBoard() {
       >
         <p>
           {confirm?.action === "reject"
-            ? `驳回后「${confirm?.item.username ?? ""}」不能使用助教能力位，可重新提交申请。`
-            : `通过后「${confirm?.item.username ?? ""}」立即获得助教能力位，可在学生端标记推荐回答。`}
+            ? `驳回后「${confirm?.item.username ?? ""}」不能获得「${confirm?.item.course_name ?? ""}」的助教能力，可重新提交申请。`
+            : `通过后「${confirm?.item.username ?? ""}」立即获得「${confirm?.item.course_name ?? ""}」的助教能力，可在该课程标记推荐回答。`}
         </p>
         <div className="mt-4">
           <Textarea

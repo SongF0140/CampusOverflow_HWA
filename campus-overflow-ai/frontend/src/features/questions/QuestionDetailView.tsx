@@ -20,7 +20,7 @@ import { MarkdownBody } from "@/shared/components";
 import { ANSWER_SORTS, QUESTION_STATUS, USER_ROLE } from "@/shared/constants/domain";
 import { useSessionStore } from "@/shared/stores/session-store";
 import type { AnswerSort, QuestionDetail } from "@/shared/types/question";
-import { isGraduateAssistant } from "@/shared/utils/assistant";
+import { canAssistCourse, isGraduateAssistant } from "@/shared/utils/assistant";
 import { isAuthorOf } from "@/shared/utils/ownership";
 import { previewVote } from "@/shared/utils/vote";
 import { formatRelativeTime } from "@/shared/utils/format";
@@ -53,6 +53,7 @@ export function QuestionDetailView({
   initialSort?: AnswerSort;
 }) {
   const currentUser = useSessionStore((state) => state.me);
+  const assistantCourseIds = useSessionStore((state) => state.assistantCourseIds);
   const loadSession = useSessionStore((state) => state.loadMe);
 
   const [detail, setDetail] = useState<QuestionDetail | null>(null);
@@ -233,8 +234,11 @@ export function QuestionDetailView({
     currentUser?.role === USER_ROLE.teacher &&
     courseOwnership?.courseId === detail.course_id &&
     courseOwnership?.userId === currentUser.id && courseOwnership.isOwner;
-  // 助教能力位（US-20 / E-12）：学生 + 研究生 + 认证通过，后端 require_graduate_assistant 二次校验
-  const canRecommend = !!currentUser && isGraduateAssistant(currentUser);
+  // 助教能力按课程（R-005）：学生 + 研究生 + 本问题所属课程已获批，后端 service 二次校验
+  const canRecommend =
+    !!currentUser &&
+    isGraduateAssistant(currentUser, assistantCourseIds) &&
+    canAssistCourse(assistantCourseIds, detail.course_id);
   const canCertify = currentUser?.role === USER_ROLE.admin || isCourseTeacher || canRecommend;
   const resolved =
     detail.status === QUESTION_STATUS.resolved || detail.accepted_answer_id !== null;

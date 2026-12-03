@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
     me: null as unknown,
     status: "authed",
     loadMe: null as unknown,
+    assistantCourseIds: [] as number[],
   },
   pathname: "/teacher",
 }));
@@ -31,7 +32,6 @@ function user(patch: Partial<UserMe>): UserMe {
     status: "active",
     ban_reason: null,
     identity_type: "undergraduate",
-    assistant_cert_status: "none",
     reputation_score: 0,
     bio: null,
     avatar_url: null,
@@ -52,6 +52,7 @@ beforeEach(() => {
   mocks.session.status = "authed";
   mocks.session.me = user({ role: "teacher" });
   mocks.session.loadMe = async () => {};
+  mocks.session.assistantCourseIds = [];
   mocks.pathname = "/teacher";
 });
 
@@ -77,8 +78,8 @@ describe("TeacherGuard", () => {
     mocks.session.me = user({
       role: "student",
       identity_type: "postgraduate",
-      assistant_cert_status: "approved",
     });
+    mocks.session.assistantCourseIds = [1];
     renderGuard();
     expect(screen.getByText("教师端子页面")).toBeTruthy();
   });
@@ -87,8 +88,8 @@ describe("TeacherGuard", () => {
     mocks.session.me = user({
       role: "student",
       identity_type: "postgraduate",
-      assistant_cert_status: "approved",
     });
+    mocks.session.assistantCourseIds = [1];
     mocks.pathname = "/teacher/courses";
     renderGuard();
     expect(screen.getByText("教师端子页面")).toBeTruthy();
@@ -104,8 +105,8 @@ describe("TeacherGuard", () => {
     mocks.session.me = user({
       role: "student",
       identity_type: "postgraduate",
-      assistant_cert_status: "approved",
     });
+    mocks.session.assistantCourseIds = [1];
     mocks.pathname = "/teacher/assistant";
     renderGuard();
     expect(screen.getByText("教师端子页面")).toBeTruthy();
@@ -115,8 +116,8 @@ describe("TeacherGuard", () => {
     mocks.session.me = user({
       role: "student",
       identity_type: "postgraduate",
-      assistant_cert_status: "approved",
     });
+    mocks.session.assistantCourseIds = [1];
 
     for (const path of ["/teacher/moderation", "/teacher/certify"]) {
       mocks.pathname = path;

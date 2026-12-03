@@ -1,3 +1,5 @@
+import type { CertStatus } from "@/shared/constants/domain";
+
 import type { QuestionListItem } from "./question";
 import type { TagListItem } from "./tag";
 
@@ -73,6 +75,25 @@ export interface CourseAggregates {
   frequent_questions: QuestionListItem[];
   tags: TagListItem[];
   active_users: CourseActiveUser[];
+}
+
+/** 学生本人的课程助教申请（GET /api/courses/assistant-applications/mine，R-005） */
+export interface AssistantApplication {
+  course_id: number;
+  course_name: string;
+  status: CertStatus;
+  applied_at: string;
+  reviewed_at: string | null;
+}
+
+/** 教师收件箱中的课程助教申请（GET /api/courses/assistant-applications） */
+export interface AssistantInboxItem {
+  course_id: number;
+  course_name: string;
+  user_id: number;
+  username: string;
+  status: CertStatus;
+  applied_at: string;
 }
 
 /** 课程详情（GET /api/courses/{id}）：前端用它取课程名做面包屑，joined 判断加入状态 */

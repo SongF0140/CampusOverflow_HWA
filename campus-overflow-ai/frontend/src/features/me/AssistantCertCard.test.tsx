@@ -2,13 +2,19 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  applyAssistantCertification: vi.fn(),
+  applyCourseAssistant: vi.fn(),
+  fetchCourses: vi.fn(),
   loadMe: vi.fn(),
-  session: { me: null as unknown, loadMe: null as unknown },
+  session: {
+    me: null as unknown,
+    loadMe: null as unknown,
+    assistantApplications: [] as unknown[],
+  },
 }));
 
-vi.mock("@/api/users", () => ({
-  applyAssistantCertification: mocks.applyAssistantCertification,
+vi.mock("@/api/courses", () => ({
+  applyCourseAssistant: mocks.applyCourseAssistant,
+  fetchCourses: mocks.fetchCourses,
 }));
 
 vi.mock("@/shared/stores/session-store", () => ({
@@ -16,6 +22,7 @@ vi.mock("@/shared/stores/session-store", () => ({
 }));
 
 import type { UserMe } from "@/shared/types/auth";
+import type { AssistantApplication } from "@/shared/types/course";
 
 import { AssistantCertCard } from "./AssistantCertCard";
 
@@ -27,7 +34,6 @@ const MOCK_ME: UserMe = {
   status: "active",
   ban_reason: null,
   identity_type: "undergraduate",
-  assistant_cert_status: "none",
   reputation_score: 10,
   bio: null,
   avatar_url: null,
@@ -38,11 +44,25 @@ function setMe(patch: Partial<UserMe>) {
   mocks.session.me = { ...MOCK_ME, ...patch };
 }
 
+function setApplications(items: AssistantApplication[]) {
+  mocks.session.assistantApplications = items;
+}
+
 beforeEach(() => {
-  mocks.applyAssistantCertification.mockReset().mockResolvedValue({ ...MOCK_ME });
+  mocks.applyCourseAssistant.mockReset().mockResolvedValue({});
+  mocks.fetchCourses.mockReset().mockResolvedValue({
+    items: [
+      { id: 3, name: "数据结构", code: "CS101", teacher_name: "张老师", member_count: 1, question_count: 0, created_at: "" },
+      { id: 5, name: "操作系统", code: "CS102", teacher_name: "李老师", member_count: 1, question_count: 0, created_at: "" },
+    ],
+    total: 2,
+    page: 1,
+    page_size: 100,
+  });
   mocks.loadMe.mockReset().mockResolvedValue(undefined);
   mocks.session.loadMe = mocks.loadMe;
   setMe({});
+  setApplications([]);
 });
 
 afterEach(() => {
@@ -51,48 +71,54 @@ afterEach(() => {
 });
 
 describe("AssistantCertCard", () => {
-  it("未申请：可提交申请，成功后 Toast + 刷新登录态", async () => {
+  it("选择课程提交申请，成功后 Toast + 刷新登录态", async () => {
     render(<AssistantCertCard />);
 
-    expect(screen.getByText("未申请")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "申请助教认证" }));
+    const select = (await screen.findByLabelText("申请课程")) as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBe(3));
+    fireEvent.change(select, { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "申请该课程" }));
 
-    await waitFor(() => expect(mocks.applyAssistantCertification).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText("申请已提交，等待教师审核")).toBeTruthy();
+    await waitFor(() => expect(mocks.applyCourseAssistant).toHaveBeenCalledWith(3));
+    expect(await screen.findByText("申请已提交，等待课程教师审核")).toBeTruthy();
     expect(mocks.loadMe).toHaveBeenCalled();
   });
 
-  it("审核中：禁用按钮 + 说明，不发请求（pending 禁重复）", async () => {
-    setMe({ assistant_cert_status: "pending" });
+  it("pending 课程不可重复申请", async () => {
+    setApplications([
+      { course_id: 3, course_name: "数据结构", status: "pending", applied_at: "", reviewed_at: null },
+    ]);
     render(<AssistantCertCard />);
 
-    const button = screen.getByRole("button", { name: "审核中，暂不可重复申请" }) as HTMLButtonElement;
-    expect(button.disabled).toBe(true);
-    fireEvent.click(button);
-    expect(mocks.applyAssistantCertification).not.toHaveBeenCalled();
+    expect(await screen.findByText("数据结构")).toBeTruthy();
+    expect(screen.getByText("审核中")).toBeTruthy();
+    const select = screen.getByLabelText("申请课程") as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBe(2));
+    expect(Array.from(select.options).some((option) => option.value === "3")).toBe(false);
   });
 
-  it("已通过：禁用按钮 + 能力位说明", async () => {
-    setMe({ assistant_cert_status: "approved", identity_type: "postgraduate" });
+  it("approved 展示已通过", async () => {
+    setApplications([
+      { course_id: 3, course_name: "数据结构", status: "approved", applied_at: "", reviewed_at: null },
+    ]);
     render(<AssistantCertCard />);
 
-    expect(screen.getByText("已通过")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "认证已通过" }) as HTMLButtonElement).disabled).toBe(
-      true,
-    );
+    expect(await screen.findByText("已通过")).toBeTruthy();
   });
 
-  it("已驳回：可重新申请", async () => {
-    setMe({ assistant_cert_status: "rejected" });
+  it("rejected 课程仍可重新申请", async () => {
+    setApplications([
+      { course_id: 3, course_name: "数据结构", status: "rejected", applied_at: "", reviewed_at: null },
+    ]);
     render(<AssistantCertCard />);
 
-    expect(screen.getByText("已驳回")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "重新申请" }) as HTMLButtonElement).disabled).toBe(
-      false,
-    );
+    expect(await screen.findByText("已驳回")).toBeTruthy();
+    const select = screen.getByLabelText("申请课程") as HTMLSelectElement;
+    await waitFor(() => expect(select.options.length).toBe(3));
+    expect(Array.from(select.options).some((option) => option.value === "3")).toBe(true);
   });
 
-  it("教师不渲染助教申请入口", async () => {
+  it("教师不渲染助教申请入口", () => {
     setMe({ role: "teacher" });
     const { container } = render(<AssistantCertCard />);
 

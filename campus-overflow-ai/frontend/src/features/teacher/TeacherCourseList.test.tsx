@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   role: "teacher",
   identity_type: "undergraduate",
-  assistant_cert_status: "none",
+  assistantCourseIds: [] as number[],
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
@@ -24,10 +24,10 @@ vi.mock("@/shared/stores/session-store", () => ({
         role: mocks.role,
         username: "teacher01",
         identity_type: mocks.identity_type,
-        assistant_cert_status: mocks.assistant_cert_status,
       },
       status: "authed",
       loadMe: vi.fn(),
+      assistantCourseIds: mocks.assistantCourseIds,
     }),
 }));
 
@@ -48,7 +48,7 @@ const COURSES = [
 beforeEach(() => {
   mocks.role = "teacher";
   mocks.identity_type = "undergraduate";
-  mocks.assistant_cert_status = "none";
+  mocks.assistantCourseIds = [];
   mocks.push.mockReset();
   mocks.fetchMyCourses.mockReset().mockResolvedValue(COURSES);
   mocks.fetchCourses.mockReset().mockResolvedValue({
@@ -90,10 +90,18 @@ describe("TeacherCourseList", () => {
   it("认证助教只读课程列表，不显示新建与课程管理", async () => {
     mocks.role = "student";
     mocks.identity_type = "postgraduate";
-    mocks.assistant_cert_status = "approved";
+    mocks.assistantCourseIds = [1];
+    mocks.fetchCourses.mockResolvedValue({
+      items: [...COURSES, { ...COURSES[0], id: 2, name: "操作系统", code: "CS102" }],
+      total: 2,
+      page: 1,
+      page_size: 100,
+    });
     render(<TeacherCourseList />);
 
     await waitFor(() => expect(screen.getByRole("link", { name: "数据结构" })).toBeTruthy());
+    // 只显示已获批课程：列表里的其他课程被过滤掉
+    expect(screen.queryByText("操作系统")).toBeNull();
     expect(screen.getByRole("link", { name: "数据结构" }).getAttribute("href")).toBe("/courses/1");
     expect(screen.getByText("课程列表")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "＋ 新建课程" })).toBeNull();

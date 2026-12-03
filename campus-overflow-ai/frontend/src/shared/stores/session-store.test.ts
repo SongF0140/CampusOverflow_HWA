@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   login: vi.fn(),
   logout: vi.fn(),
   getMe: vi.fn(),
+  myAssistantApplications: vi.fn(),
 }));
 
 vi.mock("@/api/auth", () => ({
@@ -23,6 +24,10 @@ vi.mock("@/api/users", () => ({
   getMe: mocks.getMe,
 }));
 
+vi.mock("@/api/courses", () => ({
+  fetchMyAssistantApplications: mocks.myAssistantApplications,
+}));
+
 import { homePathFor, useSessionStore } from "./session-store";
 
 const fakeMe: UserMe = {
@@ -33,7 +38,6 @@ const fakeMe: UserMe = {
   status: "active",
   ban_reason: null,
   identity_type: "undergraduate",
-  assistant_cert_status: "none",
   reputation_score: 20,
   bio: null,
   avatar_url: null,
@@ -41,10 +45,17 @@ const fakeMe: UserMe = {
 };
 
 beforeEach(() => {
-  useSessionStore.setState({ me: null, status: "loading" });
+  useSessionStore.setState({
+    me: null,
+    status: "loading",
+    assistantApplications: [],
+    assistantCourseIds: [],
+  });
   mocks.login.mockReset();
   mocks.logout.mockReset();
   mocks.getMe.mockReset();
+  mocks.myAssistantApplications.mockReset();
+  mocks.myAssistantApplications.mockResolvedValue({ items: [] });
 });
 
 describe("session-store.loadMe", () => {
@@ -55,6 +66,21 @@ describe("session-store.loadMe", () => {
 
     expect(useSessionStore.getState().status).toBe("authed");
     expect(useSessionStore.getState().me).toEqual(fakeMe);
+  });
+
+  it("写入本人助教申请，并只把 approved 课程放进 assistantCourseIds（R-005）", async () => {
+    mocks.getMe.mockResolvedValue(fakeMe);
+    mocks.myAssistantApplications.mockResolvedValue({
+      items: [
+        { course_id: 3, course_name: "数据结构", status: "approved", applied_at: "2026-12-01T00:00:00", reviewed_at: null },
+        { course_id: 5, course_name: "操作系统", status: "pending", applied_at: "2026-12-02T00:00:00", reviewed_at: null },
+      ],
+    });
+
+    await useSessionStore.getState().loadMe();
+
+    expect(useSessionStore.getState().assistantApplications).toHaveLength(2);
+    expect(useSessionStore.getState().assistantCourseIds).toEqual([3]);
   });
 
   it("401 时回退 guest 且清空 me（不自动跳转，由调用方决定）", async () => {

@@ -82,6 +82,7 @@ function TeacherMetricCards({ userId, isAssistant }: { userId: number; isAssista
 export function TeacherWorkspaceView() {
   const me = useSessionStore((state) => state.me);
   const status = useSessionStore((state) => state.status);
+  const assistantCourseIds = useSessionStore((state) => state.assistantCourseIds);
   const [caseTab, setCaseTab] = useState("pending");
 
   if (status === "guest") {
@@ -113,7 +114,7 @@ export function TeacherWorkspaceView() {
   }
 
   // 认证助教只能进工作台/课程/教学助手，治理与认证审核入口不对其展示。
-  const isAssistant = isGraduateAssistant(me);
+  const isAssistant = isGraduateAssistant(me, assistantCourseIds);
 
   return (
     <div className="flex flex-col gap-5">

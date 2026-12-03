@@ -24,7 +24,7 @@ const mocks = vi.hoisted(() => ({
   currentUsername: "student01",
   currentRole: "student",
   currentIdentity: "undergraduate",
-  currentCert: "none",
+  assistantCourseIds: [] as number[],
 }));
 
 const noopLoad = async () => {};
@@ -61,9 +61,9 @@ vi.mock("@/shared/stores/session-store", () => ({
         username: string;
         role: string;
         identity_type: string;
-        assistant_cert_status: string;
       } | null;
       loadMe: () => Promise<void>;
+      assistantCourseIds: number[];
     }) => unknown,
   ) =>
     selector({
@@ -72,10 +72,10 @@ vi.mock("@/shared/stores/session-store", () => ({
             username: mocks.currentUsername,
             role: mocks.currentRole,
             identity_type: mocks.currentIdentity,
-            assistant_cert_status: mocks.currentCert,
           }
         : null,
       loadMe: noopLoad,
+      assistantCourseIds: mocks.assistantCourseIds,
     }),
 }));
 
@@ -116,7 +116,7 @@ beforeEach(() => {
   mocks.currentUsername = "student01";
   mocks.currentRole = "student";
   mocks.currentIdentity = "undergraduate";
-  mocks.currentCert = "none";
+  mocks.assistantCourseIds = [];
   mocks.fetchQuestionDetail.mockReset().mockResolvedValue(DETAIL);
   mocks.fetchAnswers.mockReset().mockResolvedValue({ items: [ANSWER], total: 1, page: 1 });
   mocks.fetchRelatedQuestions.mockReset().mockResolvedValue({ items: [] });
@@ -415,7 +415,7 @@ describe("QuestionDetailView", () => {
 
   it("助教能力位（研究生 + 认证通过）才出现推荐入口，点击后调用 recommend", async () => {
     mocks.currentIdentity = "postgraduate";
-    mocks.currentCert = "approved";
+    mocks.assistantCourseIds = [1];
     render(<QuestionDetailView questionId={4} />);
 
     const recommendButton = await screen.findByRole("button", { name: "标记推荐" });
@@ -432,9 +432,18 @@ describe("QuestionDetailView", () => {
     expect(screen.queryByRole("button", { name: "标记推荐" })).toBeNull();
   });
 
+  it("助教只获批其他课程时不出现推荐入口（R-005 按课程）", async () => {
+    mocks.currentIdentity = "postgraduate";
+    mocks.assistantCourseIds = [2];
+    render(<QuestionDetailView questionId={4} />);
+
+    await waitFor(() => expect(screen.getByText("teacher01")).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "标记推荐" })).toBeNull();
+  });
+
   it("有效助教无需负责课程即可认证学生回答，取消只看助教来源", async () => {
     mocks.currentIdentity = "postgraduate";
-    mocks.currentCert = "approved";
+    mocks.assistantCourseIds = [1];
     mocks.fetchAnswers.mockResolvedValue({
       items: [{ ...ANSWER, author_role: "student", certified_by_teacher: true,
         certified_by_assistant: false }], total: 1, page: 1,
@@ -457,7 +466,7 @@ describe("QuestionDetailView", () => {
 
   it("助教取消认证使用助教位，不清除教师认证", async () => {
     mocks.currentIdentity = "postgraduate";
-    mocks.currentCert = "approved";
+    mocks.assistantCourseIds = [1];
     mocks.fetchAnswers.mockResolvedValue({
       items: [{ ...ANSWER, author_role: "student", certified_by_teacher: false,
         certified_by_assistant: true }], total: 1, page: 1,
@@ -480,7 +489,7 @@ describe("QuestionDetailView", () => {
 
   it("有效助教不对教师回答展示认证入口", async () => {
     mocks.currentIdentity = "postgraduate";
-    mocks.currentCert = "approved";
+    mocks.assistantCourseIds = [1];
     mocks.fetchAnswers.mockResolvedValue({
       items: [{ ...ANSWER, author_role: "teacher" }], total: 1, page: 1,
     });
@@ -491,7 +500,7 @@ describe("QuestionDetailView", () => {
 
   it("助教不对自己的回答展示认证入口", async () => {
     mocks.currentIdentity = "postgraduate";
-    mocks.currentCert = "approved";
+    mocks.assistantCourseIds = [1];
     mocks.fetchAnswers.mockResolvedValue({
       items: [{ ...ANSWER, author: mocks.currentUsername, author_role: "student" }],
       total: 1, page: 1,

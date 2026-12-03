@@ -1,5 +1,9 @@
 import type { QuestionListParams, QuestionListResult } from "@/shared/types/question";
+import type { CertStatus } from "@/shared/constants/domain";
+import type { Paged } from "@/shared/types/common";
 import type {
+  AssistantApplication,
+  AssistantInboxItem,
   CourseDetail,
   CourseListItem,
   CourseListResult,
@@ -122,3 +126,40 @@ export function listCourseQuestions(courseId: number, params: QuestionListParams
   );
 }
 
+
+// ---------- 课程级助教（R-005） ----------
+
+/** 学生为某门课程申请助教认证（POST /api/courses/{course_id}/assistant-applications） */
+export function applyCourseAssistant(courseId: number) {
+  return apiFetchWithMessage<AssistantApplication>(
+    `/courses/${courseId}/assistant-applications`,
+    { method: "POST" },
+  );
+}
+
+/** 我自己提交过的课程助教申请（GET /api/courses/assistant-applications/mine） */
+export function fetchMyAssistantApplications() {
+  return apiFetch<{ items: AssistantApplication[] }>("/courses/assistant-applications/mine");
+}
+
+/** 教师收件箱：本人负责课程的申请；管理员返回全部课程（GET /api/courses/assistant-applications/inbox） */
+export function listAssistantApplications(
+  params: { status?: CertStatus; page?: number; page_size?: number } = {},
+) {
+  return apiFetch<Paged<AssistantInboxItem>>(
+    `/courses/assistant-applications/inbox${buildQuery(params)}`,
+  );
+}
+
+/** 课程负责教师或管理员审核助教申请（POST /api/courses/{course_id}/assistant-applications/{user_id}/review） */
+export function reviewCourseAssistant(
+  courseId: number,
+  userId: number,
+  action: "approve" | "reject",
+  comment?: string | null,
+) {
+  return apiFetchWithMessage<AssistantApplication>(
+    `/courses/${courseId}/assistant-applications/${userId}/review`,
+    { method: "POST", body: JSON.stringify({ action, comment: comment ?? null }) },
+  );
+}

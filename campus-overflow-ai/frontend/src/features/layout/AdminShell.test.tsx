@@ -45,7 +45,6 @@ function makeAdminMe(): UserMe {
     status: "active",
     ban_reason: null,
     identity_type: "undergraduate",
-    assistant_cert_status: "none",
     reputation_score: 0,
     bio: null,
     avatar_url: null,

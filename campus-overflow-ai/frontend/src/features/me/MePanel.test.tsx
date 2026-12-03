@@ -10,11 +10,16 @@ const mocks = vi.hoisted(() => ({
     status: "authed",
     me: null as unknown,
     loadMe: null as unknown,
+    assistantApplications: [] as unknown[],
   },
 }));
 
 vi.mock("@/api/users", () => ({
   updateMe: mocks.updateMe,
+}));
+
+vi.mock("@/api/courses", () => ({
+  fetchCourses: vi.fn().mockResolvedValue({ items: [], total: 0, page: 1, page_size: 100 }),
 }));
 
 vi.mock("@/api/reputation", () => ({
@@ -38,7 +43,6 @@ const MOCK_ME: UserMe = {
   status: "active",
   ban_reason: null,
   identity_type: "postgraduate",
-  assistant_cert_status: "approved",
   reputation_score: 36,
   bio: "操作系统在读",
   avatar_url: null,

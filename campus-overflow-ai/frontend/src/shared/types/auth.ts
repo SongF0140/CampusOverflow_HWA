@@ -20,8 +20,7 @@ export type UserProfile = UserMe;
 /** 公开用户资料的历史命名别名（= PublicUser，不含邮箱等隐私字段） */
 export type UserPublic = PublicUser;
 
-// identity_type / assistant_cert_status 后端 schema 为自由字符串（pattern 只在查询参数上），
-// 不在前端臆测枚举值，保持 string
+// identity_type 后端 schema 为自由字符串（pattern 只在查询参数上），不在前端臆测枚举值
 export interface UserMe {
   id: number;
   username: string;
@@ -33,8 +32,6 @@ export interface UserMe {
   banned_until?: string | null;
   /** T-02a：本科 / 研究生身份（identity/domain.py IDENTITY_*） */
   identity_type: IdentityType;
-  /** T-02a：助教认证状态（CERT_*）；与 identity_type 共同决定助教能力位 */
-  assistant_cert_status: CertStatus;
   reputation_score: number;
   bio: string | null;
   avatar_url: string | null;

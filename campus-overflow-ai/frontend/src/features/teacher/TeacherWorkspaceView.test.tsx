@@ -7,8 +7,9 @@ const mocks = vi.hoisted(() => ({
     status: "authed",
     me: null as unknown,
     loadMe: vi.fn(),
+    assistantCourseIds: [] as number[],
   },
-  listAssistantCertifications: vi.fn(),
+  listAssistantApplications: vi.fn(),
   listCourses: vi.fn(),
   fetchUserAnswers: vi.fn(),
 }));
@@ -19,12 +20,12 @@ vi.mock("@/shared/stores/session-store", () => ({
 }));
 
 vi.mock("@/api/users", () => ({
-  listAssistantCertifications: mocks.listAssistantCertifications,
-  reviewAssistantCertification: vi.fn(),
   fetchUserAnswers: mocks.fetchUserAnswers,
 }));
 vi.mock("@/api/courses", () => ({
   listCourses: mocks.listCourses,
+  listAssistantApplications: mocks.listAssistantApplications,
+  reviewCourseAssistant: vi.fn(),
 }));
 
 import type { UserMe } from "@/shared/types/auth";
@@ -39,7 +40,6 @@ const MOCK_ME: UserMe = {
   status: "active",
   ban_reason: null,
   identity_type: "undergraduate",
-  assistant_cert_status: "none",
   reputation_score: 120,
   bio: null,
   avatar_url: null,
@@ -58,7 +58,8 @@ describe("TeacherWorkspaceView", () => {
   beforeEach(() => {
     mocks.session.status = "authed";
     mocks.session.me = { ...MOCK_ME };
-    mocks.listAssistantCertifications.mockReset().mockResolvedValue({
+    mocks.session.assistantCourseIds = [];
+    mocks.listAssistantApplications.mockReset().mockResolvedValue({
       items: [],
       total: 0,
       page: 1,
@@ -154,7 +155,7 @@ describe("TeacherWorkspaceView", () => {
     render(<TeacherWorkspaceView />);
 
     expect(await screen.findByText("助教板块 · 认证审核")).toBeTruthy();
-    expect(mocks.listAssistantCertifications).toHaveBeenCalledWith({
+    expect(mocks.listAssistantApplications).toHaveBeenCalledWith({
       status: "pending",
       page: 1,
       page_size: 20,
@@ -166,8 +167,8 @@ describe("TeacherWorkspaceView", () => {
       ...MOCK_ME,
       role: "student",
       identity_type: "postgraduate",
-      assistant_cert_status: "approved",
     };
+    mocks.session.assistantCourseIds = [1];
     render(<TeacherWorkspaceView />);
 
     await screen.findByText("暂无调课通知");

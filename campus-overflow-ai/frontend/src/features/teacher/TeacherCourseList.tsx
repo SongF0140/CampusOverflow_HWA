@@ -19,9 +19,10 @@ type LoadStatus = "loading" | "ready" | "error";
 export function TeacherCourseList() {
   const router = useRouter();
   const me = useSessionStore((state) => state.me);
+  const assistantCourseIds = useSessionStore((state) => state.assistantCourseIds);
   const role = me?.role;
   const username = me?.username;
-  const isAssistant = !!me && isGraduateAssistant(me);
+  const isAssistant = !!me && isGraduateAssistant(me, assistantCourseIds);
   const [courses, setCourses] = useState<CourseListItem[]>([]);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [reloadToken, setReloadToken] = useState(0);
@@ -36,9 +37,11 @@ export function TeacherCourseList() {
       if (cancelled) return;
       setStatus("loading");
       try {
-        // 认证助教只读课程列表：复用公开课程列表，不进入教师负责课程的写接口。
+        // 认证助教只读课程列表：只保留自己已获批的课程（R-005 按课程授予）。
         const items = isAssistant
-          ? (await fetchCourses({ page: 1, page_size: 100 })).items
+          ? (await fetchCourses({ page: 1, page_size: 100 })).items.filter((course) =>
+              assistantCourseIds.includes(course.id),
+            )
           : await (role === USER_ROLE.admin ? fetchMyCourses(true) : fetchMyCourses());
         if (cancelled) return;
         setCourses(items);
@@ -50,7 +53,7 @@ export function TeacherCourseList() {
     return () => {
       cancelled = true;
     };
-  }, [username, role, isAssistant, reloadToken]);
+  }, [username, role, isAssistant, assistantCourseIds, reloadToken]);
 
   const reload = useCallback(() => setReloadToken((token) => token + 1), []);
   const canCreate = !isAssistant && (role === USER_ROLE.teacher || role === USER_ROLE.admin);

@@ -2,61 +2,69 @@
 
 import { useState } from "react";
 
-import { applyAssistantCertification } from "@/api/users";
-import { Button, Toast, type ToastTone } from "@/shared/components";
+import { applyCourseAssistant, fetchCourses } from "@/api/courses";
+import { Button, Select, Toast, type ToastTone } from "@/shared/components";
 import { CERT_STATUS, USER_ROLE, type CertStatus } from "@/shared/constants/domain";
-import { toErrorMessage } from "@/shared/hooks/useAsyncData";
+import { toErrorMessage, useAsyncData } from "@/shared/hooks/useAsyncData";
 import { useSessionStore } from "@/shared/stores/session-store";
 
 /**
- * 助教认证申请入口（US-20 / Q-07 / T-02a）。
- * 状态门槛与后端 identity/domain.ensure_can_apply 一致：仅学生可申请，
- * pending / approved 不可重复申请（禁重复），rejected 可重新申请。
- * 本科生也可提交——申请本身就是"声明研究生身份"，是否属实由教师审核把关。
+ * 课程级助教认证申请入口（US-20 / Q-07 / R-005）。
+ * 申请时选择课程；通过后仅在该课程获得助教能力。pending/approved 的课程不可重复申请，
+ * 被驳回的课程可重新提交。
  */
-const STATUS_VIEW: Record<CertStatus, { label: string; hint: string; className: string }> = {
-  none: {
-    label: "未申请",
-    hint: "助教认证通过后可标记推荐回答，协助教师答疑。",
-    className: "bg-panel text-ink-muted",
-  },
-  pending: {
-    label: "审核中",
-    hint: "申请已提交，等待教师审核；审核期间不能重复提交。",
-    className: "bg-warning-soft text-warning-ink",
-  },
-  approved: {
-    label: "已通过",
-    hint: "你已获得助教能力位，可在问题详情里标记推荐回答。",
-    className: "bg-success-soft text-success-ink",
-  },
-  rejected: {
-    label: "已驳回",
-    hint: "本次申请未通过，可以重新提交申请。",
-    className: "bg-danger-soft text-danger-ink",
-  },
+const STATUS_VIEW: Record<CertStatus, { label: string; className: string }> = {
+  none: { label: "未申请", className: "bg-panel text-ink-muted" },
+  pending: { label: "审核中", className: "bg-warning-soft text-warning-ink" },
+  approved: { label: "已通过", className: "bg-success-soft text-success-ink" },
+  rejected: { label: "已驳回", className: "bg-danger-soft text-danger-ink" },
 };
 
 export function AssistantCertCard() {
   const me = useSessionStore((state) => state.me);
+  const applications = useSessionStore((state) => state.assistantApplications);
   const loadMe = useSessionStore((state) => state.loadMe);
+  const [selectedCourseId, setSelectedCourseId] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{ tone: ToastTone; message: string } | null>(null);
 
-  // 仅学生可申请（后端 ensure_can_apply 同样限定 role == student）
+  // 全部可见课程（R-005：申请不要求已加入课程）
+  const courses = useAsyncData(
+    () => fetchCourses({ page: 1, page_size: 100 }),
+    [me?.id ?? 0],
+  );
+
+  // 仅学生可申请（后端 require_roles("student") 同样限定）
   if (!me || me.role !== USER_ROLE.student) return null;
 
-  const view = STATUS_VIEW[me.assistant_cert_status];
-  const canApply =
-    me.assistant_cert_status !== CERT_STATUS.pending &&
-    me.assistant_cert_status !== CERT_STATUS.approved;
+  // pending/approved 的课程已锁定，不能重复申请
+  const lockedCourseIds = new Set(
+    applications
+      .filter(
+        (item) =>
+          item.status === CERT_STATUS.pending || item.status === CERT_STATUS.approved,
+      )
+      .map((item) => item.course_id),
+  );
+  const courseOptions = (courses.data?.items ?? [])
+    .filter((course) => !lockedCourseIds.has(course.id))
+    .map((course) => ({ value: String(course.id), label: `${course.name}（${course.code}）` }));
+  const options = [
+    {
+      value: "",
+      label: courseOptions.length > 0 ? "请选择课程" : "暂无可申请课程",
+    },
+    ...courseOptions,
+  ];
 
   async function handleApply(): Promise<void> {
+    const courseId = Number(selectedCourseId);
+    if (!courseId || isSubmitting) return;
     setIsSubmitting(true);
     try {
-      await applyAssistantCertification();
-      setToast({ tone: "success", message: "申请已提交，等待教师审核" });
-      // 申请成功后刷新登录态：助理认证状态立即反映到本卡片与顶栏
+      await applyCourseAssistant(courseId);
+      setToast({ tone: "success", message: "申请已提交，等待课程教师审核" });
+      setSelectedCourseId("");
       await loadMe();
     } catch (caught) {
       setToast({ tone: "error", message: toErrorMessage(caught) });
@@ -69,28 +77,64 @@ export function AssistantCertCard() {
     <section className="rounded-lg border border-line bg-canvas p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-[16px] font-semibold text-ink">助教认证</h2>
-        <span className={`inline-flex items-center rounded-sm px-2 py-0.5 text-[12px] font-medium ${view.className}`}>
-          {view.label}
-        </span>
+        <span className="text-[12px] text-ink-subtle">按课程授予</span>
       </div>
-      <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">{view.hint}</p>
+      <p className="mt-2 text-[13px] leading-relaxed text-ink-muted">
+        选择课程提交认证申请；通过后仅在该课程获得助教能力（认证优质回答、标记推荐回答）。
+        同一课程审核期间或通过后不可重复申请，被驳回后可重新申请。
+      </p>
+
+      {applications.length > 0 ? (
+        <ul className="mt-3 flex flex-col divide-y divide-line rounded-md border border-line">
+          {applications.map((item) => {
+            const view = STATUS_VIEW[item.status];
+            return (
+              <li
+                key={item.course_id}
+                className="flex items-center justify-between gap-3 px-3 py-2"
+              >
+                <span className="min-w-0 truncate text-[13px] text-ink">{item.course_name}</span>
+                <span
+                  className={`inline-flex shrink-0 items-center rounded-sm px-2 py-0.5 text-[12px] font-medium ${view.className}`}
+                >
+                  {view.label}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+
       {toast ? (
         <div className="mt-3">
           <Toast tone={toast.tone} message={toast.message} onClose={() => setToast(null)} />
         </div>
       ) : null}
-      <div className="mt-4">
-        {canApply ? (
-          <Button onClick={() => void handleApply()} isLoading={isSubmitting}>
-            {me.assistant_cert_status === CERT_STATUS.rejected ? "重新申请" : "申请助教认证"}
-          </Button>
-        ) : (
-          // 不可重复申请：禁用 + 说明，不提供假入口（补完计划：pending/approved 禁重复）
-          <Button disabled title={view.hint}>
-            {me.assistant_cert_status === CERT_STATUS.approved ? "认证已通过" : "审核中，暂不可重复申请"}
-          </Button>
-        )}
+
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <Select
+          label="申请课程"
+          value={selectedCourseId}
+          onChange={(event) => setSelectedCourseId(event.target.value)}
+          options={options}
+          disabled={courses.isLoading || courseOptions.length === 0}
+          hint={
+            courseOptions.length === 0
+              ? "暂无可申请的课程（可能已全部提交或等待审核）。"
+              : undefined
+          }
+        />
+        <Button
+          onClick={() => void handleApply()}
+          isLoading={isSubmitting}
+          disabled={!selectedCourseId || isSubmitting}
+        >
+          申请该课程
+        </Button>
       </div>
+      {courses.error !== null ? (
+        <p className="mt-2 text-[12px] text-danger-ink">课程列表加载失败：{courses.error}</p>
+      ) : null}
     </section>
   );
 }

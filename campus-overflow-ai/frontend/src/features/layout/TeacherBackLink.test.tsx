@@ -1,10 +1,14 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ me: null as unknown }));
+const mocks = vi.hoisted(() => ({
+  me: null as unknown,
+  assistantCourseIds: [] as number[],
+}));
 
 vi.mock("@/shared/stores/session-store", () => ({
-  useSessionStore: (selector: (state: { me: unknown }) => unknown) => selector({ me: mocks.me }),
+  useSessionStore: (selector: (state: { me: unknown; assistantCourseIds: number[] }) => unknown) =>
+    selector({ me: mocks.me, assistantCourseIds: mocks.assistantCourseIds }),
 }));
 
 import type { UserMe } from "@/shared/types/auth";
@@ -20,7 +24,6 @@ function user(patch: Partial<UserMe>): UserMe {
     status: "active",
     ban_reason: null,
     identity_type: "undergraduate",
-    assistant_cert_status: "none",
     reputation_score: 0,
     bio: null,
     avatar_url: null,
@@ -31,6 +34,7 @@ function user(patch: Partial<UserMe>): UserMe {
 
 beforeEach(() => {
   mocks.me = user({ role: "teacher" });
+  mocks.assistantCourseIds = [];
 });
 
 afterEach(() => {
@@ -55,8 +59,8 @@ describe("TeacherBackLink", () => {
     mocks.me = user({
       role: "student",
       identity_type: "postgraduate",
-      assistant_cert_status: "approved",
     });
+    mocks.assistantCourseIds = [1];
     render(<TeacherBackLink />);
 
     expect(screen.getByRole("link", { name: "← 返回学生端" }).getAttribute("href")).toBe("/");
@@ -66,7 +70,6 @@ describe("TeacherBackLink", () => {
     mocks.me = user({
       role: "student",
       identity_type: "postgraduate",
-      assistant_cert_status: "pending",
     });
     render(<TeacherBackLink />);
 
