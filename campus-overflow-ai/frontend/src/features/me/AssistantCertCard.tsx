@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { applyCourseAssistant, fetchCourses } from "@/api/courses";
+import { applyCourseAssistant, fetchAllCourses } from "@/api/courses";
 import { Button, Select, Toast, type ToastTone } from "@/shared/components";
 import { CERT_STATUS, USER_ROLE, type CertStatus } from "@/shared/constants/domain";
 import { toErrorMessage, useAsyncData } from "@/shared/hooks/useAsyncData";
@@ -28,9 +28,9 @@ export function AssistantCertCard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{ tone: ToastTone; message: string } | null>(null);
 
-  // 全部可见课程（R-005：申请不要求已加入课程）
+  // 可申请课程：服务端排除 pending/approved 并分页取全，避免首屏 100 条截断（R-005）
   const courses = useAsyncData(
-    () => fetchCourses({ page: 1, page_size: 100 }),
+    () => fetchAllCourses({ assistant_scope: "available" }),
     [me?.id ?? 0],
   );
 
@@ -46,7 +46,7 @@ export function AssistantCertCard() {
       )
       .map((item) => item.course_id),
   );
-  const courseOptions = (courses.data?.items ?? [])
+  const courseOptions = (courses.data ?? [])
     .filter((course) => !lockedCourseIds.has(course.id))
     .map((course) => ({ value: String(course.id), label: `${course.name}（${course.code}）` }));
   const options = [

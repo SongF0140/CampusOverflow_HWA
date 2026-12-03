@@ -15,7 +15,14 @@ import { apiFetch, apiFetchWithMessage, buildQuery } from "./client";
 
 /** 课程列表（GET /api/courses）：可选参数缺省不出现在查询串 */
 export function listCourses(
-  params: { page?: number; page_size?: number; keyword?: string; semester?: string; mine?: boolean } = {},
+  params: {
+    page?: number;
+    page_size?: number;
+    keyword?: string;
+    semester?: string;
+    mine?: boolean;
+    assistant_scope?: "approved" | "available";
+  } = {},
 ) {
   return apiFetch<CourseListResult>(
     `/courses${buildQuery({
@@ -24,14 +31,44 @@ export function listCourses(
       keyword: params.keyword?.trim() || undefined,
       semester: params.semester?.trim() || undefined,
       mine: params.mine,
+      assistant_scope: params.assistant_scope,
     })}`,
   );
 }
 
 export function fetchCourses(
-  params: { page?: number; page_size?: number; keyword?: string; semester?: string; mine?: boolean } = {},
+  params: {
+    page?: number;
+    page_size?: number;
+    keyword?: string;
+    semester?: string;
+    mine?: boolean;
+    assistant_scope?: "approved" | "available";
+  } = {},
 ) {
   return listCourses(params);
+}
+
+/** 按筛选逐页拉全量课程（助教已获批 / 可申请课程），避免首屏 100 条截断 */
+export async function fetchAllCourses(
+  params: {
+    keyword?: string;
+    semester?: string;
+    mine?: boolean;
+    assistant_scope?: "approved" | "available";
+  } = {},
+): Promise<CourseListItem[]> {
+  const items: CourseListItem[] = [];
+  let page = 1;
+  let total = Number.POSITIVE_INFINITY;
+  while (items.length < total) {
+    const result = await fetchCourses({ ...params, page, page_size: 100 });
+    total = result.total;
+    items.push(...result.items);
+    if (result.items.length === 0) break;
+    page += 1;
+  }
+  return items;
 }
 
 export function fetchCourseDetail(id: number) {

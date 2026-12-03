@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   applyCourseAssistant: vi.fn(),
-  fetchCourses: vi.fn(),
+  fetchAllCourses: vi.fn(),
   loadMe: vi.fn(),
   session: {
     me: null as unknown,
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/api/courses", () => ({
   applyCourseAssistant: mocks.applyCourseAssistant,
-  fetchCourses: mocks.fetchCourses,
+  fetchAllCourses: mocks.fetchAllCourses,
 }));
 
 vi.mock("@/shared/stores/session-store", () => ({
@@ -50,15 +50,10 @@ function setApplications(items: AssistantApplication[]) {
 
 beforeEach(() => {
   mocks.applyCourseAssistant.mockReset().mockResolvedValue({});
-  mocks.fetchCourses.mockReset().mockResolvedValue({
-    items: [
-      { id: 3, name: "数据结构", code: "CS101", teacher_name: "张老师", member_count: 1, question_count: 0, created_at: "" },
-      { id: 5, name: "操作系统", code: "CS102", teacher_name: "李老师", member_count: 1, question_count: 0, created_at: "" },
-    ],
-    total: 2,
-    page: 1,
-    page_size: 100,
-  });
+  mocks.fetchAllCourses.mockReset().mockResolvedValue([
+    { id: 3, name: "数据结构", code: "CS101", teacher_name: "张老师", member_count: 1, question_count: 0, created_at: "" },
+    { id: 5, name: "操作系统", code: "CS102", teacher_name: "李老师", member_count: 1, question_count: 0, created_at: "" },
+  ]);
   mocks.loadMe.mockReset().mockResolvedValue(undefined);
   mocks.session.loadMe = mocks.loadMe;
   setMe({});
@@ -76,6 +71,8 @@ describe("AssistantCertCard", () => {
 
     const select = (await screen.findByLabelText("申请课程")) as HTMLSelectElement;
     await waitFor(() => expect(select.options.length).toBe(3));
+    // 可申请课程由服务端排除 pending/approved，并分页取全，不再依赖首屏 100 条
+    expect(mocks.fetchAllCourses).toHaveBeenCalledWith({ assistant_scope: "available" });
     fireEvent.change(select, { target: { value: "3" } });
     fireEvent.click(screen.getByRole("button", { name: "申请该课程" }));
 

@@ -116,11 +116,11 @@ def update_course(
 
 def _load_course_list_core(
     db: Session, page: int, page_size: int, keyword: str | None, semester: str | None,
-    mine: bool, viewer_id: int | None,
+    mine: bool, viewer_id: int | None, assistant_scope: str | None,
 ) -> tuple[list[CourseResponse], dict[int, int], int, dict[int, str]]:
     """课程列表核心只读数据：课程/成员数/总数/教师名（可进缓存，无用户态）。"""
     courses, counts, total = repository.list_courses(
-        db, page, page_size, keyword, semester, mine, viewer_id
+        db, page, page_size, keyword, semester, mine, viewer_id, assistant_scope
     )
     names = identity_service.get_usernames_by_ids(db, [c.teacher_id for c in courses])
     return courses, counts, total, names
@@ -129,22 +129,24 @@ def _load_course_list_core(
 def list_courses(
     db: Session, page: int, page_size: int, keyword: str | None, semester: str | None,
     mine: bool = False, viewer_id: int | None = None,
+    assistant_scope: str | None = None,
 ) -> tuple[list[CourseListItemResponse], int]:
     """课程列表：教师名跨模块批量取（一次 in 查询），成员数一次 GROUP BY。
 
     mine=true 只返回当前用户负责的课程（教师端"我的课程"）；joined 批量判定当前用户加入态。
-    共享缓存只覆盖非 mine 查询；mine 结果按查看者区分，避免串数据，joined 不缓存。
+    assistant_scope=approved/available 按当前用户助教关系过滤（R-005 课程能力位）。
+    共享缓存只覆盖无用户态查询；mine 与 assistant_scope 结果按查看者区分，避免串数据。
     """
-    if mine and viewer_id is not None:
+    if (mine or assistant_scope) and viewer_id is not None:
         courses, counts, total, names = _load_course_list_core(
-            db, page, page_size, keyword, semester, mine, viewer_id
+            db, page, page_size, keyword, semester, mine, viewer_id, assistant_scope
         )
     else:
         key = ("courses", page, page_size, keyword or "", semester or "")
         courses, counts, total, names = course_list_cache.get_or_set(
             key,
             lambda: _load_course_list_core(
-                db, page, page_size, keyword, semester, mine, viewer_id
+                db, page, page_size, keyword, semester, mine, viewer_id, assistant_scope
             ),
         )
     joined_ids = repository.member_course_ids(db, viewer_id, [c.id for c in courses])
@@ -497,8 +499,19 @@ def apply_course_assistant(
     relation = repository.get_assistant_relation(db, course_id, user_id)
     domain.ensure_can_apply_assistant(user.role, relation.status if relation else None)
     identity_service.declare_postgraduate(db, user_id)
-    repository.upsert_assistant_application(db, course_id, user_id)
-    db.commit()
+    try:
+        repository.upsert_assistant_application(db, course_id, user_id)
+        db.commit()
+    except IntegrityError:
+        # 并发首次申请：先查后插之间存在竞态，唯一键兜底；回滚后按已存在关系回复业务错误。
+        db.rollback()
+        raced = repository.get_assistant_relation(db, course_id, user_id)
+        domain.ensure_can_apply_assistant(
+            user.role, raced.status if raced else None
+        )
+        if raced is None:  # 唯一键冲突却查不到关系：数据不一致，交由上层 500
+            raise
+        raise domain.AssistantApplyStateError() from None
     saved = repository.get_assistant_relation(db, course_id, user_id)
     if saved is None:  # 理论不可达：upsert 后必然存在
         raise domain.AssistantReviewStateError()

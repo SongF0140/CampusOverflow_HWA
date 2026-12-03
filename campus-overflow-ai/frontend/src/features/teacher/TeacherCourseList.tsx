@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { fetchCourses, fetchMyCourses } from "@/api/courses";
+import { fetchAllCourses, fetchMyCourses } from "@/api/courses";
 import { EmptyState, ErrorState, LoadingSkeleton } from "@/shared/components";
 import { USER_ROLE } from "@/shared/constants/domain";
 import { useSessionStore } from "@/shared/stores/session-store";
@@ -37,11 +37,9 @@ export function TeacherCourseList() {
       if (cancelled) return;
       setStatus("loading");
       try {
-        // 认证助教只读课程列表：只保留自己已获批的课程（R-005 按课程授予）。
+        // 认证助教只读课程列表：服务端按 approved 助教关系筛选并分页取全（R-005 按课程授予）。
         const items = isAssistant
-          ? (await fetchCourses({ page: 1, page_size: 100 })).items.filter((course) =>
-              assistantCourseIds.includes(course.id),
-            )
+          ? await fetchAllCourses({ assistant_scope: "approved" })
           : await (role === USER_ROLE.admin ? fetchMyCourses(true) : fetchMyCourses());
         if (cancelled) return;
         setCourses(items);

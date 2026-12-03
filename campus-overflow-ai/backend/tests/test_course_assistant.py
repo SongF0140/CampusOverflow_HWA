@@ -3,9 +3,11 @@
 import secrets
 
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token, hash_password
+from app.modules.courses import repository as course_repository
 from app.modules.courses.models import Course, CourseAssistant
 from app.modules.identity.models import User
 from app.modules.qa.models import Answer, Question
@@ -217,3 +219,72 @@ def test_non_student_cannot_apply(client: TestClient, db_session: Session) -> No
     teacher = _user(db_session, "ca_t10", role="teacher")
     course = _course(db_session, "CA10", teacher.id)
     assert _apply(client, teacher, course).status_code == 403
+
+
+def test_application_unique_race_is_converted_to_business_error(
+    client: TestClient, db_session: Session, monkeypatch,
+) -> None:
+    """并发首次申请的唯一键冲突不能变成 500；回滚后按已有 pending 返回 400。"""
+    teacher = _user(db_session, "ca_t11", role="teacher")
+    student = _user(db_session, "ca_s11")
+    course = _course(db_session, "CA11", teacher.id)
+    db_session.add(CourseAssistant(
+        course_id=course.id, user_id=student.id, status="pending",
+    ))
+    db_session.commit()
+
+    real_get = course_repository.get_assistant_relation
+    calls = {"count": 0}
+
+    def race_get(db: Session, course_id: int, user_id: int):
+        calls["count"] += 1
+        if calls["count"] == 1:
+            return None
+        return real_get(db, course_id, user_id)
+
+    def fail_insert(*_args, **_kwargs):
+        raise IntegrityError(
+            "INSERT INTO course_assistants", {}, Exception("duplicate unique key"),
+        )
+
+    monkeypatch.setattr(course_repository, "get_assistant_relation", race_get)
+    monkeypatch.setattr(course_repository, "upsert_assistant_application", fail_insert)
+
+    response = _apply(client, student, course)
+
+    assert response.status_code == 400
+    assert "待审核" in response.json()["message"]
+
+
+def test_course_list_assistant_scope_filters_by_current_user(
+    client: TestClient, db_session: Session,
+) -> None:
+    """approved/available 由服务端筛选并计算 total，不依赖全站第一页。"""
+    teacher = _user(db_session, "ca_t12", role="teacher")
+    student = _user(db_session, "ca_s12")
+    course_pending = _course(db_session, "CA12A", teacher.id)
+    course_approved = _course(db_session, "CA12B", teacher.id)
+    course_rejected = _course(db_session, "CA12C", teacher.id)
+    db_session.add_all([
+        CourseAssistant(course_id=course_pending.id, user_id=student.id, status="pending"),
+        CourseAssistant(course_id=course_approved.id, user_id=student.id, status="approved"),
+        CourseAssistant(course_id=course_rejected.id, user_id=student.id, status="rejected"),
+    ])
+    db_session.commit()
+    headers = _auth(student)
+
+    approved = client.get(
+        "/api/courses", params={"assistant_scope": "approved", "page_size": 100},
+        headers=headers,
+    )
+    assert approved.status_code == 200
+    assert [item["id"] for item in approved.json()["data"]["items"]] == [course_approved.id]
+    assert approved.json()["data"]["total"] == 1
+
+    available = client.get(
+        "/api/courses", params={"assistant_scope": "available", "page_size": 100},
+        headers=headers,
+    )
+    assert available.status_code == 200
+    assert [item["id"] for item in available.json()["data"]["items"]] == [course_rejected.id]
+    assert available.json()["data"]["total"] == 1

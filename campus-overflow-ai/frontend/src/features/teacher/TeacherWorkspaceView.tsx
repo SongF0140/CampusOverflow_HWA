@@ -32,7 +32,12 @@ const METRIC_CARD_CLASS =
 
 function TeacherMetricCards({ userId, isAssistant }: { userId: number; isAssistant: boolean }) {
   const courses = useAsyncData(
-    () => listCourses(isAssistant ? { page: 1, page_size: 1 } : { mine: true, page: 1, page_size: 1 }),
+    () =>
+      listCourses(
+        isAssistant
+          ? { assistant_scope: "approved", page: 1, page_size: 1 }
+          : { mine: true, page: 1, page_size: 1 },
+      ),
     [userId, isAssistant],
   );
   const answers = useAsyncData(() => fetchUserAnswers(userId, 1), [userId]);

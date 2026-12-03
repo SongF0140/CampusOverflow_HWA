@@ -228,6 +228,16 @@ describe("users / courses api", () => {
     expect(lastCall().init?.method).toBe("DELETE");
   });
 
+  it("课程列表：assistant_scope 蛇形参数透传，缺省不出现", async () => {
+    await courses.listCourses({ assistant_scope: "approved", page: 1, page_size: 100 });
+    expect(lastCall().url).toBe(
+      "/api/backend/api/courses?page=1&page_size=100&assistant_scope=approved",
+    );
+
+    await courses.listCourses();
+    expect(lastCall().url).toBe("/api/backend/api/courses");
+  });
+
   it("课程助教：按课程申请 / 本人列表 / 收件箱 / 审核的路径与参数", async () => {
     await courses.applyCourseAssistant(3);
     expect(lastCall().url).toBe("/api/backend/api/courses/3/assistant-applications");

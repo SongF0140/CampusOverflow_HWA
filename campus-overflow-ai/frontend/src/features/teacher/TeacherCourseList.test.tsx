@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   fetchMyCourses: vi.fn(),
-  fetchCourses: vi.fn(),
+  fetchAllCourses: vi.fn(),
   createCourse: vi.fn(),
   push: vi.fn(),
   role: "teacher",
@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mocks.push }) }));
 vi.mock("@/api/courses", () => ({
   fetchMyCourses: mocks.fetchMyCourses,
-  fetchCourses: mocks.fetchCourses,
+  fetchAllCourses: mocks.fetchAllCourses,
   createCourse: mocks.createCourse,
 }));
 vi.mock("@/shared/stores/session-store", () => ({
@@ -51,12 +51,7 @@ beforeEach(() => {
   mocks.assistantCourseIds = [];
   mocks.push.mockReset();
   mocks.fetchMyCourses.mockReset().mockResolvedValue(COURSES);
-  mocks.fetchCourses.mockReset().mockResolvedValue({
-    items: COURSES,
-    total: COURSES.length,
-    page: 1,
-    page_size: 100,
-  });
+  mocks.fetchAllCourses.mockReset().mockResolvedValue(COURSES);
   mocks.createCourse.mockReset();
 });
 
@@ -87,26 +82,22 @@ describe("TeacherCourseList", () => {
     expect(mocks.fetchMyCourses).toHaveBeenCalledWith(true);
   });
 
-  it("认证助教只读课程列表，不显示新建与课程管理", async () => {
+  it("认证助教只读课程列表，服务端按 approved 助教关系筛选", async () => {
     mocks.role = "student";
     mocks.identity_type = "postgraduate";
     mocks.assistantCourseIds = [1];
-    mocks.fetchCourses.mockResolvedValue({
-      items: [...COURSES, { ...COURSES[0], id: 2, name: "操作系统", code: "CS102" }],
-      total: 2,
-      page: 1,
-      page_size: 100,
-    });
+    mocks.fetchAllCourses.mockResolvedValue([COURSES[0]]);
     render(<TeacherCourseList />);
 
     await waitFor(() => expect(screen.getByRole("link", { name: "数据结构" })).toBeTruthy());
-    // 只显示已获批课程：列表里的其他课程被过滤掉
     expect(screen.queryByText("操作系统")).toBeNull();
     expect(screen.getByRole("link", { name: "数据结构" }).getAttribute("href")).toBe("/courses/1");
     expect(screen.getByText("课程列表")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "＋ 新建课程" })).toBeNull();
     expect(screen.queryByText("课程管理")).toBeNull();
-    expect(mocks.fetchCourses).toHaveBeenCalledWith({ page: 1, page_size: 100 });
+    // 不再拉全站第一页再前端过滤，改由服务端按当前用户的 approved 关系筛选
+    expect(mocks.fetchAllCourses).toHaveBeenCalledWith({ assistant_scope: "approved" });
+    expect(mocks.fetchMyCourses).not.toHaveBeenCalled();
   });
 
   it("没有课程时给出空态与新建入口", async () => {

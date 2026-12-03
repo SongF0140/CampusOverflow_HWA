@@ -85,10 +85,13 @@ def list_courses(
     db: Session, page: int, page_size: int,
     keyword: str | None, semester: str | None,
     mine: bool = False, viewer_id: int | None = None,
+    assistant_scope: str | None = None,
 ) -> tuple[list[CourseResponse], dict[int, int], int]:
     """分页列课程，支持名称/编码模糊搜索与学期精确筛选；附带各课程成员数。
 
     mine=true 时仅返回当前用户负责（teacher_id == viewer_id）的课程。
+    assistant_scope=approved 只返回已获批助教的课程；available 排除待审核/已获批
+    （已驳回可重申，故仍出现在可申请集合中）。两者都依赖 viewer_id。
     """
     query = db.query(Course)
     if keyword:
@@ -98,6 +101,20 @@ def list_courses(
         query = query.filter(Course.semester == semester)
     if mine and viewer_id is not None:
         query = query.filter(Course.teacher_id == viewer_id)
+    if viewer_id is not None and assistant_scope == "approved":
+        approved_ids = db.query(CourseAssistant.course_id).filter(
+            CourseAssistant.user_id == viewer_id,
+            CourseAssistant.status == domain.ASSISTANT_APPROVED,
+        )
+        query = query.filter(Course.id.in_(approved_ids))
+    elif viewer_id is not None and assistant_scope == "available":
+        blocked_ids = db.query(CourseAssistant.course_id).filter(
+            CourseAssistant.user_id == viewer_id,
+            CourseAssistant.status.in_(
+                (domain.ASSISTANT_PENDING, domain.ASSISTANT_APPROVED)
+            ),
+        )
+        query = query.filter(~Course.id.in_(blocked_ids))
     total = query.count()
     offset = (page - 1) * page_size
     courses = query.order_by(Course.id.asc()).offset(offset).limit(page_size).all()
