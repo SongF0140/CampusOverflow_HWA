@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.logging import action_logger
 from app.core.principal_cache import invalidate_principal
 from app.modules.courses import domain as courses_domain
@@ -762,6 +763,19 @@ def _now() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
+def resolve_slot_capacity(kind: str) -> int:
+    """跨实例槽位容量：只认服务端配置（审查 P0-2），0 表示该类槽位未启用。
+
+    调用方请求里的 capacity 不再参与计算——多实例各自声明时，全局容量会等于
+    各实例声明值的最大值，等于没有全局容量。
+    """
+    if kind == "governance":
+        return settings.agent_lease_capacity_governance
+    if kind == "qa":
+        return settings.agent_lease_capacity_qa
+    return 0
+
+
 def _claim_available_slot(
     db: Session, *, kind: str, capacity: int, job_id: str, instance_id: str,
     ttl_seconds: int, now: datetime,
@@ -805,9 +819,14 @@ def _claim_available_slot(
 
 
 def claim_slot_lease(db: Session, req: SlotLeaseClaimRequest) -> SlotLeaseOut | None:
-    """跨实例原子占用槽位；容量已满返回 None。"""
+    """跨实例原子占用槽位；容量已满返回 None，容量未配置直接拒绝（审查 P0-2）。"""
+    capacity = resolve_slot_capacity(req.kind)
+    if capacity <= 0:
+        raise domain.SlotCapacityDisabledError(
+            f"{req.kind} 槽位跨实例容量未配置，跨实例准入未启用"
+        )
     acquired = _claim_available_slot(
-        db, kind=req.kind, capacity=req.capacity, job_id=req.job_id,
+        db, kind=req.kind, capacity=capacity, job_id=req.job_id,
         instance_id=req.instance_id, ttl_seconds=req.ttl_seconds, now=_now(),
     )
     if acquired is None:
@@ -880,6 +899,10 @@ def _take_wait(db: Session, waiter, now: datetime) -> SlotWaitOut:
 
 def _promote_waiters(db: Session, kind: str, now: datetime) -> None:
     """严格按 FIFO 晋升队首；容量不足即停止，过期的队首直接作废。"""
+    capacity = resolve_slot_capacity(kind)
+    if capacity <= 0:
+        # 容量未配置：不晋升，票据按等待到期自然作废
+        return
     for _ in range(128):
         head = repository.find_waiting_head(db, kind, for_update=True)
         if head is None:
@@ -888,7 +911,7 @@ def _promote_waiters(db: Session, kind: str, now: datetime) -> None:
             repository.delete_slot_waiter(db, head)
             continue
         acquired = _claim_available_slot(
-            db, kind=head.kind, capacity=head.capacity, job_id=head.job_id,
+            db, kind=head.kind, capacity=capacity, job_id=head.job_id,
             instance_id=head.instance_id, ttl_seconds=head.ttl_seconds, now=now,
         )
         if acquired is None:
@@ -902,9 +925,14 @@ def _promote_waiters(db: Session, kind: str, now: datetime) -> None:
 def enqueue_slot_wait(db: Session, req: SlotWaitRequest) -> SlotWaitOut:
     """入队并尝试晋升；队首且有空槽时直接返回租约，否则返回等待位置。"""
     now = _now()
+    capacity = resolve_slot_capacity(req.kind)
+    if capacity <= 0:
+        raise domain.SlotCapacityDisabledError(
+            f"{req.kind} 槽位跨实例容量未配置，跨实例排队未启用"
+        )
     waiter = repository.insert_slot_waiter(
         db, kind=req.kind, job_id=req.job_id, instance_id=req.instance_id,
-        capacity=req.capacity, ttl_seconds=req.ttl_seconds,
+        capacity=capacity, ttl_seconds=req.ttl_seconds,
         enqueued_at=now, expires_at=now + timedelta(seconds=req.wait_seconds),
     )
     _promote_waiters(db, req.kind, now)

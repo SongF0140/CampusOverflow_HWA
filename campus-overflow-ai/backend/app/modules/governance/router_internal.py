@@ -19,7 +19,6 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.core.logging import action_logger
 from app.core.permissions import (
     FreshCurrentUser,
@@ -85,7 +84,7 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 # 服务间鉴权依赖别名：所有 /internal/agent/* 接口必须经过（C-05 白名单入口）
 # 实现放在 core，其他模块可复用，避免跨模块依赖。
-from app.core.service_auth import ServiceAuth, require_service_token  # noqa: E402
+from app.core.service_auth import ServiceAuth, effective_service_tokens, require_service_token  # noqa: E402
 
 
 def get_agent_actor(request: Request, _service: ServiceAuth, db: DbSession) -> UserPrincipal:
@@ -232,8 +231,10 @@ def get_admin_or_service_principal(
         return principal, trace_id
 
     x_service_token = request.headers.get("x-service-token")
+    # 审查 P0-1：决策接口是写操作，只接受写 token（读 token 不足以推进工单）
+    _, write_token = effective_service_tokens()
     if not x_service_token or not secrets.compare_digest(
-        x_service_token.encode("utf-8"), settings.agent_service_token.encode("utf-8")
+        x_service_token.encode("utf-8"), write_token.encode("utf-8")
     ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

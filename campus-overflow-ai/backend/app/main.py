@@ -4,7 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
 
 from anyio import to_thread
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
@@ -15,6 +15,7 @@ from app.core.response import ok
 from app.modules.courses.router import courses_router
 from app.modules.discovery.router import router as discovery_router
 from app.modules.governance.cleanup_control import run_control_cleanup_loop
+from app.modules.governance.lease_guard import lease_guard
 from app.modules.governance.router import appeals_router
 from app.modules.governance.router import router as governance_router
 from app.modules.governance.router_contexts import internal_router as internal_contexts_router
@@ -94,16 +95,19 @@ app.include_router(appeals_router)
 
 # /internal/agent/* 白名单接口（T-12）：服务间 token 鉴权 + x-trace-id 透传，
 # 仅 Agent 服务可调，Agent 不得直连数据库（AGENTS.md 硬性约束 1）
-app.include_router(agent_internal_router)
-app.include_router(qa_internal_router)
-app.include_router(qa_internal_user_router)
-app.include_router(learning_router)
-app.include_router(experiences_router)
-app.include_router(roles_router)
-app.include_router(executions_router)
-app.include_router(workflow_router)
-app.include_router(contexts_router)
-app.include_router(internal_contexts_router)
+# 审查 P0-2：所有内部接口附加租约守卫——携带 X-Lease-* 时校验其仍然有效，
+# 租约过期/被接管后旧执行者的读写都会被拒，不再只有申请/续租/释放三个时刻校验。
+INTERNAL_LEASE = [Depends(lease_guard)]
+app.include_router(agent_internal_router, dependencies=INTERNAL_LEASE)
+app.include_router(qa_internal_router, dependencies=INTERNAL_LEASE)
+app.include_router(qa_internal_user_router, dependencies=INTERNAL_LEASE)
+app.include_router(learning_router, dependencies=INTERNAL_LEASE)
+app.include_router(experiences_router, dependencies=INTERNAL_LEASE)
+app.include_router(roles_router, dependencies=INTERNAL_LEASE)
+app.include_router(executions_router, dependencies=INTERNAL_LEASE)
+app.include_router(workflow_router, dependencies=INTERNAL_LEASE)
+app.include_router(contexts_router, dependencies=INTERNAL_LEASE)
+app.include_router(internal_contexts_router, dependencies=INTERNAL_LEASE)
 
 # TODO(agent): 事件钩子占位——qa/interaction service 中的发布点：
 #   QuestionPosted / AnswerPosted / ContentFlagged（治理订阅，见 docs/后端架构说明.md 4.C）

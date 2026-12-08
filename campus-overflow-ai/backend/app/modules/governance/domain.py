@@ -12,6 +12,20 @@ class GovernanceExecutorDisabledError(DomainError):
     http_status = 503
 
 
+class SlotCapacityDisabledError(DomainError):
+    """跨实例槽位容量未在服务端配置（审查 P0-2：容量只认服务端配置）"""
+
+    http_status = 409
+    reason_code = "slot_capacity_disabled"
+
+
+class LeaseInvalidError(DomainError):
+    """请求携带的槽位租约已失效、已过期或已被其他实例接管（审查 P0-2）"""
+
+    http_status = 409
+    reason_code = "lease_invalid"
+
+
 def parse_external_admin_mappings(raw: str) -> list[dict] | None:
     """凭证映射必须完整有效且无重复；只解析配置，不校验任何用户权限。"""
     try:

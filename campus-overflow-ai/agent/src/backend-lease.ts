@@ -190,6 +190,8 @@ export const createGovernanceAdmission = (
     });
     if (!lease) return null;
     return {
+      // 审查 P0-2：把租约交给运行入口，后续内部请求携带 X-Lease-*，后端逐次复核
+      lease: { kind: lease.kind, slotNo: lease.slotNo, fencingToken: lease.fencingToken },
       release: async () => {
         // 释放失败由租约 TTL 兜底，不能反向把已完成的治理任务标记失败
         await client.release(lease).catch(() => undefined);
@@ -244,6 +246,8 @@ export const createQaAdmission = (
   const ttlSeconds = options.ttlSeconds ?? 900;
   const waitSeconds = options.waitSeconds ?? Math.ceil(maxWaitMs / 1000);
   const hold = (lease: SlotLease) => ({
+    // 审查 P0-2：问答槽位租约同样随请求下发，保证写路径可复核
+    lease: { kind: lease.kind, slotNo: lease.slotNo, fencingToken: lease.fencingToken },
     release: async () => { await leases.release(lease).catch(() => undefined); },
   });
 

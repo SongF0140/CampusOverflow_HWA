@@ -34,20 +34,39 @@ const ErrorEnvelopeSchema = z.object({
   message: z.string(),
 });
 
+/** 槽位租约引用（审查 P0-2）：随内部请求发送，后端在每个写路径复核其仍然有效。 */
+export interface SlotLeaseRef {
+  kind: "qa" | "governance" | "maintenance";
+  slotNo: number;
+  fencingToken: string;
+}
+
 export interface InternalClientConfig {
   baseUrl: string;
+  /** 写凭证（POST/PATCH/PUT/DELETE）：可建单、写运行记录、推进工单 */
   token: string;
+  /** 读凭证（仅 GET/HEAD）：缺失时回退写凭证，兼容未分权的部署 */
+  readToken?: string;
   fetchImpl: typeof fetch;
   authorization?: string;
   externalKey?: string;
   signal?: AbortSignal;
+  /** 所在槽位的租约；租约失效后后端返回 409，调用方必须停止写入 */
+  lease?: SlotLeaseRef;
 }
 
-export const resolveInternalConfig = (): { baseUrl: string; token: string } => ({
-  baseUrl: process.env.BACKEND_BASE_URL ?? "http://localhost:8000",
-  // token 缺失时保留空串：T-12 后端会拒绝未带凭证的调用，这里不静默伪造
-  token: process.env.AGENT_SERVICE_TOKEN ?? "",
-});
+export const resolveInternalConfig = (): {
+  baseUrl: string; token: string; readToken: string;
+} => {
+  const legacy = process.env.AGENT_SERVICE_TOKEN ?? "";
+  return {
+    baseUrl: process.env.BACKEND_BASE_URL ?? "http://localhost:8000",
+    // token 缺失时保留空串：T-12 后端会拒绝未带凭证的调用，这里不静默伪造
+    // 审查 P0-1：读写分权；未配置读凭证时回退同一把（与后端兼容路径一致）
+    token: process.env.AGENT_WRITE_TOKEN ?? legacy,
+    readToken: process.env.AGENT_READ_TOKEN ?? process.env.AGENT_WRITE_TOKEN ?? legacy,
+  };
+};
 
 export class InternalApiError extends Error {
   readonly status: number;
@@ -492,6 +511,8 @@ export interface InternalClient {
 export interface UserInternalClient extends InternalClient {
   privateContexts?: PrivateContextsClient;
   audit: AuditClient;
+  /** 派生一个绑定槽位租约的客户端（审查 P0-2）：原有配置不变，仅追加租约头。 */
+  withLease(lease: SlotLeaseRef | undefined): UserInternalClient;
   resolvePrincipal(traceId: TraceId): Promise<AgentPrincipal>;
   fetchGovernanceTargetState(
     params: { targetType: "question" | "answer" | "comment" | "user"; targetId: number; includeVersion?: boolean },
@@ -796,9 +817,17 @@ const createRequest = (config: InternalClientConfig) => {
     schema: z.ZodType<T>,
     write?: { method: "POST" | "PATCH" | "PUT" | "DELETE"; body: unknown; signal?: AbortSignal; version?: number },
   ): Promise<T> => {
-    const headers = new Headers({ "X-Service-Token": config.token, "x-trace-id": traceId });
+    // 审查 P0-1：读凭证只用于安全方法；写操作一律用写凭证
+    const serviceToken = write ? config.token : (config.readToken ?? config.token);
+    const headers = new Headers({ "X-Service-Token": serviceToken, "x-trace-id": traceId });
     if (config.authorization !== undefined) headers.set("authorization", config.authorization);
     if (config.externalKey !== undefined) headers.set("x-external-agent-key", config.externalKey);
+    // 审查 P0-2：租约随每个内部请求发送，后端在写路径复核；失效返回 409
+    if (config.lease) {
+      headers.set("X-Lease-Kind", config.lease.kind);
+      headers.set("X-Lease-No", String(config.lease.slotNo));
+      headers.set("X-Lease-Token", config.lease.fencingToken);
+    }
     if (write) headers.set("content-type", "application/json");
     if (write?.version !== undefined) headers.set("If-Match", String(write.version));
     return withUpstreamDeadline(write?.signal ?? config.signal, async (signal) => {
@@ -834,6 +863,8 @@ export const createInternalClient = (
   const prefix = config.authorization === undefined ? "/internal/agent" : "/internal/agent/user";
   const request = createRequest(config);
   return {
+    // 租约只在"进入槽位后"才确定，因此提供派生而不是可变状态：原客户端保持不变
+    withLease: lease => createInternalClient({ ...config, lease }),
     privateContexts: {
       memory: trace => request("/internal/agent/user/private-context/memory", {}, trace, ServerMemorySchema),
       sessions: trace => request("/internal/agent/user/private-context/sessions", {}, trace, z.array(ServerSessionSchema).max(20)),

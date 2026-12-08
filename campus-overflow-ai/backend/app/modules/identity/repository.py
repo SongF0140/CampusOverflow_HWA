@@ -7,7 +7,7 @@ from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.modules.identity import domain
-from app.modules.identity.models import User, UserStatusAudit
+from app.modules.identity.models import LoginThrottle, User, UserStatusAudit
 from app.modules.identity.schemas import (
     ReputationRankItemInternal,
     UserAuthInternal,
@@ -143,7 +143,12 @@ def update_profile(
 def set_banned(
     db: Session, user_id: int, reason: str | None, banned_until: datetime | None = None,
 ) -> UserResponse:
-    """状态迁移：active → banned，记录封禁原因与期限（banned_until=NULL 即永久）。"""
+    """状态迁移：active → banned，记录封禁原因与期限（banned_until=NULL 即永久）。
+
+    不在此处 +1 令牌版本：封禁期间由每次请求的状态复核阻断（403），
+    而封禁用户的申诉救济入口（US-16）必须仍然可用；需要让令牌彻底失效时
+    走管理员强制下线（revoke-sessions）。
+    """
     user = db.get(User, user_id)
     if user is None:
         raise domain.UserNotFoundError()
@@ -152,6 +157,16 @@ def set_banned(
     user.banned_until = banned_until
     db.flush()
     return _to_response(user)
+
+
+def bump_token_version(db: Session, user_id: int) -> int:
+    """令牌版本 +1（审查 P0-3）：使该账号已签发的全部令牌立即失效。"""
+    user = db.get(User, user_id)
+    if user is None:
+        raise domain.UserNotFoundError()
+    user.token_version = (user.token_version or 0) + 1
+    db.flush()
+    return user.token_version
 
 
 def set_active(db: Session, user_id: int) -> UserResponse:
@@ -210,3 +225,37 @@ def declare_postgraduate(db: Session, user_id: int) -> UserResponse:
         user.identity_type = domain.IDENTITY_POSTGRADUATE
         db.flush()
     return _to_response(user)
+
+
+# ---------- 登录限流（审查 P0-4） ----------
+
+
+def get_login_throttle(db: Session, key_hash: str) -> LoginThrottle | None:
+    """按主体哈希读取计数行；不存在返回 None。"""
+    return db.get(LoginThrottle, key_hash)
+
+
+def save_login_throttle(
+    db: Session, key_hash: str, scope: str, failures: int,
+    window_started_at: datetime, locked_until: datetime | None,
+) -> None:
+    """写入或覆盖计数行（只 flush，提交由调用方用例层决定）。"""
+    row = db.get(LoginThrottle, key_hash)
+    if row is None:
+        db.add(LoginThrottle(
+            key_hash=key_hash, scope=scope, failures=failures,
+            window_started_at=window_started_at, locked_until=locked_until,
+        ))
+    else:
+        row.failures = failures
+        row.window_started_at = window_started_at
+        row.locked_until = locked_until
+    db.flush()
+
+
+def delete_login_throttle(db: Session, key_hash: str) -> None:
+    """登录成功后清空该主体计数，避免历史失败持续累积。"""
+    row = db.get(LoginThrottle, key_hash)
+    if row is not None:
+        db.delete(row)
+        db.flush()

@@ -145,15 +145,19 @@ const startChatRun = async (inputs: ChatRunInputs): Promise<void> => {
       else lease.signal.addEventListener("abort", () => leaseLink.abort(), { once: true });
       poll = setInterval(checkCancel, 1_000);
       poll.unref();
+      // 审查 P0-2：进入 qa 槽位后派生根租约的客户端，写路径由后端复核租约
+      const runClient = lease.backend_lease
+        ? inputs.runClient.withLease(lease.backend_lease)
+        : inputs.runClient;
       const principal = context.principal;
       if (!principal) {
         await appendOrLog(store, "error", { message: "身份信息缺失，请重新登录", requestId: run.requestId });
         return;
       }
-      const audit = new PersistentRunAudit(inputs.runClient.audit, context, {
+      const audit = new PersistentRunAudit(runClient.audit, context, {
         actor_kind: "qa", slot_kind: "qa", slot_id: lease.slot_id,
       });
-      const tools = createRequestTools(inputs.runClient, principal, request.course_id, deps.webTools);
+      const tools = createRequestTools(runClient, principal, request.course_id, deps.webTools);
       try {
         await store.append("meta", {
           requestId: run.requestId, agentRunId: context.agentRunId, traceId: context.traceId, ai: true,
@@ -162,12 +166,12 @@ const startChatRun = async (inputs: ChatRunInputs): Promise<void> => {
         // 管理员聊天可被人工暂停/引导（RC-R05）；其他角色与开关关闭时不轮询，行为保持现状。
         const runControl = principal.role === "admin" && isRunControlEnabled()
           ? createRunControlGateIfSupported({
-              client: inputs.runClient, agentRunId: context.agentRunId, traceId: context.traceId,
+              client: runClient, agentRunId: context.agentRunId, traceId: context.traceId,
               signal: context.signal, onCancel: () => control.cancel(),
               recordEvent: (type) => audit.controlEvent(type),
             })
           : undefined;
-        const sharedContext = await loadSharedContext(inputs.runClient, request.course_id, context.traceId);
+        const sharedContext = await loadSharedContext(runClient, request.course_id, context.traceId);
         // 规划输入剥离 browser_memory：记忆仅注入最终生成提示，不进计划提示与范围校验
         const planningInput = { message: request.message, ...(request.course_id ? { courseId: request.course_id } : {}), sharedContext };
         const answer = ChatCandidateSchema.parse(await runReviewed({ kind: "chat", input: request, model, run: context,
@@ -199,7 +203,7 @@ const startChatRun = async (inputs: ChatRunInputs): Promise<void> => {
         if (request.course_id && request.trusted_tag_ids?.length && request.learning_event_id
           && principal.role === "student") {
           try {
-            await inputs.runClient.recordLearningEvent({ event_id: request.learning_event_id,
+            await runClient.recordLearningEvent({ event_id: request.learning_event_id,
               course_id: request.course_id, tag_ids: request.trusted_tag_ids }, context.traceId);
           } catch {
             await store.append("notice", { message: "本次匿名学习反馈未保存，回答不受影响" });

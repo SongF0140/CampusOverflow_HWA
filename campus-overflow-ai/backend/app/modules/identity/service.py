@@ -7,9 +7,10 @@ from datetime import datetime, timedelta
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.logging import action_logger
 from app.core.principal_cache import invalidate_principal
 from app.core.security import create_access_token, hash_password, verify_password
-from app.modules.identity import domain, repository
+from app.modules.identity import domain, repository, throttle
 from app.modules.identity.schemas import (
     LoginResponse,
     ReputationRankItemInternal,
@@ -32,14 +33,43 @@ def register(db: Session, username: str, email: str, password: str) -> UserRespo
     return user
 
 
-def login(db: Session, account: str, password: str) -> LoginResponse:
-    """登录：支持用户名或邮箱，校验密码后签发 JWT；封禁账号拒绝登录。"""
+def login(
+    db: Session, account: str, password: str, client_ip: str | None = None,
+) -> LoginResponse:
+    """登录：支持用户名或邮箱，校验密码后签发 JWT；封禁账号拒绝登录。
+
+    登录限流（审查 P0-4）：锁定期内直接 429，不进入密码校验；校验失败与成功分别
+    计数/清零。密码错误时才计失败，避免"账号不存在"与"密码错误"被区分出额外信号。
+    """
+    throttle.check_login_allowed(db, account, client_ip)
     user = repository.find_auth_by_account(db, account)
     if not user or not verify_password(password, user.password_hash):
+        throttle.record_login_failure(db, account, client_ip)
         raise domain.WrongCredentialsError()
     domain.ensure_not_banned(user.status)
-    token = create_access_token(user.id, user.role)
+    throttle.clear_login_failures(db, account, client_ip)
+    # 令牌版本随签发写入（审查 P0-3）：改密/封禁/强制下线后旧令牌立即失效
+    token = create_access_token(user.id, user.role, user.token_version)
     return LoginResponse(access_token=token, user=UserResponse.model_validate(user))
+
+
+def revoke_sessions(db: Session, user_id: int, actor_id: int) -> int:
+    """管理员强制下线（审查 P0-3）：令牌版本 +1，该账号已签发令牌全部失效。
+
+    与封禁解耦：账号仍可正常再次登录，拿到的是新版本令牌。
+    """
+    try:
+        version = repository.bump_token_version(db, user_id)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    invalidate_principal(user_id)
+    action_logger.info(
+        "user_sessions_revoked user_id=%s actor_id=%s token_version=%s",
+        user_id, actor_id, version,
+    )
+    return version
 
 
 def get_by_id(db: Session, user_id: int) -> UserResponse:

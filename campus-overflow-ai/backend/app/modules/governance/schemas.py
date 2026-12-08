@@ -773,10 +773,14 @@ class PatrolNoteOut(PatrolNoteCreateItem):
 
 
 class SlotLeaseClaimRequest(BaseModel):
-    """跨实例槽位申请：capacity 为同类任务全局容量，由 Agent 配置决定。"""
+    """跨实例槽位申请（审查 P0-2：capacity 只作兼容字段，服务端不再采信）。
+
+    全局容量以服务端配置 `agent_lease_capacity_<kind>` 为唯一事实源；
+    请求里的 capacity 保留只为兼容旧版 Agent，不参与任何容量计算。
+    """
 
     kind: Literal["qa", "governance", "maintenance"]
-    capacity: int = Field(..., ge=1, le=64)
+    capacity: int = Field(..., ge=1, le=64, description="已废弃：容量只认服务端配置")
     job_id: str = Field(..., min_length=3, max_length=64, pattern=r"^[a-zA-Z0-9:_-]+$")
     instance_id: str = Field(
         ..., min_length=1, max_length=64, pattern=r"^[a-zA-Z0-9:_.-]+$",

@@ -55,8 +55,11 @@ export const registerTaskRoutes = (app: AgentApp, deps: AppDependencies): void =
             actorKind: kind,
             taskType: typeParse.data,
             principal: c.get("principal"),
-            // 同一请求的任务只属于一个客户端；跨任务不共享
-            createClient: () => c.get("internalClient"),
+            // 同一请求的任务只属于一个客户端；跨任务不共享。
+            // 审查 P0-2：进入槽位后派生根租约的客户端，后续内部请求都带 X-Lease-*
+            createClient: () => (lease.backend_lease
+              ? c.get("internalClient").withLease(lease.backend_lease)
+              : c.get("internalClient")),
             model,
             traceId: c.get("traceId"),
             signal: AbortSignal.any([control.signal, lease.signal, runAbort.signal]),

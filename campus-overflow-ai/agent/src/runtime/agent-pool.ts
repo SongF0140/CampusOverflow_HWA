@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 
 import { ChildAgentRunner } from "../agents/runner.js";
 import type { RunTaskKind } from "../observability/run-context.js";
+import type { SlotLeaseRef } from "../internal-client.js";
 import {
   PoolBusyError,
   SlotScheduler,
@@ -12,9 +13,15 @@ import {
 } from "../orchestrator/scheduler.js";
 import type { SlotKind } from "../orchestrator/slot-pool.js";
 
+/** 准入期间持有的后端租约（审查 P0-2）：随运行下发，供内部请求携带并复核。 */
+export interface HeldLease {
+  release: () => Promise<void>;
+  lease?: SlotLeaseRef;
+}
+
 /** 跨实例治理准入：返回 null 表示全局容量已满，必须明确拒绝而非排队等待。 */
 export interface GovernanceAdmission {
-  acquire(jobId: string): Promise<{ release: () => Promise<void> } | null>;
+  acquire(jobId: string): Promise<HeldLease | null>;
 }
 
 /** 全局问答准入：内部排队等待，超时/取消抛错；返回 null 仅作兼容保护。 */
@@ -27,7 +34,7 @@ export interface QaWaitOptions {
 export interface QaAdmission {
   acquire(
     jobId: string, options?: QaWaitOptions,
-  ): Promise<{ release: () => Promise<void> } | null>;
+  ): Promise<HeldLease | null>;
 }
 
 export type RunOptions = QaWaitOptions;
@@ -75,7 +82,12 @@ export class AgentPool {
   ): Promise<T> {
     const held = await this.acquire(kind, jobId, options);
     try {
-      return await this.scheduler.submit({ job_id: jobId, kind, run });
+      // 审查 P0-2：把后端租约并入调度租约，运行入口据此派生带 X-Lease-* 的客户端
+      return await this.scheduler.submit({
+        job_id: jobId,
+        kind,
+        run: lease => run({ ...lease, backend_lease: held?.lease ?? null }),
+      });
     } finally {
       if (held) await held.release();
     }
@@ -83,7 +95,7 @@ export class AgentPool {
 
   private async acquire(
     kind: SlotKind, jobId: string, options: RunOptions,
-  ): Promise<{ release: () => Promise<void> } | null> {
+  ): Promise<HeldLease | null> {
     if (kind === "governance" && this.admission) {
       const held = await this.admission.acquire(jobId);
       if (!held) throw new PoolBusyError("全局治理并发已满");

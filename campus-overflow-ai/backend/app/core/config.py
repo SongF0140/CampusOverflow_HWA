@@ -48,6 +48,10 @@ class Settings(BaseSettings):
 
     # 服务间调用凭证（Agent 调用 /internal/agent/* 时校验，T-12 启用）
     agent_service_token: str = DEFAULT_AGENT_SERVICE_TOKEN
+    # 读写分权（审查 P0-1）：配置后读 token 只放行 GET 类内部接口，写 token 放行全部；
+    # 两者都未配置时回退 agent_service_token（仅本地开发；生产态强制配置且必须互不相同）。
+    agent_read_token: str = ""
+    agent_write_token: str = ""
     # JSON：[{key_hash: SHA256, user_id: 管理员ID, enabled: true}]；无默认授权。
     external_agent_keys: str = "[]"
     # GL：只有显式启用才接收v2申请，不影响旧工单。
@@ -70,6 +74,21 @@ class Settings(BaseSettings):
     run_control_enabled: bool = False
     # 暂停超时定时清理间隔（T-21D）；<=0 关闭定时清理，仅保留读时惰性判定
     run_control_cleanup_interval_seconds: int = 60
+
+    # 跨实例槽位容量（审查 P0-2）：服务端单一事实源，0 表示该类槽位未启用（claim 直接拒绝）。
+    # 调用方传入的 capacity 只作兼容字段，不再参与容量计算，避免多实例配置漂移。
+    agent_lease_capacity_governance: int = 0
+    agent_lease_capacity_qa: int = 0
+    # 租约强制（审查 P0-2）：携带租约头时一律校验；True 时 /internal/agent 写请求必须携带租约。
+    agent_lease_required: bool = False
+
+    # 登录限流（审查 P0-4）：账号维度失败计数与锁定；IP 维度默认关闭（需反代透传 x-forwarded-for）
+    login_throttle_enabled: bool = True
+    login_max_failures: int = 5
+    login_lock_seconds: int = 900
+    login_window_seconds: int = 900
+    login_ip_throttle_enabled: bool = False
+    login_ip_max_failures: int = 30
 
     # JWT 认证配置
     jwt_secret: str = DEFAULT_JWT_SECRET
@@ -94,11 +113,30 @@ class Settings(BaseSettings):
             or len(self.agent_service_token.encode("utf-8")) < 32
         ):
             problems.append("BACKEND_AGENT_SERVICE_TOKEN 必须是非默认值且至少 32 字节")
+        # 读写分权（审查 P0-1）：生产态必须显式配置两把独立凭证，缺省即启动失败，
+        # 避免"一个静态 token 撑起整个内部面"，也避免回退到未分权的兼容路径。
+        for name, value in (
+            ("BACKEND_AGENT_READ_TOKEN", self.agent_read_token),
+            ("BACKEND_AGENT_WRITE_TOKEN", self.agent_write_token),
+        ):
+            if len(value.encode("utf-8")) < 32:
+                problems.append(f"{name} 必须配置且至少 32 字节")
+        tokens = [self.agent_read_token, self.agent_write_token]
+        if all(len(t) >= 32 for t in tokens):
+            if tokens[0] == tokens[1]:
+                problems.append("BACKEND_AGENT_READ_TOKEN 与 BACKEND_AGENT_WRITE_TOKEN 必须不同")
+            if self.agent_service_token in tokens:
+                problems.append(
+                    "BACKEND_AGENT_READ_TOKEN / BACKEND_AGENT_WRITE_TOKEN "
+                    "不得与 BACKEND_AGENT_SERVICE_TOKEN 相同"
+                )
         if self.governance_executor_enabled or self.governance_workflow_enabled:
-            # 执行器凭证用于受控执行，必须独立于普通服务凭证，避免服务 token 越权执行
+            # 执行器凭证用于受控执行，必须独立于普通服务凭证（含读写分权后的两把），
+            # 避免任一服务 token 越权执行
             if (
                 len(self.governance_executor_token.encode("utf-8")) < 32
-                or self.governance_executor_token == self.agent_service_token
+                or self.governance_executor_token
+                in {self.agent_service_token, self.agent_read_token, self.agent_write_token}
             ):
                 problems.append(
                     "启用治理执行器或工作流时 BACKEND_GOVERNANCE_EXECUTOR_TOKEN 必须是"

@@ -1,6 +1,7 @@
 // 子 Agent 调度器（SA-01）：问答优先，治理积压不阻塞问答；
 // 治理槽满时可借用空闲问答槽支援，问答回压时支援任务在安全检查点归还。
 import { SlotPool, type SlotHandle, type SlotKind, type SlotStatus } from "./slot-pool.js";
+import type { SlotLeaseRef } from "../internal-client.js";
 
 export { GOVERNANCE_SLOTS, MAX_AGENT_SLOTS, QA_SLOTS } from "./slot-pool.js";
 export type { SlotHandle, SlotKind, SlotState, SlotStatus } from "./slot-pool.js";
@@ -27,6 +28,11 @@ export interface SchedulerLease {
   slot_id: string;
   slot_kind: SlotKind;
   supporting_governance: boolean;
+  /**
+   * 跨实例槽位租约（审查 P0-2）；为空表示未启用全局准入。
+   * 运行入口用它派生绑定租约的内部客户端，后端在写路径复核其有效性。
+   */
+  backend_lease?: SlotLeaseRef | null;
   /** 管理员终止该槽位时触发；执行入口应与请求信号合并，停止后续模型/工具调用 */
   signal: AbortSignal;
   /**

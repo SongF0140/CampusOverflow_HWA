@@ -39,6 +39,12 @@ class User(Base):
     # 到期惰性解禁：身份解析时发现已过期即自动恢复 active，不留定时任务）
     banned_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     reputation_score: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # 登录令牌版本（审查 P0-3）：JWT 携带该值，校验时与库中当前值比对；
+    # 管理员强制下线（或将来改密）时 +1，使已签发令牌立即失效（默认 0 兼容历史令牌）。
+    # 封禁不走这里：封禁由每次请求的状态复核阻断，且必须保留申诉入口（US-16）。
+    token_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     bio: Mapped[str | None] = mapped_column(String(500), nullable=True)
     avatar_url: Mapped[str | None] = mapped_column(String(255), nullable=True)
     # 身份类型：undergraduate / postgraduate（T-02a，Q-07：研究生不是独立角色）
@@ -48,6 +54,29 @@ class User(Base):
     )
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+
+class LoginThrottle(Base):
+    """登录失败计数与锁定（审查 P0-4）：只存主体哈希，不落账号或 IP 原文。
+
+    scope=account（账号维度）或 ip（IP 维度）；超过阈值写入 locked_until，
+    锁定到期后由计数窗口自然重置，不需要定时任务。
+    """
+
+    __tablename__ = "login_throttles"
+
+    key_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    scope: Mapped[str] = mapped_column(String(16), nullable=False)
+    failures: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    window_started_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    locked_until: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True, index=True
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), onupdate=func.now(), nullable=False
