@@ -2,12 +2,20 @@
 
 from datetime import datetime, timedelta, timezone
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
 from app.modules.governance.models import AgentSlotWaiter
 
 SERVICE = {"X-Service-Token": settings.agent_service_token}
+
+
+@pytest.fixture(autouse=True)
+def _server_lease_capacity(monkeypatch) -> None:
+    """审查 P0-2：容量只认服务端配置，排队用例在此声明 qa 容量。"""
+    monkeypatch.setattr(settings, "agent_lease_capacity_qa", 1)
+    monkeypatch.setattr(settings, "agent_lease_capacity_governance", 1)
 
 
 def _claim(client: TestClient, **overrides) -> object:

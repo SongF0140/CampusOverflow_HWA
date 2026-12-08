@@ -81,8 +81,10 @@ class ReputationRankItemInternal(BaseModel):
 
 
 class UserAuthInternal(UserResponse):
-    """内部认证查询模型：在完整信息之上附带密码哈希。
+    """内部认证查询模型：在完整信息之上附带密码哈希与令牌版本。
 
-    仅供 repository → service 之间做登录校验使用，禁止作为任何接口出参。
+    仅供 repository → service 之间做登录校验与令牌签发使用，禁止作为任何接口出参。
     """
     password_hash: str
+    # 令牌版本（审查 P0-3）：登录时写入新签发的 JWT，使其可被服务端吊销
+    token_version: int = 0

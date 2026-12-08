@@ -84,7 +84,11 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 # 服务间鉴权依赖别名：所有 /internal/agent/* 接口必须经过（C-05 白名单入口）
 # 实现放在 core，其他模块可复用，避免跨模块依赖。
-from app.core.service_auth import ServiceAuth, effective_service_tokens, require_service_token  # noqa: E402
+from app.core.service_auth import (  # noqa: E402
+    ServiceAuth,
+    effective_service_tokens,
+    require_service_token,
+)
 
 
 def get_agent_actor(request: Request, _service: ServiceAuth, db: DbSession) -> UserPrincipal:

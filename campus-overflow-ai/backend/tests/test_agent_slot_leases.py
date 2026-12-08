@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
@@ -9,6 +10,16 @@ from app.modules.governance.domain import SLOT_RETRY_BUDGET
 from app.modules.governance.models import AgentSlotLease
 
 SERVICE = {"X-Service-Token": settings.agent_service_token}
+
+
+@pytest.fixture(autouse=True)
+def _server_lease_capacity(monkeypatch) -> None:
+    """审查 P0-2：跨实例容量改为服务端单一事实源，用例在此声明容量。
+
+    请求里的 capacity 只作兼容字段，不再参与计算。
+    """
+    monkeypatch.setattr(settings, "agent_lease_capacity_governance", 1)
+    monkeypatch.setattr(settings, "agent_lease_capacity_qa", 1)
 
 
 def _claim(client: TestClient, **overrides) -> object:
@@ -27,7 +38,10 @@ def _token(response: object) -> dict:
     return response.json()["data"]
 
 
-def test_claim_respects_capacity_and_reclaims_after_release(client: TestClient) -> None:
+def test_claim_respects_capacity_and_reclaims_after_release(
+    client: TestClient, monkeypatch,
+) -> None:
+    monkeypatch.setattr(settings, "agent_lease_capacity_governance", 2)
     first = _claim(client, job_id="job-a", instance_id="agent-a")
     second = _claim(client, job_id="job-b", instance_id="agent-b")
     assert first.status_code == 200

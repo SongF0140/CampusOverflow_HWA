@@ -60,6 +60,13 @@ class AdminBanDeniedError(DomainError):
     http_status = 400
 
 
+class LoginLockedError(DomainError):
+    """登录失败次数过多，账号短时间锁定（审查 P0-4）。"""
+
+    http_status = 429
+    reason_code = "login_locked"
+
+
 # ---------- 不变量与规则 ----------
 
 
