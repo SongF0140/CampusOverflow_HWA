@@ -68,7 +68,8 @@ describe("内部客户端读写凭证与租约头", () => {
   });
 
   it("withLease 派生客户端不改动原客户端的后续请求", async () => {
-    const fetchImpl = vi.fn().mockResolvedValue(envelope({ items: [] }));
+    // 每个请求需要独立的 Response，复用同一个对象会因 body 已消费而解析失败
+    const fetchImpl = vi.fn().mockImplementation(async () => envelope({ items: [] }));
     const client = createInternalClient({ ...baseConfig(), fetchImpl } as never);
 
     await client.withLease({ kind: "qa", slotNo: 1, fencingToken: "fence-9" })
