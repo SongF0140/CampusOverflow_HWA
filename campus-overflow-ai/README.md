@@ -7,7 +7,7 @@
 | `frontend/` | Next.js 三端页面、BFF 转发和 AI 对话界面 |
 | `backend/` | FastAPI 身份权限、问答业务、审批执行、事务及 MySQL 访问 |
 | `agent/` | Hono/Nitro Agent、受控工具、MCP、后台调度及 Workflow 持久治理 |
-| `deploy/` | 当前业务后端/MySQL Compose；完整三服务及 Workflow 存储部署仍需补齐 |
+| `deploy/` | Nginx + frontend + agent + backend + MySQL 生产 Compose、TLS 模板、迁移与备份/恢复脚本及隔离沙箱配置，待实机验收 |
 | `scripts/` | 开发、验证和部署辅助脚本 |
 | `tests/` | 跨服务验证相关资料与测试 |
 

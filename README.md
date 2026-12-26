@@ -180,14 +180,18 @@ workplace/
 │   ├── backend/                FastAPI + SQLAlchemy + Alembic + MySQL
 │   ├── frontend/               Next.js 16 App Router + BFF
 │   ├── agent/                  TypeScript Agent：Loop、工具、RAG、MCP、Workflow、沙箱
-│   ├── deploy/                 部署配置（含沙箱运行容器）
+│   ├── deploy/                 三服务生产 Compose、Nginx/TLS 模板、迁移与备份脚本、隔离沙箱
 │   └── tests/                  跨服务测试
 ├── Cross_testing/              RAG 切分与检索策略对照实验
+├── docs/                       决策记录（ADR-001～020）与审查记录
+├── specs/                      规格与唯一进度源（含 specs/status.md）
+├── wiki/                       项目 Wiki（架构、治理、沙箱、RAG、测试、燃尽）
+├── AGENTS.md                   AI 编码代理工作指引
 ├── .github/                    CI
 └── README.md
 ```
 
-本地设计与验收资料（`docs/`、`specs/`）、AI 规则（`.trae/`）、个人笔记与归档目录不随仓库发布。
+AI 规则（`.trae/`）、个人笔记与归档目录不随仓库发布。
 
 ## 7. 本地运行
 
@@ -237,15 +241,19 @@ CI 在 main 推送或 PR 时执行各服务检查。开发期按改动范围跑�
 
 完整状态与下一步见 [specs/status.md](./specs/status.md)，本节只保留稳定结论：
 
-- 一期后端与二期基座完成；前端 F-C6、T-14～T-17 剩余子项、T-18～T-20 部署验收未完成。
-- P0-1～P0-6 与 RAG 检索管线已实现并测试；RAG 默认关闭，真实 embedding、50 题评测与阈值校准未执行。
+- 一期后端与二期核心完成；前端 F-C1～F-C6 本地实现完成，T-14～T-17 父任务验收通过。
+- T-18 三服务部署件已本地交付：Dockerfiles、生产 Compose、Nginx/TLS 模板、迁移与备份/恢复脚本。
+- 真实环境、真实浏览器与目标主机部署验收仍待完成；多实例压测与 RAG 50 题评测尚未执行。
+- P0-1～P0-6 与 RAG 检索管线已实现并测试；RAG 默认关闭，真实 embedding 与阈值校准未执行。
 - 子 Agent 池已接入生产入口；SA-03/04/05、多实例容量与真实模型压测未验收。
 - 合成数据与 HTTP 替身只能证明编排与安全链路，不能证明真实模型效果。
 
 ## 11. 文档
 
 - 项目 Wiki（架构、治理、沙箱、RAG、测试、燃尽）：[wiki/README.md](./wiki/README.md)
+- 当前状态与下一步：[specs/status.md](./specs/status.md)
+- 决策记录（ADR-001～020）：[docs/decisions/README.md](./docs/decisions/README.md)
+- 三服务生产部署：[campus-overflow-ai/deploy/README.md](./campus-overflow-ai/deploy/README.md)
 - Agent 运行、工具与 RAG 接入：[campus-overflow-ai/agent/README.md](./campus-overflow-ai/agent/README.md)
 - 对比实验方法：[Cross_testing/README.md](./Cross_testing/README.md)
 - 后端模块与分层：[campus-overflow-ai/backend/app/modules/](./campus-overflow-ai/backend/app/modules/)
-- 设计与验收记录保留在本地 `docs/`、`specs/`，不随仓库发布。
